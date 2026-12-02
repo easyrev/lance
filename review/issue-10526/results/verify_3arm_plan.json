@@ -1,0 +1,3341 @@
+{
+  "arms": {
+    "main": {
+      "executable": "/data/lance/venvs/pr2_base_d5977c42f/bin/python",
+      "prefix": "/data/lance/venvs/pr2_base_d5977c42f",
+      "native": "/data/lance/venvs/pr2_base_d5977c42f/lib/python3.14/site-packages/lance/lance.abi3.so",
+      "sha256": "b7de7a0ac827e0de4b29a437b2a3b2eafe75d001d12d8e5ec1633bcaf05233a2",
+      "version": "16.0.0-beta.5",
+      "arrow": "25.0.1"
+    },
+    "pr-a": {
+      "executable": "/data/lance/venvs/pr_a_cand/bin/python",
+      "prefix": "/data/lance/venvs/pr_a_cand",
+      "native": "/data/lance/venvs/pr_a_cand/lib/python3.14/site-packages/lance/lance.abi3.so",
+      "sha256": "cb2a8a216a903fcbd17cbfb9c585235dd09b479e91b3ece3b6d02c7c8beb150e",
+      "version": "16.0.0-beta.5",
+      "arrow": "25.0.1"
+    },
+    "pr-ab": {
+      "executable": "/data/lance/venvs/pr_ab_cand/bin/python",
+      "prefix": "/data/lance/venvs/pr_ab_cand",
+      "native": "/data/lance/venvs/pr_ab_cand/lib/python3.14/site-packages/lance/lance.abi3.so",
+      "sha256": "a02d82eae2dbd0e61dd67b192454f20944caf7ace9a8c67c4322356a2a379033",
+      "version": "16.0.0-beta.5",
+      "arrow": "25.0.1"
+    }
+  },
+  "cells": [
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "bytes16m",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size_bytes": 16777216
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra1",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra4",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra16",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra64",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 50,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "bytes16m",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size_bytes": 16777216
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra1",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra4",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra16",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra64",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "bytes16m",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size_bytes": 16777216
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra1",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra4",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra16",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra64",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 50,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "bytes16m",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size_bytes": 16777216
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra1",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra4",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra16",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-75000",
+      "mode": "ra64",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "bytes16m",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size_bytes": 16777216
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra1",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra4",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra16",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra64",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 50,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "bytes16m",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size_bytes": 16777216
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra1",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra4",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra16",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra64",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "bytes16m",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size_bytes": 16777216
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra1",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra4",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra16",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra64",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 50,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "bytes16m",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size_bytes": 16777216
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra1",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra4",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra16",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-1p",
+      "mode": "ra64",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "bytes16m",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size_bytes": 16777216
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra1",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra4",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra16",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra64",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 50,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "bytes16m",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size_bytes": 16777216
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra1",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra4",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra16",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra64",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "bytes16m",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size_bytes": 16777216
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra1",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra4",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra16",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra64",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 50,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "bytes16m",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size_bytes": 16777216
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra1",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra4",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra16",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "wide",
+      "dataset": "wide-unique-139p",
+      "mode": "ra64",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra4",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra8",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra12",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 12
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra16",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra4",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra8",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra12",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 12
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra16",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "fragment_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-rad",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra4",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra8",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra12",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 12
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra16",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-auto",
+      "cap": 8,
+      "delay": 50,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-rad",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra4",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra8",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra12",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 12
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra16",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-auto",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "fragment_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-rad",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra4",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra8",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra12",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 12
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra16",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-rad",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra4",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra8",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra12",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 12
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra16",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "fragment_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-rad",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra4",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra8",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra12",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 12
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-ra16",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "fd-auto",
+      "cap": 16,
+      "delay": 50,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-rad",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra4",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra8",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra12",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 12
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-ra16",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "fragment_readahead": 1,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "fragments",
+      "dataset": "wide-75000-4frag",
+      "mode": "f1-auto",
+      "cap": 16,
+      "delay": 50,
+      "options": {
+        "fragment_readahead": 1
+      },
+      "override": null
+    },
+    {
+      "group": "vector",
+      "dataset": "vec-1536d",
+      "mode": "bsauto-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "vector",
+      "dataset": "vec-1536d",
+      "mode": "bsauto-ra8",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "vector",
+      "dataset": "vec-1536d",
+      "mode": "bsauto-ra16",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "vector",
+      "dataset": "vec-1536d",
+      "mode": "bsauto-ra32",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_readahead": 32
+      },
+      "override": null
+    },
+    {
+      "group": "vector",
+      "dataset": "vec-1536d",
+      "mode": "bs1024-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "vector",
+      "dataset": "vec-1536d",
+      "mode": "bs1024-ra8",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "vector",
+      "dataset": "vec-1536d",
+      "mode": "bs1024-ra16",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "vector",
+      "dataset": "vec-1536d",
+      "mode": "bs1024-ra32",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 32
+      },
+      "override": null
+    },
+    {
+      "group": "vector",
+      "dataset": "vec-1536d",
+      "mode": "bs8192-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 8192
+      },
+      "override": null
+    },
+    {
+      "group": "vector",
+      "dataset": "vec-1536d",
+      "mode": "bs8192-ra8",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 8192,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "vector",
+      "dataset": "vec-1536d",
+      "mode": "bs8192-ra16",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 8192,
+        "batch_readahead": 16
+      },
+      "override": null
+    },
+    {
+      "group": "vector",
+      "dataset": "vec-1536d",
+      "mode": "bs8192-ra32",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 8192,
+        "batch_readahead": 32
+      },
+      "override": null
+    },
+    {
+      "group": "narrow",
+      "dataset": "narrow-mixed",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "narrow",
+      "dataset": "narrow-mixed",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "projection",
+      "dataset": "wide-plus-narrow",
+      "mode": "tag-auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "columns": [
+          "tag"
+        ]
+      },
+      "override": null
+    },
+    {
+      "group": "projection",
+      "dataset": "wide-plus-narrow",
+      "mode": "tag-bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "columns": [
+          "tag"
+        ],
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "projection",
+      "dataset": "wide-plus-narrow",
+      "mode": "tag-ra4",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "columns": [
+          "tag"
+        ],
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "projection",
+      "dataset": "wide-plus-narrow",
+      "mode": "payload-auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "columns": [
+          "payload"
+        ]
+      },
+      "override": null
+    },
+    {
+      "group": "projection",
+      "dataset": "wide-plus-narrow",
+      "mode": "payload-bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "columns": [
+          "payload"
+        ],
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "projection",
+      "dataset": "wide-plus-narrow",
+      "mode": "payload-ra4",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "columns": [
+          "payload"
+        ],
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "projection",
+      "dataset": "wide-plus-narrow",
+      "mode": "tag-auto",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "columns": [
+          "tag"
+        ]
+      },
+      "override": null
+    },
+    {
+      "group": "projection",
+      "dataset": "wide-plus-narrow",
+      "mode": "tag-bs1024",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "columns": [
+          "tag"
+        ],
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "projection",
+      "dataset": "wide-plus-narrow",
+      "mode": "tag-ra4",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "columns": [
+          "tag"
+        ],
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "projection",
+      "dataset": "wide-plus-narrow",
+      "mode": "payload-auto",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "columns": [
+          "payload"
+        ]
+      },
+      "override": null
+    },
+    {
+      "group": "projection",
+      "dataset": "wide-plus-narrow",
+      "mode": "payload-bs1024",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "columns": [
+          "payload"
+        ],
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "projection",
+      "dataset": "wide-plus-narrow",
+      "mode": "payload-ra4",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "columns": [
+          "payload"
+        ],
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": null
+    },
+    {
+      "group": "byte-geometry",
+      "dataset": "wide-75000",
+      "mode": "bytes128m-ra8",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size_bytes": 134217728,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "byte-geometry",
+      "dataset": "wide-75000",
+      "mode": "bytes128m-ra8",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size_bytes": 134217728,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "byte-geometry",
+      "dataset": "wide-75000-4frag",
+      "mode": "bytes128m-ra8",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size_bytes": 134217728,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "byte-geometry",
+      "dataset": "wide-75000-4frag",
+      "mode": "bytes128m-ra8",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size_bytes": 134217728,
+        "batch_readahead": 8
+      },
+      "override": null
+    },
+    {
+      "group": "vector",
+      "dataset": "vec-1536d-capacity",
+      "mode": "bs8192-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 8192
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-32b-zstd",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-32b-zstd",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-32b-zstd",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-32b-zstd",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-32b-zstd",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-32b-zstd",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-32b-zstd",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-32b-zstd",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-32b-lz4-request-zstd-physical",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-32b-lz4-request-zstd-physical",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-32b-lz4-request-zstd-physical",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-32b-lz4-request-zstd-physical",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-32b-lz4",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-32b-lz4",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-32b-lz4",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-32b-lz4",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-256b-zstd",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-256b-zstd",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-256b-zstd",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-256b-zstd",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-256b-zstd",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-256b-zstd",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-256b-zstd",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-256b-zstd",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-256b-lz4-request-zstd-physical",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-256b-lz4-request-zstd-physical",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-256b-lz4-request-zstd-physical",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-256b-lz4-request-zstd-physical",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-256b-lz4",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-256b-lz4",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-256b-lz4",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-256b-lz4",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-4kb-zstd",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-4kb-zstd",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-4kb-zstd",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-4kb-zstd",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-4kb-zstd",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-4kb-zstd",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-4kb-zstd",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-4kb-zstd",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-4kb-lz4-request-zstd-physical",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-4kb-lz4-request-zstd-physical",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-4kb-lz4-request-zstd-physical",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-4kb-lz4-request-zstd-physical",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-4kb-lz4",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-4kb-lz4",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-4kb-lz4",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-4kb-lz4",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-zstd",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-zstd",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-zstd",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-zstd",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-zstd",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-zstd",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-zstd",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-zstd",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-lz4-request-zstd-physical",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-lz4-request-zstd-physical",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-lz4-request-zstd-physical",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-lz4-request-zstd-physical",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-lz4",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-lz4",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-lz4",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-lz4",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-default",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-default",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-default",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-default",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-default",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-default",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-default",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-default",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-codec-only-lz4-request-zstd-physical",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-codec-only-lz4-request-zstd-physical",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-codec-only-lz4-request-zstd-physical",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.2-outlier-codec-only-lz4-request-zstd-physical",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-codec-only-lz4",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-codec-only-lz4",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-codec-only-lz4",
+      "mode": "bs1024",
+      "cap": 16,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": null
+    },
+    {
+      "group": "small",
+      "dataset": "v2.3-outlier-codec-only-lz4",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": null
+    },
+    {
+      "group": "off",
+      "dataset": "wide-75000",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": 0
+    },
+    {
+      "group": "budget-1024m",
+      "dataset": "wide-75000",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": 1073741824
+    },
+    {
+      "group": "budget-1536m",
+      "dataset": "wide-75000",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": 1610612736
+    },
+    {
+      "group": "budget-2048m",
+      "dataset": "wide-75000",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": 2147483648
+    },
+    {
+      "group": "off",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": 0
+    },
+    {
+      "group": "budget-1024m",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": 1073741824
+    },
+    {
+      "group": "budget-1536m",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": 1610612736
+    },
+    {
+      "group": "budget-2048m",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": 2147483648
+    },
+    {
+      "group": "off",
+      "dataset": "wide-75000",
+      "mode": "ra4",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": 0
+    },
+    {
+      "group": "off",
+      "dataset": "wide-75000",
+      "mode": "ra64",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": 0
+    },
+    {
+      "group": "off",
+      "dataset": "wide-75000",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": 0
+    },
+    {
+      "group": "budget-1024m",
+      "dataset": "wide-75000",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": 1073741824
+    },
+    {
+      "group": "budget-1536m",
+      "dataset": "wide-75000",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": 1610612736
+    },
+    {
+      "group": "budget-2048m",
+      "dataset": "wide-75000",
+      "mode": "bs1024",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": 2147483648
+    },
+    {
+      "group": "off",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 50,
+      "options": {},
+      "override": 0
+    },
+    {
+      "group": "budget-1024m",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 50,
+      "options": {},
+      "override": 1073741824
+    },
+    {
+      "group": "budget-1536m",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 50,
+      "options": {},
+      "override": 1610612736
+    },
+    {
+      "group": "budget-2048m",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 50,
+      "options": {},
+      "override": 2147483648
+    },
+    {
+      "group": "off",
+      "dataset": "wide-75000",
+      "mode": "ra4",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 4
+      },
+      "override": 0
+    },
+    {
+      "group": "off",
+      "dataset": "wide-75000",
+      "mode": "ra64",
+      "cap": 8,
+      "delay": 50,
+      "options": {
+        "batch_size": 1024,
+        "batch_readahead": 64
+      },
+      "override": 0
+    },
+    {
+      "group": "off",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 0,
+      "options": {},
+      "override": 0
+    },
+    {
+      "group": "off",
+      "dataset": "wide-75000",
+      "mode": "auto",
+      "cap": 16,
+      "delay": 50,
+      "options": {},
+      "override": 0
+    },
+    {
+      "group": "budget-1024m",
+      "dataset": "vec-1536d",
+      "mode": "bsauto-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": 1073741824
+    },
+    {
+      "group": "budget-1536m",
+      "dataset": "vec-1536d",
+      "mode": "bsauto-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": 1610612736
+    },
+    {
+      "group": "budget-2048m",
+      "dataset": "vec-1536d",
+      "mode": "bsauto-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": 2147483648
+    },
+    {
+      "group": "budget-1024m",
+      "dataset": "vec-1536d",
+      "mode": "bs1024-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": 1073741824
+    },
+    {
+      "group": "budget-1536m",
+      "dataset": "vec-1536d",
+      "mode": "bs1024-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": 1610612736
+    },
+    {
+      "group": "budget-2048m",
+      "dataset": "vec-1536d",
+      "mode": "bs1024-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 1024
+      },
+      "override": 2147483648
+    },
+    {
+      "group": "off",
+      "dataset": "vec-1536d",
+      "mode": "bs8192-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 8192
+      },
+      "override": 0
+    },
+    {
+      "group": "budget-1024m",
+      "dataset": "vec-1536d",
+      "mode": "bs8192-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 8192
+      },
+      "override": 1073741824
+    },
+    {
+      "group": "budget-1536m",
+      "dataset": "vec-1536d",
+      "mode": "bs8192-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 8192
+      },
+      "override": 1610612736
+    },
+    {
+      "group": "budget-2048m",
+      "dataset": "vec-1536d",
+      "mode": "bs8192-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 8192
+      },
+      "override": 2147483648
+    },
+    {
+      "group": "off",
+      "dataset": "narrow-mixed",
+      "mode": "auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {},
+      "override": 0
+    },
+    {
+      "group": "off",
+      "dataset": "wide-plus-narrow",
+      "mode": "tag-auto",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "columns": [
+          "tag"
+        ]
+      },
+      "override": 0
+    },
+    {
+      "group": "budget-1024m",
+      "dataset": "vec-1536d-capacity",
+      "mode": "bs8192-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 8192
+      },
+      "override": 1073741824
+    },
+    {
+      "group": "budget-1536m",
+      "dataset": "vec-1536d-capacity",
+      "mode": "bs8192-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 8192
+      },
+      "override": 1610612736
+    },
+    {
+      "group": "budget-2048m",
+      "dataset": "vec-1536d-capacity",
+      "mode": "bs8192-rad",
+      "cap": 8,
+      "delay": 0,
+      "options": {
+        "batch_size": 8192
+      },
+      "override": 2147483648
+    }
+  ],
+  "scan_repeats": 3,
+  "take_repeats": 6,
+  "host": "iZuf68ss48lqfy75wh7vfpZ",
+  "kernel": "7.0.0-38-generic",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63
+  ],
+  "provenance": {
+    "/data/lance/pr-a-work/verify_3arm.py": "32bb1a6697e262d39f4770c5b6fc3514117ada3983c81fd1c2cc49d5c0f62240",
+    "/data/lance/pr-a-work/bench_core.py": "146e0f0550fff204824d40b53fd1162eada2c6746aad76a751d6abb7687882de",
+    "/data/lance/pr-a-work/pareto_run.py": "d8fa1ab66fea9e739da0dd0acb05a96aa3a427bb7deb83b0bf6ef440c0f7cba1",
+    "/data/lance/pr-a-work/datasets.json": "d797a6ffc6bd338594c03a224a78e7bb1db39037def1e36fa4739309aaa88923",
+    "/data/lance/pr2-verify/take_bench.py": "d6102b61a802421d80c838e3d71dce140cdd3dd5c1eb7c60bd044236d711fca4",
+    "/data/lance/pr2-verify/results/results.json": "bcf4229ab9a44c7130fe8f092278230564f001a95dae755863400b1842f2b494",
+    "/data/lance/pr-a-work/vector_capacity_fixture.json": "bcde05143aca103f0c01928ca0f3815dd70049876cd41b0d9f1beb3884846b95"
+  },
+  "fixtures": {
+    "wide-unique-139p": {
+      "version": 1,
+      "rows": 25000,
+      "fragments": 1
+    },
+    "wide-unique-1p": {
+      "version": 1,
+      "rows": 25000,
+      "fragments": 1
+    },
+    "wide-75000": {
+      "version": 1,
+      "rows": 75000,
+      "fragments": 1
+    },
+    "v2.2-32b-zstd": {
+      "version": 1,
+      "rows": 50000,
+      "fragments": 1
+    },
+    "v2.3-32b-zstd": {
+      "version": 1,
+      "rows": 50000,
+      "fragments": 1
+    },
+    "v2.2-32b-lz4-request-zstd-physical": {
+      "version": 1,
+      "rows": 50000,
+      "fragments": 1
+    },
+    "v2.3-32b-lz4": {
+      "version": 1,
+      "rows": 50000,
+      "fragments": 1
+    },
+    "v2.2-256b-zstd": {
+      "version": 1,
+      "rows": 20000,
+      "fragments": 1
+    },
+    "v2.3-256b-zstd": {
+      "version": 1,
+      "rows": 20000,
+      "fragments": 1
+    },
+    "v2.2-256b-lz4-request-zstd-physical": {
+      "version": 1,
+      "rows": 20000,
+      "fragments": 1
+    },
+    "v2.3-256b-lz4": {
+      "version": 1,
+      "rows": 20000,
+      "fragments": 1
+    },
+    "v2.2-4kb-zstd": {
+      "version": 1,
+      "rows": 4096,
+      "fragments": 1
+    },
+    "v2.3-4kb-zstd": {
+      "version": 1,
+      "rows": 4096,
+      "fragments": 1
+    },
+    "v2.2-4kb-lz4-request-zstd-physical": {
+      "version": 1,
+      "rows": 4096,
+      "fragments": 1
+    },
+    "v2.3-4kb-lz4": {
+      "version": 1,
+      "rows": 4096,
+      "fragments": 1
+    },
+    "v2.2-outlier-zstd": {
+      "version": 1,
+      "rows": 20001,
+      "fragments": 1
+    },
+    "v2.3-outlier-zstd": {
+      "version": 1,
+      "rows": 20001,
+      "fragments": 1
+    },
+    "v2.2-outlier-lz4-request-zstd-physical": {
+      "version": 1,
+      "rows": 20001,
+      "fragments": 1
+    },
+    "v2.3-outlier-lz4": {
+      "version": 1,
+      "rows": 20001,
+      "fragments": 1
+    },
+    "v2.2-outlier-default": {
+      "version": 1,
+      "rows": 20001,
+      "fragments": 1
+    },
+    "v2.3-outlier-default": {
+      "version": 1,
+      "rows": 20001,
+      "fragments": 1
+    },
+    "v2.2-outlier-codec-only-lz4-request-zstd-physical": {
+      "version": 1,
+      "rows": 20001,
+      "fragments": 1
+    },
+    "v2.3-outlier-codec-only-lz4": {
+      "version": 1,
+      "rows": 20001,
+      "fragments": 1
+    },
+    "wide-75000-4frag": {
+      "version": 4,
+      "rows": 75000,
+      "fragments": 4
+    },
+    "vec-1536d": {
+      "version": 1,
+      "rows": 100000,
+      "fragments": 1
+    },
+    "narrow-mixed": {
+      "version": 1,
+      "rows": 500000,
+      "fragments": 1
+    },
+    "wide-plus-narrow": {
+      "version": 1,
+      "rows": 25000,
+      "fragments": 1
+    },
+    "vec-1536d-capacity": {
+      "version": 1,
+      "rows": 524288,
+      "fragments": 1
+    }
+  },
+  "timeout_seconds": 300,
+  "smoke": false
+}

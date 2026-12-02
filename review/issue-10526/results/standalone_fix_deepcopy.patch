@@ -1,0 +1,292 @@
+diff --git a/rust/lance-arrow/src/deepcopy.rs b/rust/lance-arrow/src/deepcopy.rs
+index 79312bc56..bb81baa82 100644
+--- a/rust/lance-arrow/src/deepcopy.rs
++++ b/rust/lance-arrow/src/deepcopy.rs
+@@ -1,17 +1,26 @@
+ // SPDX-License-Identifier: Apache-2.0
+ // SPDX-FileCopyrightText: Copyright The Lance Authors
+ 
++use std::ops::Range;
+ use std::sync::Arc;
+ 
+ use arrow_array::cast::AsArray;
+-use arrow_array::types::{BinaryType, ByteArrayType, LargeBinaryType, LargeUtf8Type, Utf8Type};
+-use arrow_array::{Array, GenericByteArray, RecordBatch, make_array};
++use arrow_array::types::{
++    BinaryType, ByteArrayType, ByteViewType, LargeBinaryType, LargeUtf8Type, Utf8Type,
++};
++use arrow_array::{
++    Array, ArrayRef, GenericByteArray, GenericByteViewArray, RecordBatch, RecordBatchOptions,
++    make_array,
++};
+ use arrow_buffer::{
+     ArrowNativeType, BooleanBuffer, BooleanBufferBuilder, Buffer, MutableBuffer, NullBuffer,
+     OffsetBuffer, ScalarBuffer,
+ };
+-use arrow_data::{ArrayData, ArrayDataBuilder, transform::MutableArrayData};
++use arrow_data::{
++    ArrayData, ArrayDataBuilder, ByteView, MAX_INLINE_VIEW_LEN, transform::MutableArrayData,
++};
+ use arrow_schema::DataType;
++use arrow_select::dictionary::garbage_collect_any_dictionary;
+ 
+ pub fn deep_copy_buffer(buffer: &Buffer) -> Buffer {
+     Buffer::from(buffer.as_slice())
+@@ -169,24 +178,253 @@ fn deep_copy_bytes<T: ByteArrayType>(array: &GenericByteArray<T>) -> Arc<dyn Arr
+     }
+ }
+ 
++// Different buffer indices (including slices made by concat) can name overlapping
++// memory. Sort by address to copy each referenced byte once, using its own safe slice.
++fn compact_byte_view_array<T: ByteViewType>(
++    array: &GenericByteViewArray<T>,
++) -> crate::Result<ArrayData> {
++    let mut views = array.views().to_vec();
++    let mut rows = Vec::new();
++    for (row, raw) in views.iter_mut().enumerate() {
++        if array.is_null(row) {
++            *raw = 0;
++        } else if *raw as u32 > MAX_INLINE_VIEW_LEN {
++            let view = ByteView::from(*raw);
++            let source = &array.data_buffers()[view.buffer_index as usize];
++            rows.push((source.as_ptr().addr() + view.offset as usize, row));
++        }
++    }
++    rows.sort_unstable();
++
++    let mut bytes = Vec::new();
++    let mut covered_end = 0usize;
++    let mut windows: Vec<Range<usize>> = Vec::new();
++    for (start, row) in rows {
++        let view = ByteView::from(views[row]);
++        let len = view.length as usize;
++        let overlap = covered_end.saturating_sub(start);
++        let offset = bytes.len() - overlap;
++        if overlap < len {
++            let source = &array.data_buffers()[view.buffer_index as usize];
++            let local = view.offset as usize;
++            bytes.extend_from_slice(&source[local + overlap..local + len]);
++            covered_end = start + len;
++        }
++        let end = offset + len;
++        if let Some(window) = windows.last_mut()
++            && end - window.start <= u32::MAX as usize
++        {
++            window.end = window.end.max(end);
++        } else {
++            windows.push(offset..end);
++        }
++        let index = windows.len() - 1;
++        let buffer_index = u32::try_from(index).map_err(|_| {
++            arrow_schema::ArrowError::ComputeError("too many compacted view buffers".into())
++        })?;
++        views[row] = view
++            .with_buffer_index(buffer_index)
++            .with_offset((offset - windows[index].start) as u32)
++            .as_u128();
++    }
++    let bytes = Buffer::from_vec(bytes);
++    let buffers: Vec<_> = windows
++        .into_iter()
++        .map(|w| bytes.slice_with_length(w.start, w.len()))
++        .collect();
++    let nulls = array.nulls().map(|n| NullBuffer::from_iter(n.iter()));
++    // SAFETY: Each remapped view refers to the identical byte range, preserving its
++    // length, prefix and UTF-8 validity. Inline values and validity bits are unchanged.
++    Ok(
++        unsafe { GenericByteViewArray::<T>::new_unchecked(views.into(), buffers, nulls) }
++            .into_data(),
++    )
++}
++
++// MutableArrayData copies the row buffers but reuses dictionary values and byte-view
++// buffers. Detach those allocations too, including when they occur inside a nested field.
++fn detach_indirect_values(data: &ArrayData) -> crate::Result<Option<ArrayData>> {
++    let replacement = match data.data_type() {
++        DataType::Dictionary(..) => {
++            let array = make_array(data.clone());
++            let compact = garbage_collect_any_dictionary(array.as_any_dictionary())?;
++            // MutableArrayData already detached the keys. Arrow may keep a values array
++            // whose logical slice still points into a much larger backing allocation.
++            let dictionary = compact.as_any_dictionary();
++            dictionary
++                .with_values(copy_sliced_column(dictionary.values())?)
++                .to_data()
++        }
++        DataType::Utf8View => compact_byte_view_array(make_array(data.clone()).as_string_view())?,
++        DataType::BinaryView => compact_byte_view_array(make_array(data.clone()).as_binary_view())?,
++        _ => {
++            let mut children = None;
++            for (index, child) in data.child_data().iter().enumerate() {
++                if let Some(child) = detach_indirect_values(child)? {
++                    children.get_or_insert_with(|| data.child_data().to_vec())[index] = child;
++                }
++            }
++            return children
++                .map(|children| data.clone().into_builder().child_data(children).build())
++                .transpose();
++        }
++    };
++    Ok(Some(replacement))
++}
++
++fn copy_sliced_column(source: &ArrayRef) -> crate::Result<ArrayRef> {
++    let array = deep_copy_array_sliced(source);
++    let ty = array.data_type();
++    if (ty.is_nested()
++        || matches!(
++            ty,
++            DataType::Dictionary(..) | DataType::Utf8View | DataType::BinaryView
++        ))
++        && let Some(data) = detach_indirect_values(&array.to_data())?
++    {
++        return Ok(make_array(data));
++    }
++    Ok(array)
++}
++
+ /// Deep copy a RecordBatch, extracting only the sliced portion.
+ pub fn deep_copy_batch_sliced(batch: &RecordBatch) -> crate::Result<RecordBatch> {
+     let arrays = batch
+         .columns()
+         .iter()
+-        .map(|array| deep_copy_array_sliced(array))
+-        .collect::<Vec<_>>();
+-    RecordBatch::try_new(batch.schema(), arrays)
++        .map(copy_sliced_column)
++        .collect::<crate::Result<Vec<_>>>()?;
++    RecordBatch::try_new_with_options(
++        batch.schema(),
++        arrays,
++        &RecordBatchOptions::new().with_row_count(Some(batch.num_rows())),
++    )
+ }
+ 
+ #[cfg(test)]
+ mod tests {
+     use std::sync::Arc;
+ 
+-    use arrow_array::{Array, BooleanArray, Int32Array, RecordBatch, StringArray};
++    use arrow_array::{
++        Array, ArrayRef, BooleanArray, DictionaryArray, Int32Array, RecordBatch, StringArray,
++        StringViewArray, cast::AsArray, types::Int32Type,
++    };
+     use arrow_data::ArrayDataBuilder;
+     use arrow_schema::{DataType, Field, Schema};
+ 
++    #[test]
++    fn copied_batch_slices_detach_dictionary_and_view_values() {
++        let wide = "x".repeat(1024 * 1024);
++        let values = [wide.as_str(), "small out-of-line value"];
++        let dictionary = DictionaryArray::<Int32Type>::from_iter(values);
++        let views = StringViewArray::from_iter_values(values);
++        let batch = RecordBatch::try_from_iter([
++            ("dictionary", Arc::new(dictionary) as ArrayRef),
++            ("view", Arc::new(views)),
++        ])
++        .unwrap();
++        let copied = super::deep_copy_batch_sliced(&batch.slice(1, 1)).unwrap();
++        assert!(copied.get_array_memory_size() < 4096);
++        let values = copied["dictionary"]
++            .as_any_dictionary()
++            .values()
++            .as_string::<i32>();
++        assert_eq!(values.value(0), "small out-of-line value");
++        assert_eq!(
++            copied["view"].as_string_view().value(0),
++            "small out-of-line value"
++        );
++    }
++
++    #[test]
++    fn copied_view_slices_preserve_shared_and_overlapping_regions() {
++        let prefix = "p".repeat(1024 * 1024);
++        let payload = "v".repeat(64 * 1024);
++        let data = [prefix.as_bytes(), payload.as_bytes()].concat();
++        let long = arrow_data::ByteView::new(payload.len() as u32, b"vvvv")
++            .with_offset(prefix.len() as u32);
++        let mut views = vec![arrow_data::ByteView::new(prefix.len() as u32, b"pppp").as_u128()];
++        views.extend(std::iter::repeat_n(long.as_u128(), 2048));
++        views.push(
++            arrow_data::ByteView {
++                length: 32,
++                offset: long.offset + 17,
++                ..long
++            }
++            .as_u128(),
++        );
++        views.push(0);
++        let nulls =
++            arrow_buffer::NullBuffer::from_iter((0..views.len()).map(|i| i != views.len() - 1));
++        let strings = StringViewArray::new(
++            views.into(),
++            vec![arrow_buffer::Buffer::from_vec(data)],
++            Some(nulls),
++        );
++        let binary = strings.clone().to_binary_view();
++        let batch = RecordBatch::try_from_iter([
++            ("text", Arc::new(strings) as ArrayRef),
++            ("bytes", Arc::new(binary)),
++        ])
++        .unwrap();
++        let copied = super::deep_copy_batch_sliced(&batch.slice(1, 2050)).unwrap();
++        assert!(copied.get_array_memory_size() < 256 * 1024);
++        let strings = copied["text"].as_string_view();
++        let binary = copied["bytes"].as_binary_view();
++        for row in 0..2048 {
++            assert_eq!(strings.value(row), payload);
++            assert_eq!(binary.value(row), payload.as_bytes());
++        }
++        assert_eq!(strings.value(2048), &payload[17..49]);
++        assert!(strings.is_null(2049) && binary.is_null(2049));
++    }
++
++    #[test]
++    fn copied_concat_views_share_overlapping_buffer_handles() {
++        let payload = "v".repeat(64 * 1024);
++        let backing = arrow_buffer::Buffer::from(payload.as_bytes());
++        let single = |offset: usize| {
++            let bytes = backing.slice(offset);
++            let view = arrow_data::ByteView::new(bytes.len() as u32, b"vvvv");
++            let array = StringViewArray::new(vec![view.as_u128()].into(), vec![bytes], None);
++            RecordBatch::try_from_iter([("value", Arc::new(array) as ArrayRef)]).unwrap()
++        };
++        let batches = [single(0), single(17)];
++        let input = arrow_select::concat::concat_batches(
++            &batches[0].schema(),
++            batches.iter().cycle().take(2048),
++        )
++        .unwrap();
++        assert_eq!(input["value"].as_string_view().data_buffers().len(), 2048);
++        let copied = super::deep_copy_batch_sliced(&input).unwrap();
++        assert!(copied.get_array_memory_size() < 256 * 1024);
++        for (row, value) in copied["value"].as_string_view().iter().enumerate() {
++            assert_eq!(value, Some(&payload[17 * (row % 2)..]));
++        }
++    }
++
++    #[test]
++    fn copied_dictionary_detaches_the_logical_values_slice() {
++        let strings = StringArray::from(vec!["x".repeat(1024 * 1024), "tiny".to_owned()]);
++        let dictionary = DictionaryArray::<Int32Type>::try_new(
++            Int32Array::from(vec![0]),
++            Arc::new(strings.slice(1, 1)),
++        )
++        .unwrap();
++        let batch =
++            RecordBatch::try_from_iter([("dict", Arc::new(dictionary) as ArrayRef)]).unwrap();
++        let copied = super::deep_copy_batch_sliced(&batch).unwrap();
++        assert!(copied.get_array_memory_size() < 4096);
++        assert_eq!(
++            copied["dict"]
++                .as_any_dictionary()
++                .values()
++                .as_string::<i32>()
++                .value(0),
++            "tiny"
++        );
++    }
++
+     #[test]
+     fn raw_sliced_fixed_size_list_data_keeps_its_child_offset() {
+         // `ArrayData::slice` records the offset on the parent and leaves the

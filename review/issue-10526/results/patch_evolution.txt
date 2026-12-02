@@ -1,0 +1,27 @@
+=== HISTORICAL PATCH PROGRESSION (base d5977c42f) ===
+V0 (initial tracked)                         |  132390 B | 4b4276b73b15 | 4 files changed, 2202 insertions(+), 213 deletions(-)
+R1/R2                                        |  265062 B | 0c67116e3b7d | 13 files changed, 4871 insertions(+), 425 deletions(-)
+R3                                           |  333454 B | cfb76384f714 | 16 files changed, 6097 insertions(+), 534 deletions(-)
+R4                                           |  397539 B | 270b28376ab8 | 18 files changed, 7677 insertions(+), 556 deletions(-)
+R5 (full)                                    |  438843 B | 151b2e8bab6c | 19 files changed, 8628 insertions(+), 578 deletions(-)
+Slim (pre-fix12, tested by verify_3arm.py)   |  347561 B | 8bc680abbdd1 | 15 files changed, 6489 insertions(+), 538 deletions(-)
+Current commit a1a06db5b (post-fix12)        |  351097 B | 9a30d4e2ade7 | 15 files changed, 6566 insertions(+), 531 deletions(-)
+
+=== CURRENT COMMIT a1a06db5b PER-FILE PROD/TEST BREAKDOWN ===
+rust/lance-encoding/src/decoder.rs                       prod:+82   -27  | test:+0    -0  
+rust/lance-file/src/reader.rs                            prod:+28   -19  | test:+0    -0  
+rust/lance-table-runtime/src/blob.rs                     prod:+2    -0   | test:+0    -0  
+rust/lance-table-runtime/src/blob/materialize.rs         prod:+140  -10  | test:+136  -2  
+rust/lance-table-runtime/src/fragment.rs                 prod:+3    -0   | test:+0    -0  
+rust/lance-table-runtime/src/fragment/file_reader.rs     prod:+14   -1   | test:+0    -0  
+rust/lance-table-runtime/src/fragment/file_reader/v2.rs  prod:+58   -21  | test:+0    -0  
+rust/lance-table-runtime/src/fragment/read_progress.rs   prod:+247  -0   | test:+0    -0  
+rust/lance-table-runtime/src/fragment/reader.rs          prod:+74   -13  | test:+0    -0  
+rust/lance-table/src/utils/stream.rs                     prod:+149  -34  | test:+70   -0  
+rust/lance/src/io/exec.rs                                prod:+1    -0   | test:+0    -0  
+rust/lance/src/io/exec/column_width.rs                   prod:+15   -3   | test:+1    -5  
+rust/lance/src/io/exec/decode_budget.rs                  prod:+902  -0   | test:+433  -0  
+rust/lance/src/io/exec/filtered_read.rs                  prod:+1243 -382 | test:+2727 -14 
+rust/lance/src/io/exec/filtered_read/buffering.rs        prod:+241  -0   | test:+0    -0  
+--------------------------------------------------------------------------------------
+TOTAL                                                    prod:+3199 -510 | test:+3367 -21 
