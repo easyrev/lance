@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: Copyright The Lance Authors
 use std::borrow::Cow;
-use std::collections::{BTreeMap, HashMap, HashSet, hash_map::Entry};
-use std::sync::Mutex;
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque, hash_map::Entry};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Mutex, OnceLock, Weak};
 use std::task::Poll;
 use std::{
     ops::{Range, RangeInclusive},
@@ -14,7 +14,7 @@ use std::{
 use arrow_array::cast::AsArray;
 use arrow_array::types::UInt64Type;
 use arrow_array::{Array, BooleanArray, RecordBatch, RecordBatchOptions, UInt32Array};
-use arrow_schema::{Schema as ArrowSchema, SchemaRef};
+use arrow_schema::{DataType as ArrowDataType, Schema as ArrowSchema, SchemaRef};
 use datafusion::catalog::Session;
 use datafusion::common::runtime::SpawnedTask;
 use datafusion::common::stats::Precision;
@@ -39,8 +39,9 @@ use datafusion_physical_plan::Statistics;
 use datafusion_physical_plan::filter::FilterExec;
 use datafusion_physical_plan::metrics::{BaselineMetrics, Count, MetricsSet, Time};
 use futures::stream::BoxStream;
-use futures::{FutureExt, Stream, StreamExt, TryFutureExt, TryStreamExt, future};
+use futures::{FutureExt, Stream, StreamExt, TryStreamExt, future};
 use lance_arrow::RecordBatchExt;
+use lance_arrow::deepcopy::deep_copy_batch_sliced;
 use lance_core::datatypes::{Field, OnMissing, Schema as LanceSchema, format_field_path_minimal};
 use lance_core::utils::deletion::DeletionVector;
 use lance_core::utils::futures::FinallyStreamExt;
@@ -68,9 +69,9 @@ use lance_select::{
 use lance_table::format::Fragment;
 use lance_table::rowids::RowIdSequence;
 use lance_table::utils::stream::ReadBatchFut;
-use lance_table_runtime::{Table, rowids::load_row_id_sequence};
+use lance_table_runtime::{Table, fragment::RangeReadProgress, rowids::load_row_id_sequence};
 use roaring::RoaringBitmap;
-use tokio::sync::{Mutex as AsyncMutex, OnceCell};
+use tokio::sync::{Mutex as AsyncMutex, Notify, OnceCell};
 use tracing::{Instrument, instrument};
 
 use crate::Dataset;
@@ -85,13 +86,391 @@ use crate::dataset::versions;
 
 use super::FragmentIdColumn;
 use super::column_width::{self, MeasuredWidths};
+use super::decode_budget::{
+    DecodeBudgetConfig, DecodeReadaheadBudget, DecodeReservation, ReservationGuard,
+    TaskAdmissionSpec, decode_projection_spec, resolve_decode_readahead_bytes,
+    resolve_missing_measured_widths,
+};
+use super::take::batch::array_size;
 use super::utils::{
     IoMetrics, estimated_bytes_per_row, estimated_total_byte_size, schema_fixes_width,
 };
 
-type MaterializedReadBatchFut = futures::future::BoxFuture<'static, Result<MaterializedBlobBatch>>;
-type MaterializedReadBatchesFut =
-    futures::future::BoxFuture<'static, Result<Vec<MaterializedBlobBatch>>>;
+mod buffering;
+
+use buffering::{ConsolidationBuffer, budgeted_consolidated_stream, stage_keyed_input};
+
+fn read_schema_for_decode_budget(
+    projection: &Projection,
+    options: &FilteredReadOptions,
+) -> SchemaRef {
+    let schema = projection.to_schema();
+    let schema = if crate::dataset::blob::schema_has_blob_v2_binary_view(&schema) {
+        // Materialization also reads row addresses. An unbudgeted payload must
+        // be sized in its binary layout rather than as its on-disk descriptor.
+        let schema = projection.clone().with_row_addr().to_schema();
+        if options.materialization_readahead_bytes.is_some() {
+            crate::dataset::blob::blob_v2_descriptor_schema(&schema)
+        } else {
+            crate::dataset::blob::public_blob_v2_binary_output_schema(&schema)
+        }
+    } else {
+        schema
+    };
+    options.with_fragment_id_schema(Arc::new(ArrowSchema::from(&schema)))
+}
+
+fn reserve_output_pieces(
+    batch: MaterializedBlobBatch,
+    batch_size_bytes: Option<u64>,
+    reservation: Option<DecodeReservation>,
+    blob_schema: Option<&LanceSchema>,
+    known_single_bytes: Option<u64>,
+) -> Result<Vec<ReservedBatch>> {
+    let Some(bytes) = batch_size_bytes else {
+        let reservation = reservation.map(|reservation| {
+            let output_bytes =
+                known_single_bytes.unwrap_or_else(|| batch.unreserved_memory_bytes(blob_schema));
+            reservation.finish_decode_single(output_bytes)
+        });
+        return Ok(vec![(batch, reservation)]);
+    };
+    let pieces = batch.split_by_bytes((bytes as usize).saturating_mul(2))?;
+    let Some(reservation) = reservation else {
+        return Ok(pieces.into_iter().map(|batch| (batch, None)).collect());
+    };
+    let reservations = reservation.finish_decode_pieces(
+        MaterializedBlobBatch::unreserved_memory_bytes_for_pieces(&pieces, blob_schema),
+    );
+    Ok(pieces
+        .into_iter()
+        .zip(reservations.into_iter().map(Some))
+        .collect())
+}
+
+async fn run_native_decode_with_hold(
+    batch_fut: ReadBatchFut,
+    hold: Option<Arc<ReservationGuard>>,
+) -> Result<RecordBatch> {
+    if let Some(hold) = hold {
+        // Keep `hold` alive on a detached task until the native `batch_fut`
+        // (which itself spawns `into_batch` onto Tokio) completes. Tuple field
+        // drop order drops `res` (freeing Arrow buffers) before `hold` if the
+        // caller cancels and drops the JoinHandle.
+        let handle = lance_core::utils::tokio::spawn(
+            async move {
+                let res = batch_fut.await;
+                (res, hold)
+            }
+            .in_current_span(),
+        );
+        match handle.await {
+            Ok((res, _hold)) => res,
+            Err(err) => Err(Error::wrapped(err.into())),
+        }
+    } else {
+        batch_fut.await
+    }
+}
+
+type ReservedBatch = (MaterializedBlobBatch, Option<DecodeReservation>);
+type ReservedReadBatchesFut = futures::future::BoxFuture<'static, Result<Vec<ReservedBatch>>>;
+type DecodeTask = Box<dyn FnOnce(Option<DecodeReservation>) -> ReservedReadBatchesFut + Send>;
+
+struct OpenedFragmentTasks {
+    spec: TaskAdmissionSpec,
+    tasks: BoxStream<'static, Result<DecodeTask>>,
+    progress: Option<Arc<RangeReadProgress>>,
+    soft_limit: Option<(u64, Arc<AtomicUsize>)>,
+}
+
+impl OpenedFragmentTasks {
+    fn admission_spec(&self) -> TaskAdmissionSpec {
+        let max_rows = if self
+            .soft_limit
+            .as_ref()
+            .is_some_and(|(limit, read)| read.load(Ordering::Relaxed) as u64 >= *limit)
+        {
+            0
+        } else {
+            self.progress
+                .as_ref()
+                .map_or(self.spec.max_rows, |progress| {
+                    progress.next_rows(self.spec.max_rows)
+                })
+        };
+        TaskAdmissionSpec {
+            max_rows,
+            merge: self
+                .progress
+                .as_ref()
+                .and_then(|p| p.merge_estimate(self.spec.max_rows, max_rows)),
+            ..self.spec
+        }
+    }
+}
+
+/// A scan owns its budget. Nested keyed reads use their outer gather's reservation.
+enum DecodeSource {
+    Scan(MeasuredWidths),
+    Gather(Option<Arc<ReservationGuard>>),
+}
+
+/// Peek at a fragment's projection and row cap before asking its decoder to stage a batch.
+struct FragmentTaskStream {
+    fragments: BoxStream<'static, Result<OpenedFragmentTasks>>,
+    current: Option<OpenedFragmentTasks>,
+    notify_cursor: bool,
+}
+
+impl Default for FragmentTaskStream {
+    fn default() -> Self {
+        Self {
+            fragments: futures::stream::empty().boxed(),
+            current: None,
+            notify_cursor: false,
+        }
+    }
+}
+
+impl FragmentTaskStream {
+    async fn peek_next_spec(&mut self) -> Result<Option<TaskAdmissionSpec>> {
+        loop {
+            if let Some(fragment) = &self.current {
+                let spec = fragment.admission_spec();
+                if spec.max_rows > 0 {
+                    return Ok(Some(spec));
+                }
+            }
+            self.current = self.fragments.try_next().await?;
+            if self.current.is_none() {
+                return Ok(None);
+            }
+        }
+    }
+
+    async fn next_task(
+        shared: &AsyncMutex<Self>,
+        budget: Option<&Arc<DecodeReadaheadBudget>>,
+    ) -> Result<Option<ReservedReadBatchesFut>> {
+        let mut stream = shared.lock().await;
+        while let Some(spec) = stream.peek_next_spec().await? {
+            let reservation = if let Some(budget) = budget {
+                match budget.try_acquire_or_version(spec) {
+                    Ok(permit) => Some(permit),
+                    Err(version) => {
+                        // A peer can advance to another fragment while we wait. Recheck its
+                        // owner and fresh file sizes before requesting credit again.
+                        drop(stream);
+                        budget.wait_for_change(version).await;
+                        stream = shared.lock().await;
+                        continue;
+                    }
+                }
+            } else {
+                None
+            };
+            let notify_cursor = stream.notify_cursor;
+            let Some(fragment) = &mut stream.current else {
+                break;
+            };
+            let progress = fragment.progress.as_ref();
+            let before = progress.map(|p| p.remaining_planned_rows());
+            if let (Some(reservation), Some(p)) = (&reservation, progress)
+                && p.is_multi_file()
+            {
+                p.begin_poll(reservation.hold());
+            }
+            if let Some(task) = fragment.tasks.try_next().await? {
+                if let (Some(reservation), Some(progress), Some(before)) =
+                    (&reservation, progress, before)
+                {
+                    let issued = before - progress.remaining_planned_rows();
+                    if issued != 0 && (issued != spec.max_rows || progress.is_multi_file()) {
+                        reservation.reconcile_file_rows(issued, progress.file_output_bytes(issued));
+                    }
+                }
+                if notify_cursor && let Some(budget) = budget {
+                    budget.cursor_advanced();
+                }
+                return Ok(Some(task(reservation)));
+            }
+            stream.current = None;
+        }
+        Ok(None)
+    }
+}
+
+/// Every live scan partition can drain split pieces, including while waiting for
+/// decode credit or blob materialization. Only the partition streams own this queue
+/// and its active worker handles.
+#[derive(Default)]
+struct SharedReadyBatches {
+    tasks: OnceLock<Arc<AsyncMutex<FragmentTaskStream>>>,
+    state: Mutex<ReadyState>,
+    available: Notify,
+}
+
+#[derive(Default)]
+struct ReadyState {
+    batches: VecDeque<Result<ReservedBatch>>,
+    workers: HashMap<u64, tokio::task::AbortHandle>,
+    next_worker_id: u64,
+}
+
+impl Drop for SharedReadyBatches {
+    fn drop(&mut self) {
+        let state = self.state.get_mut().unwrap_or_else(|err| err.into_inner());
+        for (_, handle) in state.workers.drain() {
+            handle.abort();
+        }
+    }
+}
+
+// An aborted producer must also wake consumers that are waiting for EOF.
+// A worker must not keep abandoned output alive after the last stream drops.
+struct PublishingWorker {
+    ready: Weak<SharedReadyBatches>,
+    id: u64,
+}
+
+impl Drop for PublishingWorker {
+    fn drop(&mut self) {
+        if let Some(ready) = self.ready.upgrade() {
+            ready
+                .state
+                .lock()
+                .unwrap_or_else(|err| err.into_inner())
+                .workers
+                .remove(&self.id);
+            ready.available.notify_waiters();
+        }
+    }
+}
+
+impl SharedReadyBatches {
+    fn try_pop(&self) -> Option<Result<ReservedBatch>> {
+        self.state
+            .lock()
+            .unwrap_or_else(|err| err.into_inner())
+            .batches
+            .pop_front()
+    }
+
+    fn active_workers(&self) -> usize {
+        self.state
+            .lock()
+            .unwrap_or_else(|err| err.into_inner())
+            .workers
+            .len()
+    }
+
+    async fn wait_batch(&self) -> Result<ReservedBatch> {
+        loop {
+            let notified = self.available.notified();
+            if let Some(item) = self.try_pop() {
+                return item;
+            }
+            notified.await;
+        }
+    }
+
+    async fn next(&self, exhausted: bool, max_workers: usize) -> Option<Result<ReservedBatch>> {
+        loop {
+            let notified = self.available.notified();
+            {
+                let mut state = self.state.lock().unwrap_or_else(|err| err.into_inner());
+                if let Some(item) = state.batches.pop_front() {
+                    return Some(item);
+                }
+                if (exhausted && state.workers.is_empty())
+                    || (!exhausted && state.workers.len() < max_workers)
+                {
+                    return None;
+                }
+            }
+            notified.await;
+        }
+    }
+
+    // The final byte rechunker uses shallow slices. All slices retain their
+    // parent's buffers, so the last one in queue order owns its reservations.
+    async fn output_pieces(
+        batches: Vec<ReservedBatch>,
+        target: Option<u64>,
+    ) -> Result<Vec<ReservedBatch>> {
+        let Some(target) = target else {
+            return Ok(batches);
+        };
+        let mut output = Vec::with_capacity(batches.len());
+        for (batch, reservation) in batches {
+            let arrow = batch.batch();
+            if arrow.num_rows() <= 1 || arrow.get_array_memory_size() <= target as usize {
+                output.push((batch, reservation));
+                continue;
+            }
+            let input = futures::stream::iter([Ok::<_, arrow_schema::ArrowError>(arrow.clone())]);
+            let slices = lance_arrow::stream::rechunk_stream_by_size(
+                input,
+                arrow.schema(),
+                0,
+                target as usize,
+            );
+            let mut slices = std::pin::pin!(slices.peekable());
+            while let Some(piece) = slices.try_next().await? {
+                if slices.as_mut().peek().await.is_none() {
+                    output.push((batch.with_batch(piece), reservation));
+                    break;
+                }
+                output.push((MaterializedBlobBatch::unreserved(piece), None));
+            }
+        }
+        Ok(output)
+    }
+
+    fn decode(
+        self: &Arc<Self>,
+        task: ReservedReadBatchesFut,
+        target: Option<u64>,
+        metrics: Arc<FilteredReadPartitionMetrics>,
+        global: Arc<FilteredReadGlobalMetrics>,
+        scheduler: Arc<ScanScheduler>,
+    ) {
+        let mut state = self.state.lock().unwrap_or_else(|err| err.into_inner());
+        let id = state.next_worker_id;
+        state.next_worker_id += 1;
+        let worker = PublishingWorker {
+            ready: Arc::downgrade(self),
+            id,
+        };
+        let handle = lance_core::utils::tokio::spawn(
+            async move {
+                let _decode = metrics.decode_timer();
+                let outcome = async {
+                    let batches = Self::output_pieces(task.await?, target).await?;
+                    global.io_metrics.record(&scheduler);
+                    Ok(batches)
+                }
+                .await;
+                if let Some(ready) = worker.ready.upgrade() {
+                    let mut state = ready.state.lock().unwrap_or_else(|err| err.into_inner());
+                    match outcome {
+                        Ok(batches) => state.batches.extend(
+                            batches
+                                .into_iter()
+                                .filter(|(batch, _)| batch.batch().num_rows() > 0)
+                                .map(Ok),
+                        ),
+                        Err(err) => state.batches.push_back(Err(err)),
+                    }
+                }
+                drop(worker);
+            }
+            .in_current_span(),
+        );
+        state.workers.insert(id, handle.abort_handle());
+    }
+}
 
 fn public_blob_v2_binary_projection_schema(projection: &Projection) -> SchemaRef {
     let schema = projection.to_schema();
@@ -451,10 +830,10 @@ pub enum FilteredReadThreadingMode {
 struct FilteredReadStream {
     /// The schema of the output of the scan
     output_schema: SchemaRef,
-    /// The stream of filtered rows, expressed as a stream of tasks (batch futures)
+    /// The stream of filtered rows, expressed as fragment-grouped decode tasks
     ///
     /// This stream can be shared by multiple partitions
-    task_stream: Arc<AsyncMutex<BoxStream<'static, Result<MaterializedReadBatchesFut>>>>,
+    task_stream: Arc<AsyncMutex<FragmentTaskStream>>,
     /// The scan scheduler for the scan
     scan_scheduler: Arc<ScanScheduler>,
     /// The global metrics for the scan
@@ -475,6 +854,9 @@ struct FilteredReadStream {
     planned_rows: u64,
     /// The dataset's primary store, whose labels the scan's `metrics` counters carry
     object_store: Arc<ObjectStore>,
+    /// Optional scan-wide byte budget bounding concurrently decoded and buffered
+    /// batch memory across readahead tasks.
+    decode_budget: Option<Arc<DecodeReadaheadBudget>>,
 }
 
 /// Below this many fragments there are too few handoffs to be worth
@@ -602,7 +984,7 @@ impl FilteredReadStream {
     /// plan cannot be planned.
     #[instrument(name = "init_filtered_read_stream", skip_all)]
     #[allow(clippy::too_many_arguments)]
-    fn try_new(
+    async fn try_new(
         dataset: Arc<Dataset>,
         options: FilteredReadOptions,
         global_metrics: Arc<FilteredReadGlobalMetrics>,
@@ -611,8 +993,9 @@ impl FilteredReadStream {
         base_schedulers: Option<BaseSchedulers>,
         priority_offset: Option<u32>,
         materialization_context: Arc<BlobMaterializationContext>,
-        materialize_blob_v2_binary: bool,
+        source: DecodeSource,
     ) -> Result<Self> {
+        let materialize_blob_v2_binary = matches!(source, DecodeSource::Scan(_));
         let scan_scheduler =
             scan_scheduler.unwrap_or_else(|| Self::make_scan_scheduler(&dataset, &options));
         let base_schedulers =
@@ -664,33 +1047,6 @@ impl FilteredReadStream {
             }
         }
 
-        let global_metrics_clone = global_metrics.clone();
-
-        let fragment_streams = futures::stream::iter(scoped_fragments)
-            .map({
-                let scan_range_after_filter = scan_range_after_filter.clone();
-                move |scoped_fragment| {
-                    let metrics = global_metrics_clone.clone();
-                    let limit = scan_range_after_filter.as_ref().map(|r| r.end);
-                    let dataset = dataset.clone();
-                    let materialization_context = materialization_context.clone();
-                    SpawnedTask::spawn(
-                        Self::read_fragment(
-                            dataset,
-                            scoped_fragment,
-                            metrics,
-                            limit,
-                            materialization_context,
-                            materialize_blob_v2_binary,
-                        )
-                        .in_current_span(),
-                    )
-                    .map(|thread_result| thread_result.unwrap())
-                }
-            })
-            .buffered(fragment_readahead);
-        let task_stream = fragment_streams.try_flatten().boxed();
-
         // A batch never spans fragments, so a plan touching many fragments
         // with few rows each emits one tiny batch per fragment. Fragments
         // planned empty produce no batch and don't count. Filtered scans
@@ -707,6 +1063,120 @@ impl FilteredReadStream {
                         (fragments, rows)
                     }
                 });
+
+        let (decode_budget, fragment_specs) = if let DecodeSource::Scan(measured_widths) = &source
+            && !scoped_fragments.is_empty()
+            && let Some(limit) = resolve_decode_readahead_bytes(options.decode_readahead_bytes)
+        {
+            // Retained widths are shared by output layout. Native row sizing is
+            // fragment-local, even for fragments sharing this projection pointer.
+            let mut ptr_to_id: HashMap<usize, usize> = HashMap::new();
+            let mut layout_to_id: HashMap<Vec<(String, ArrowDataType)>, usize> = HashMap::new();
+            let mut projection_schemas: Vec<SchemaRef> = Vec::new();
+            let mut specs = Vec::with_capacity(scoped_fragments.len());
+
+            for scoped in &scoped_fragments {
+                let ptr = Arc::as_ptr(&scoped.read_projection) as usize;
+                let projection_id = if let Some(&id) = ptr_to_id.get(&ptr) {
+                    id
+                } else {
+                    let read_arrow =
+                        read_schema_for_decode_budget(&scoped.read_projection, &options);
+                    let layout_key: Vec<(String, ArrowDataType)> = read_arrow
+                        .fields()
+                        .iter()
+                        .map(|f| (f.name().clone(), f.data_type().clone()))
+                        .collect();
+                    let id = match layout_to_id.entry(layout_key) {
+                        Entry::Occupied(entry) => *entry.get(),
+                        Entry::Vacant(entry) => {
+                            let id = projection_schemas.len();
+                            projection_schemas.push(read_arrow);
+                            entry.insert(id);
+                            id
+                        }
+                    };
+                    ptr_to_id.insert(ptr, id);
+                    id
+                };
+                specs.push(TaskAdmissionSpec::new(
+                    projection_id,
+                    u64::from(scoped.batch_size),
+                ));
+            }
+
+            let resolved_widths =
+                resolve_missing_measured_widths(&dataset, measured_widths, &projection_schemas)
+                    .await;
+            let projections = projection_schemas
+                .iter()
+                .map(|schema| decode_projection_spec(schema, dataset.schema(), &resolved_widths))
+                .collect();
+
+            (
+                Some(DecodeReadaheadBudget::new(DecodeBudgetConfig {
+                    limit,
+                    projections,
+                })),
+                specs,
+            )
+        } else {
+            (None, Vec::new())
+        };
+        let external_decode_hold = match source {
+            DecodeSource::Gather(hold) => hold,
+            DecodeSource::Scan(_) => None,
+        };
+        let multi_partition = matches!(
+            threading_mode,
+            FilteredReadThreadingMode::MultiplePartitions(_)
+        );
+        let detach_decode_hold = multi_partition || external_decode_hold.is_some();
+        // With admission disabled, skip projection and range bookkeeping altogether.
+        let fragment_specs = fragment_specs
+            .into_iter()
+            .map(Some)
+            .chain(std::iter::repeat(None));
+        let global_metrics_clone = global_metrics.clone();
+
+        let fragment_streams =
+            futures::stream::iter(scoped_fragments.into_iter().zip(fragment_specs))
+                .map({
+                    let scan_range_after_filter = scan_range_after_filter.clone();
+                    move |(scoped_fragment, admission_spec)| {
+                        let metrics = global_metrics_clone.clone();
+                        let limit = scan_range_after_filter.as_ref().map(|r| r.end);
+                        let dataset = dataset.clone();
+                        let materialization_context = materialization_context.clone();
+                        let external_decode_hold = external_decode_hold.clone();
+                        SpawnedTask::spawn(
+                            async move {
+                                Self::read_fragment(
+                                    dataset,
+                                    scoped_fragment,
+                                    metrics,
+                                    limit,
+                                    materialization_context,
+                                    materialize_blob_v2_binary,
+                                    external_decode_hold,
+                                    detach_decode_hold,
+                                    admission_spec,
+                                )
+                                .await
+                            }
+                            .in_current_span(),
+                        )
+                        .map(|joined| joined.map_err(|err| Error::wrapped(err.into()))?)
+                    }
+                })
+                .buffered(fragment_readahead)
+                .boxed();
+        let task_stream = FragmentTaskStream {
+            fragments: fragment_streams,
+            current: None,
+            notify_cursor: multi_partition,
+        };
+
         Ok(Self {
             output_schema,
             task_stream: Arc::new(AsyncMutex::new(task_stream)),
@@ -718,17 +1188,24 @@ impl FilteredReadStream {
             touched_fragments,
             planned_rows,
             object_store,
+            decode_budget,
         })
     }
 
     /// Drain the entire read into batches (used by the row-stream path,
     /// which is the stream's only consumer and records metrics per batch)
     async fn collect_all(&self, decode_parallelism: usize) -> Result<Vec<MaterializedBlobBatch>> {
-        let mut task_stream = self.task_stream.lock().await;
-        (&mut *task_stream)
+        let task_stream = self.task_stream.clone();
+        let batches: Vec<ReservedBatch> =
+            futures::stream::try_unfold(task_stream, |task_stream| async move {
+                let task = FragmentTaskStream::next_task(&task_stream, None).await?;
+                Result::Ok(task.map(|task| (task, task_stream)))
+            })
+            .boxed()
             .try_buffered(decode_parallelism)
             .try_concat()
-            .await
+            .await?;
+        Ok(batches.into_iter().map(|(batch, _)| batch).collect())
     }
 
     async fn load_fragments_with_row_ids(
@@ -1468,10 +1945,12 @@ impl FilteredReadStream {
     //
     // If the threading mode is `MultiplePartitions` then we may operate on the data out-of-order.
     fn get_stream(
-        &self,
+        &mut self,
         metrics: &ExecutionPlanMetricsSet,
         partition: usize,
-    ) -> SendableRecordBatchStream {
+        ready_batches: Arc<SharedReadyBatches>,
+        batch_size_bytes: Option<u64>,
+    ) -> BoxStream<'static, DataFusionResult<ReservedBatch>> {
         self.active_partitions_counter
             .fetch_add(1, Ordering::Relaxed);
 
@@ -1485,33 +1964,32 @@ impl FilteredReadStream {
             &self.object_store,
         ));
 
+        // Only live partition streams own the cursor and its pending native file batches.
+        let task_stream = ready_batches
+            .tasks
+            .get_or_init(|| std::mem::take(&mut self.task_stream))
+            .clone();
         match self.threading_mode {
             FilteredReadThreadingMode::OnePartitionMultipleThreads(num_threads) => {
                 assert_eq!(partition, 0);
-                let output_schema = self.output_schema.clone();
-                let task_stream = self.task_stream.clone();
+                let decode_budget = self.decode_budget.clone();
                 let partition_metrics_clone = partition_metrics.clone();
-                let futures_stream = futures::stream::try_unfold(task_stream, {
-                    move |task_stream| {
-                        let partition_metrics = partition_metrics_clone.clone();
-                        async move {
-                            // There is no compute we can meaningfully measure here.  The actual work is
-                            // done by spawned background threads.
-                            let _timer =
-                                partition_metrics.baseline_metrics.elapsed_compute().timer();
-                            let maybe_task = {
-                                let _timer = partition_metrics.task_wait_timer();
-                                task_stream.lock().await.next().await
+                let futures_stream = futures::stream::try_unfold(task_stream, move |task_stream| {
+                    let metrics = partition_metrics_clone.clone();
+                    let budget = decode_budget.clone();
+                    async move {
+                        let task = {
+                            let _compute = metrics.baseline_metrics.elapsed_compute().timer();
+                            let _wait = metrics.task_wait_timer();
+                            FragmentTaskStream::next_task(&task_stream, budget.as_ref()).await?
+                        };
+                        Result::Ok(task.map(|task| {
+                            let decode = async move {
+                                let _timer = metrics.decode_timer();
+                                task.await
                             };
-                            Result::Ok(maybe_task.transpose()?.map(|task| {
-                                let partition_metrics = partition_metrics.clone();
-                                let task = async move {
-                                    let _timer = partition_metrics.decode_timer();
-                                    task.await
-                                };
-                                (task, task_stream)
-                            }))
-                        }
+                            (decode, task_stream)
+                        }))
                     }
                 });
                 let partition_metrics_clone = partition_metrics.clone();
@@ -1519,9 +1997,8 @@ impl FilteredReadStream {
                     .try_buffered(num_threads)
                     .map_ok(|batches| futures::stream::iter(batches.into_iter().map(Ok)))
                     .try_flatten()
-                    .map_ok(MaterializedBlobBatch::into_batch)
                     .try_filter_map(move |batch| {
-                        std::future::ready(Ok(if batch.num_rows() == 0 {
+                        std::future::ready(Ok(if batch.0.batch().num_rows() == 0 {
                             None
                         } else {
                             Some(batch)
@@ -1539,89 +2016,89 @@ impl FilteredReadStream {
                 // no output batches were produced (inspect_ok never fires in that case).
                 let global_metrics_final = global_metrics.clone();
                 let scan_scheduler_final = scan_scheduler.clone();
-                let batch_stream = batch_stream
+                batch_stream
                     .inspect_ok(move |batch| {
                         partition_metrics_clone
                             .baseline_metrics
-                            .record_output(batch.num_rows());
+                            .record_output(batch.0.batch().num_rows());
                         global_metrics.io_metrics.record(&scan_scheduler);
                     })
                     .finally(move || {
+                        drop(ready_batches);
                         global_metrics_final
                             .io_metrics
                             .record(&scan_scheduler_final);
                         partition_metrics.baseline_metrics.done();
                     })
                     .map_err(|e: lance_core::Error| DataFusionError::External(e.into()))
-                    .boxed();
-
-                Box::pin(RecordBatchStreamAdapter::new(output_schema, batch_stream))
+                    .boxed()
             }
             FilteredReadThreadingMode::MultiplePartitions(num_partitions) => {
                 assert!(partition < num_partitions);
-                let output_schema = self.output_schema.clone();
-                let task_stream = self.task_stream.clone();
-                let global_metrics_clone = global_metrics.clone();
-                let scan_scheduler_clone = scan_scheduler.clone();
-                let batch_stream = futures::stream::try_unfold(task_stream, {
-                    move |task_stream| {
-                        let partition_metrics = partition_metrics.clone();
-                        let global_metrics = global_metrics_clone.clone();
-                        let scan_scheduler = scan_scheduler_clone.clone();
-                        async move {
-                            // This isn't quite right.  It's counting I/O time in addition to
-                            // compute time.
-                            //
-                            // TODO: Modify the "read task" concept to have a way of marking when
-                            // the 'wait' portion of the task is complete.
-                            let _timer =
-                                partition_metrics.baseline_metrics.elapsed_compute().timer();
-                            let maybe_task = {
-                                let _timer = partition_metrics.task_wait_timer();
-                                task_stream.lock().await.next().await
-                            };
-                            if let Some(task) = maybe_task {
-                                let task = task?;
-                                let batches = {
-                                    let _timer = partition_metrics.decode_timer();
-                                    task.await
-                                };
-                                let batches = batches?;
-                                let batch_rows = batches
-                                    .iter()
-                                    .map(|batch| batch.batch().num_rows())
-                                    .sum::<usize>();
-                                partition_metrics.baseline_metrics.record_output(batch_rows);
-
-                                global_metrics.io_metrics.record(&scan_scheduler);
-
-                                Ok::<_, lance_core::Error>(Some((batches, task_stream)))
-                            } else {
-                                partition_metrics.baseline_metrics.done();
-                                Ok(None)
+                let decode_budget = self.decode_budget.clone();
+                let output_metrics = partition_metrics.clone();
+                let final_partition = partition_metrics.clone();
+                let final_metrics = global_metrics.clone();
+                let final_scheduler = scan_scheduler.clone();
+                let batch_stream = futures::stream::try_unfold((), move |()| {
+                    let ready = ready_batches.clone();
+                    let tasks = task_stream.clone();
+                    let budget = decode_budget.clone();
+                    let metrics = partition_metrics.clone();
+                    let global_metrics = global_metrics.clone();
+                    let scheduler = scan_scheduler.clone();
+                    async move {
+                        let _compute = metrics.baseline_metrics.elapsed_compute().timer();
+                        loop {
+                            if let Some(item) = ready.try_pop() {
+                                return item.map(|batch| Some((batch, ())));
+                            }
+                            if ready.active_workers() >= num_partitions {
+                                if let Some(item) = ready.next(false, num_partitions).await {
+                                    return item.map(|batch| Some((batch, ())));
+                                }
+                                continue;
+                            }
+                            let _wait = metrics.task_wait_timer();
+                            tokio::select! {
+                                biased;
+                                item = ready.wait_batch() => return item.map(|batch| Some((batch, ()))),
+                                task = FragmentTaskStream::next_task(&tasks, budget.as_ref()) => {
+                                    if let Some(task) = task? {
+                                        ready.decode(
+                                            task,
+                                            batch_size_bytes,
+                                            metrics.clone(),
+                                            global_metrics.clone(),
+                                            scheduler.clone(),
+                                        );
+                                    } else {
+                                        return ready
+                                            .next(true, num_partitions)
+                                            .await
+                                            .transpose()
+                                            .map(|batch| batch.map(|b| (b, ())));
+                                    }
+                                }
                             }
                         }
-                        .instrument(tracing::debug_span!("filtered_read_task"))
                     }
+                    .instrument(tracing::debug_span!("filtered_read_task"))
                 })
-                .map_ok(|batches| futures::stream::iter(batches.into_iter().map(Ok)))
-                .try_flatten()
-                .map_ok(MaterializedBlobBatch::into_batch)
-                .try_filter_map(move |batch| {
-                    std::future::ready(Ok(if batch.num_rows() == 0 {
-                        None
-                    } else {
-                        Some(batch)
-                    }))
+                .inspect_ok(move |batch| { output_metrics.baseline_metrics.record_output(batch.0.batch().num_rows()); })
+                .finally(move || {
+                    final_metrics.io_metrics.record(&final_scheduler);
+                    final_partition.baseline_metrics.done();
                 })
                 .map_err(|e: lance_core::Error| DataFusionError::External(e.into()));
-                Box::pin(RecordBatchStreamAdapter::new(output_schema, batch_stream))
+                batch_stream.boxed()
             }
         }
     }
 
     // Reads a single fragment into a stream of batch tasks
     #[instrument(name = "read_fragment", level = "debug", skip_all)]
+    #[allow(clippy::too_many_arguments)]
     async fn read_fragment(
         dataset: Arc<Dataset>,
         mut fragment_read_task: ScopedFragmentRead,
@@ -1629,18 +2106,23 @@ impl FilteredReadStream {
         fragment_soft_limit: Option<u64>,
         materialization_context: Arc<BlobMaterializationContext>,
         materialize_blob_v2_binary: bool,
-    ) -> Result<BoxStream<'static, Result<MaterializedReadBatchesFut>>> {
+        external_decode_hold: Option<Arc<ReservationGuard>>,
+        detach_decode_hold: bool,
+        spec: Option<TaskAdmissionSpec>,
+    ) -> Result<OpenedFragmentTasks> {
         let batch_size_bytes = fragment_read_task
             .file_reader_options
             .as_ref()
             .and_then(|o| o.batch_size_bytes);
+        // A nested gather consumes native batches in full. Its attached prefix
+        // determines the eventual output boundary.
+        let output_batch_size_bytes = batch_size_bytes.filter(|_| materialize_blob_v2_binary);
+        let output_blob_schema = Arc::new(fragment_read_task.projection.to_schema());
         let output_schema = if materialize_blob_v2_binary {
             public_blob_v2_binary_projection_schema(fragment_read_task.projection.as_ref())
         } else {
             Arc::new(ArrowSchema::from(
-                &crate::dataset::blob::blob_v2_descriptor_schema(
-                    &fragment_read_task.projection.to_schema(),
-                ),
+                &crate::dataset::blob::blob_v2_descriptor_schema(output_blob_schema.as_ref()),
             ))
         };
 
@@ -1683,142 +2165,153 @@ impl FilteredReadStream {
             fragment_read_task.ranges.clone(),
         )));
 
-        let fragment_stream = fragment_reader
-            .read_ranges(
-                fragment_read_task.ranges.into(),
-                fragment_read_task.batch_size,
-            )
-            .await?
-            .map(move |batch_fut: ReadBatchFut| {
-                let global_metrics = global_metrics.clone();
-                let fragment_counted = fragment_counted.clone();
-                let range_tracker = range_tracker.clone();
-                let batch_fut = batch_fut
-                    .inspect_ok(move |batch| {
-                        let num_rows = batch.num_rows();
-                        global_metrics.rows_scanned.add(num_rows);
-                        if !fragment_counted.swap(true, Ordering::Relaxed) {
-                            global_metrics.fragments_scanned.add(1);
-                        }
-                        // Note: this is an approximation. Batches may come in out-of-order,
-                        // in which case this might be inaccurate.
-                        if let Ok(mut range_tracker) = range_tracker.lock() {
-                            let additional_ranges =
-                                range_tracker.incremental_ranges_scanned(num_rows);
-                            global_metrics.ranges_scanned.add(additional_ranges);
-                        }
-                    })
-                    .boxed();
-                if materialize_blob_v2_binary {
-                    let dataset = dataset.clone();
-                    let output_read_schema = output_read_schema.clone();
-                    let materialization_context = materialization_context.clone();
-                    let admission = materialization_context.admission();
-                    batch_fut
-                        .and_then(move |batch| async move {
-                            crate::dataset::blob::materialize_blob_v2_binary_batch_with_admission(
-                                &dataset,
-                                output_read_schema.as_ref(),
-                                batch,
-                                &materialization_context,
-                                admission,
-                            )
-                            .await
-                        })
-                        .boxed()
-                } else {
-                    batch_fut.map_ok(MaterializedBlobBatch::unreserved).boxed()
-                }
-            })
-            .zip(futures::stream::repeat((
-                physical_filter.clone(),
-                output_schema.clone(),
-            )))
-            .map(|(batch_fut, args)| Self::wrap_with_filter(batch_fut, args.0, args.1))
-            .map(move |batch_fut_result| {
-                let batch_fut = batch_fut_result?;
-                let fragment_id_column = fragment_id_column.clone();
-                Ok(batch_fut
-                    .and_then(move |mut batch| async move {
-                        if let Some(column) = fragment_id_column {
-                            let tagged = column.add_to_batch(batch.batch(), fragment_id)?;
-                            batch = batch.with_batch(tagged);
-                        }
-                        if let Some(budget) = batch_size_bytes {
-                            batch.split_by_bytes((budget * 2) as usize)
-                        } else {
-                            Ok(vec![batch])
-                        }
-                    })
-                    .boxed())
+        let ranges = fragment_read_task.ranges.into();
+        let batch_size = fragment_read_task.batch_size;
+        let (tasks, progress) = if spec.is_some() {
+            let target = batch_size_bytes.filter(|_| {
+                !has_blob_v2_binary
+                    && versions::supports_byte_bounded_decode(
+                        dataset.manifest().data_storage_format.lance_file_format(),
+                    )
             });
-
-        let result = if let Some(limit) = fragment_soft_limit {
-            Self::apply_soft_limit(fragment_stream, limit).boxed()
+            let (tasks, progress) = fragment_reader
+                .read_ranges_with_progress(ranges, batch_size, target)
+                .await?;
+            (tasks, Some(progress))
         } else {
-            fragment_stream.boxed()
+            (fragment_reader.read_ranges(ranges, batch_size).await?, None)
         };
-        Ok(result)
+        let soft_limit = fragment_soft_limit.map(|limit| (limit, Arc::new(AtomicUsize::new(0))));
+        let rows_read = soft_limit.as_ref().map(|(_, read)| read.clone());
+        let fragment_stream = tasks.map(move |batch_fut: ReadBatchFut| {
+            let global_metrics = global_metrics.clone();
+            let fragment_counted = fragment_counted.clone();
+            let range_tracker = range_tracker.clone();
+            let external_decode_hold = external_decode_hold.clone();
+            let dataset = dataset.clone();
+            let rows_read = rows_read.clone();
+            let output_read_schema = output_read_schema.clone();
+            let output_blob_schema = output_blob_schema.clone();
+            let output_schema = output_schema.clone();
+            let physical_filter = physical_filter.clone();
+            let fragment_id_column = fragment_id_column.clone();
+            let materialization_context = materialization_context.clone();
+            // Issue the blob FIFO admission synchronously in task-stream order
+            // (already after decode budget acquisition).
+            let admission = materialize_blob_v2_binary.then(|| materialization_context.admission());
+
+            let task: DecodeTask = Box::new(move |mut reservation: Option<DecodeReservation>| {
+                async move {
+                    let hold = if detach_decode_hold {
+                        reservation
+                            .as_ref()
+                            .map(DecodeReservation::hold)
+                            .or(external_decode_hold)
+                    } else {
+                        None
+                    };
+                    let batch = run_native_decode_with_hold(batch_fut, hold).await?;
+
+                    let num_rows = batch.num_rows();
+                    global_metrics.rows_scanned.add(num_rows);
+                    if !fragment_counted.swap(true, Ordering::Relaxed) {
+                        global_metrics.fragments_scanned.add(1);
+                    }
+                    // Note: this is an approximation. Batches may come in out-of-order,
+                    // in which case this might be inaccurate.
+                    if let Ok(mut range_tracker) = range_tracker.lock() {
+                        let additional_ranges = range_tracker.incremental_ranges_scanned(num_rows);
+                        global_metrics.ranges_scanned.add(additional_ranges);
+                    }
+
+                    let mut batch = if let Some(admission) = admission {
+                        crate::dataset::blob::materialize_blob_v2_binary_batch_with_admission(
+                            &dataset,
+                            output_read_schema.as_ref(),
+                            batch,
+                            &materialization_context,
+                            admission,
+                        )
+                        .await?
+                    } else {
+                        MaterializedBlobBatch::unreserved(batch)
+                    };
+
+                    // Record pre-filter width after blob materialization so
+                    // ordinary columns stay charged even beside blobs and
+                    // unbudgeted blob payloads are measured before filtering.
+                    let mut known_single_bytes = None;
+                    if let Some(reservation) = &mut reservation {
+                        let blob_schema =
+                            materialize_blob_v2_binary.then_some(output_read_schema.as_ref());
+                        let unreserved_bytes = batch.unreserved_memory_bytes(blob_schema);
+                        let pre_filter_bytes = if fragment_id_column.is_some() {
+                            unreserved_bytes.saturating_add(num_rows as u64 * 8)
+                        } else {
+                            if physical_filter.is_none() && output_batch_size_bytes.is_none() {
+                                known_single_bytes = Some(unreserved_bytes);
+                            }
+                            unreserved_bytes
+                        };
+                        reservation.record_decoded_batch_bytes(
+                            pre_filter_bytes,
+                            batch.batch().num_rows() as u64,
+                        );
+                    }
+
+                    if let Some(filter) = physical_filter {
+                        let filtered =
+                            datafusion_physical_plan::filter::batch_filter(batch.batch(), &filter)
+                                .map_err(|e| {
+                                    Error::execution(format!(
+                                        "Error applying filter expression to batch: {e}"
+                                    ))
+                                })?;
+                        // Drop any fields loaded purely for the purpose of applying the filter
+                        batch =
+                            batch.with_batch(filtered.project_by_schema(output_schema.as_ref())?);
+                    }
+
+                    if let Some(column) = fragment_id_column {
+                        let tagged = column.add_to_batch(batch.batch(), fragment_id)?;
+                        batch = batch.with_batch(tagged);
+                    }
+
+                    let blob_schema =
+                        materialize_blob_v2_binary.then_some(output_blob_schema.as_ref());
+                    if let Some(rows_read) = rows_read {
+                        rows_read.fetch_add(batch.batch().num_rows(), Ordering::Relaxed);
+                    }
+                    reserve_output_pieces(
+                        batch,
+                        output_batch_size_bytes,
+                        reservation,
+                        blob_schema,
+                        known_single_bytes,
+                    )
+                }
+                .boxed()
+            });
+            Ok(task)
+        });
+
+        Ok(OpenedFragmentTasks {
+            spec: TaskAdmissionSpec {
+                fragment_id: Some(fragment_id as u64),
+                ..spec.unwrap_or(TaskAdmissionSpec::new(0, u64::from(batch_size)))
+            },
+            tasks: fragment_stream.boxed(),
+            progress,
+            soft_limit,
+        })
     }
 
-    fn wrap_with_filter(
-        batch_fut: MaterializedReadBatchFut,
-        filter: Option<Arc<dyn PhysicalExpr>>,
-        output_schema: SchemaRef,
-    ) -> Result<MaterializedReadBatchFut> {
-        if let Some(filter) = filter {
-            Ok(batch_fut
-                .map(move |batch| {
-                    let batch = batch?;
-                    let filtered =
-                        datafusion_physical_plan::filter::batch_filter(batch.batch(), &filter)
-                            .map_err(|e| {
-                                Error::execution(format!(
-                                    "Error applying filter expression to batch: {e}"
-                                ))
-                            })?;
-                    // Drop any fields loaded purely for the purpose of applying the filter
-                    Ok(batch.with_batch(filtered.project_by_schema(output_schema.as_ref())?))
-                })
-                .boxed())
-        } else {
-            Ok(batch_fut)
-        }
-    }
-
-    fn apply_soft_limit<S>(
+    fn apply_hard_range<S>(
         stream: S,
-        limit: u64,
-    ) -> impl Stream<Item = Result<MaterializedReadBatchesFut>>
+        range: Range<u64>,
+    ) -> impl Stream<Item = Result<ReservedBatch>>
     where
-        S: Stream<Item = Result<MaterializedReadBatchesFut>>,
-    {
-        let rows_read = Arc::new(AtomicUsize::new(0));
-
-        stream
-            .take_while({
-                let rows_read = rows_read.clone();
-                move |_| future::ready(rows_read.load(Ordering::Relaxed) < limit as usize)
-            })
-            .map(move |batch_fut_result| {
-                let rows_read = rows_read.clone();
-                batch_fut_result.map(move |batch_fut| {
-                    batch_fut
-                        .map(move |batch_result| {
-                            batch_result.inspect(|batches| {
-                                let batch_rows =
-                                    batches.iter().map(|b| b.batch().num_rows()).sum::<usize>();
-                                rows_read.fetch_add(batch_rows, Ordering::Relaxed);
-                            })
-                        })
-                        .boxed()
-                })
-            })
-    }
-
-    fn apply_hard_range<S>(stream: S, range: Range<u64>) -> impl Stream<Item = Result<RecordBatch>>
-    where
-        S: Stream<Item = Result<RecordBatch>>,
+        S: Stream<Item = Result<ReservedBatch>>,
     {
         let start = range.start as usize;
         let end = range.end as usize;
@@ -1830,12 +2323,12 @@ impl FilteredReadStream {
                 let rows_seen = rows_seen.load(Ordering::Relaxed);
                 future::ready(rows_seen <= end)
             })
-            .try_filter_map(move |batch| {
-                if batch.num_rows() == 0 {
+            .try_filter_map(move |(batch, reservation)| {
+                if batch.batch().num_rows() == 0 {
                     return future::ready(Ok(None));
                 }
 
-                let batch_rows = batch.num_rows();
+                let batch_rows = batch.batch().num_rows();
                 let current_position = rows_seen_clone.fetch_add(batch_rows, Ordering::Relaxed);
                 let batch_end = current_position + batch_rows;
 
@@ -1854,9 +2347,10 @@ impl FilteredReadStream {
                 let result = if skip == 0 && take == batch_rows {
                     batch
                 } else {
-                    batch.slice(skip, take)
+                    let slice = batch.batch().slice(skip, take);
+                    batch.with_batch(slice)
                 };
-                future::ready(Ok(Some(result)))
+                future::ready(Ok(Some((result, reservation))))
             })
     }
 }
@@ -1991,6 +2485,8 @@ pub struct FilteredReadOptions {
     pub io_buffer_size_bytes: Option<u64>,
     /// Total memory budget for asynchronously materialized blob v2 batches
     pub materialization_readahead_bytes: Option<u64>,
+    /// Optional override for the in-flight decoded readahead byte budget (`Some(0)` disables).
+    pub(crate) decode_readahead_bytes: Option<u64>,
     /// If true, skip fragments that are not covered by the scalar index result.
     pub only_indexed_fragments: bool,
     /// Row IDs whose index entries may be stale because an overlay committed after the
@@ -2033,6 +2529,7 @@ impl FilteredReadOptions {
             physical_filters: Vec::new(),
             io_buffer_size_bytes: None,
             materialization_readahead_bytes: None,
+            decode_readahead_bytes: None,
             only_indexed_fragments: false,
             overlay_block: None,
             threading_mode: FilteredReadThreadingMode::OnePartitionMultipleThreads(
@@ -2046,6 +2543,13 @@ impl FilteredReadOptions {
             Some(column) => Arc::new(column.add_to_schema(&schema)),
             None => schema,
         }
+    }
+
+    /// Override the scan-wide in-flight decode readahead byte budget (`0` disables).
+    #[cfg(test)]
+    pub(crate) fn with_decode_readahead_bytes(mut self, size: u64) -> Self {
+        self.decode_readahead_bytes = Some(size);
+        self
     }
 
     /// Block the given stale overlay row addresses (see the `overlay_block` field) from the
@@ -2379,6 +2883,9 @@ pub struct FilteredReadExec {
     options: FilteredReadOptions,
     /// Cached from the output schema and dataset blob metadata at construction.
     bytes_per_row: Option<f64>,
+    /// Measured per-column widths folded in by [`Self::with_measured_widths`]
+    /// and carried across plan rebuilds.
+    measured_widths: MeasuredWidths,
     materialization_context: Arc<BlobMaterializationContext>,
     properties: Arc<PlanProperties>,
     metrics: ExecutionPlanMetricsSet,
@@ -2388,6 +2895,9 @@ pub struct FilteredReadExec {
     // When execute is first called we will initialize the FilteredReadStream.  In order to support
     // multiple partitions, each partition will share the stream.
     running_stream: Arc<AsyncMutex<Option<FilteredReadStream>>>,
+    // Shared queue of decoded split pieces across partitions; cleared when all
+    // partition streams returned by `execute` have dropped.
+    ready_batches: Arc<Mutex<Weak<SharedReadyBatches>>>,
 }
 
 /// Describes which rows a [`FilteredReadExec`] should read
@@ -2440,6 +2950,9 @@ struct RowStreamSource {
     intermediate_output_schema: SchemaRef,
     /// Final schema used to materialize one complete row-stream output batch
     materialization_output_schema: Option<Arc<LanceSchema>>,
+    /// Shared scan-wide byte budget governing concurrent outer row-stream gathers,
+    /// lazily initialized on first execution after resolving missing measured widths.
+    decode_budget: Arc<OnceCell<Option<Arc<DecodeReadaheadBudget>>>>,
 }
 
 /// Public plan for distributed execution - uses bitmap for flexibility
@@ -2488,16 +3001,19 @@ impl FilteredReadInternalPlan {
 }
 
 impl FilteredReadExec {
-    /// Create a new filtered read
-    /// Carries this node's width onto `rebuilt`, when the two report the same
-    /// schema.
+    /// Carry measured column widths through plan rewrites.
     ///
     /// `try_new` seeds the width from the schema alone, so every rebuild -- a
     /// limit pushed down, a child rewritten -- would otherwise discard what an
     /// earlier scan measured and fall back to no byte size at all.
     fn carry_measured_width(&self, mut rebuilt: Self) -> Self {
-        if rebuilt.schema() == self.schema() {
-            rebuilt.bytes_per_row = self.bytes_per_row;
+        rebuilt.measured_widths = self.measured_widths.clone();
+        if !self.measured_widths.is_empty() {
+            rebuilt.bytes_per_row = estimated_bytes_per_row(
+                rebuilt.schema().as_ref(),
+                self.dataset.schema(),
+                &self.measured_widths,
+            );
         }
         rebuilt
     }
@@ -2507,20 +3023,24 @@ impl FilteredReadExec {
     /// Separate from [`Self::try_new`] because reading them is async. The plan and
     /// running stream are shared: this node stands in for the original.
     pub fn with_measured_widths(&self, measured: &MeasuredWidths) -> Self {
+        let mut measured_widths = self.measured_widths.clone();
+        measured_widths.merge(measured);
         Self {
             dataset: self.dataset.clone(),
             options: self.options.clone(),
             bytes_per_row: estimated_bytes_per_row(
                 self.schema().as_ref(),
                 self.dataset.schema(),
-                measured,
+                &measured_widths,
             ),
+            measured_widths,
             materialization_context: self.materialization_context.clone(),
             properties: self.properties.clone(),
             metrics: self.metrics.clone(),
             input: self.input.clone(),
             plan: self.plan.clone(),
             running_stream: self.running_stream.clone(),
+            ready_batches: self.ready_batches.clone(),
         }
     }
 
@@ -2752,6 +3272,7 @@ impl FilteredReadExec {
             properties,
             metrics: ExecutionPlanMetricsSet::new(),
             bytes_per_row,
+            measured_widths: MeasuredWidths::default(),
             input: RowSelector::RowStream(Arc::new(RowStreamSource {
                 plan: input,
                 key_column,
@@ -2760,9 +3281,11 @@ impl FilteredReadExec {
                 new_fields_schema,
                 intermediate_output_schema,
                 materialization_output_schema,
+                decode_budget: Arc::new(OnceCell::new()),
             })),
             plan: Arc::new(OnceCell::new()),
             running_stream: Arc::new(AsyncMutex::new(None)),
+            ready_batches: Arc::default(),
         })
     }
 
@@ -2853,8 +3376,10 @@ impl FilteredReadExec {
             dataset,
             options,
             bytes_per_row,
+            measured_widths: MeasuredWidths::default(),
             properties,
             running_stream: Arc::new(AsyncMutex::new(None)),
+            ready_batches: Arc::default(),
             metrics,
             input,
             plan: Arc::new(OnceCell::new()),
@@ -3025,7 +3550,19 @@ impl FilteredReadExec {
         //
         // Second, multiple partitions all share the same underlying task stream (see get_stream)
         let running_stream_lock = self.running_stream.clone();
+        let ready_batches = {
+            let mut weak = self
+                .ready_batches
+                .lock()
+                .unwrap_or_else(|err| err.into_inner());
+            weak.upgrade().unwrap_or_else(|| {
+                let ready = Arc::new(SharedReadyBatches::default());
+                *weak = Arc::downgrade(&ready);
+                ready
+            })
+        };
         let dataset = self.dataset.clone();
+        let measured_widths = self.measured_widths.clone();
         let target_partitions = context.session_config().target_partitions();
         let mut options = self.options.clone();
         if let FilteredReadThreadingMode::OnePartitionMultipleThreads(n) = options.threading_mode {
@@ -3033,6 +3570,10 @@ impl FilteredReadExec {
                 n.min(target_partitions).max(1),
             );
         }
+        let shared_pieces = matches!(
+            options.threading_mode,
+            FilteredReadThreadingMode::MultiplePartitions(_)
+        );
         let batch_size_rows = options.batch_size;
         let batch_size_bytes = options
             .file_reader_options
@@ -3045,59 +3586,96 @@ impl FilteredReadExec {
 
         let stream = futures::stream::once(async move {
             let mut running_stream = running_stream_lock.lock().await;
-            let inner = if let Some(running_stream) = &*running_stream {
-                running_stream.get_stream(&metrics, partition)
-            } else {
-                let plan = Self::get_or_create_plan_impl(
-                    &plan_cell,
-                    dataset.clone(),
-                    &options,
-                    index_input.as_ref(),
-                    partition,
-                    context.clone(),
-                )
-                .await
-                .map_err(|e| DataFusionError::External(e.into()))?;
-                let new_running_stream = FilteredReadStream::try_new(
-                    dataset,
-                    options,
-                    Arc::new(FilteredReadGlobalMetrics::new(&metrics)),
-                    plan.clone(),
-                    None,
-                    None,
-                    None,
-                    materialization_context,
-                    true,
-                )
-                .map_err(|e| DataFusionError::External(e.into()))?;
-                let first_stream = new_running_stream.get_stream(&metrics, partition);
-                *running_stream = Some(new_running_stream);
-                first_stream
+            let running = match &mut *running_stream {
+                Some(running) => running,
+                slot @ None => {
+                    let plan = Self::get_or_create_plan_impl(
+                        &plan_cell,
+                        dataset.clone(),
+                        &options,
+                        index_input.as_ref(),
+                        partition,
+                        context.clone(),
+                    )
+                    .await
+                    .map_err(|e| DataFusionError::External(e.into()))?;
+                    let new_running_stream = FilteredReadStream::try_new(
+                        dataset,
+                        options,
+                        Arc::new(FilteredReadGlobalMetrics::new(&metrics)),
+                        plan.clone(),
+                        None,
+                        None,
+                        None,
+                        materialization_context,
+                        DecodeSource::Scan(measured_widths),
+                    )
+                    .await
+                    .map_err(|e| DataFusionError::External(e.into()))?;
+                    slot.insert(new_running_stream)
+                }
             };
+            let inner =
+                running.get_stream(&metrics, partition, ready_batches.clone(), batch_size_bytes);
+            let schema = running.output_schema.clone();
+            let budget = running.decode_budget.clone();
             // Only masked reads consolidate; plain scans keep their batch
             // boundaries, and the byte-based rechunk merges on its own
             let consolidate = if index_input.is_some() && batch_size_bytes.is_none() {
-                running_stream.as_ref().and_then(|running| {
-                    // Explicit option → lance env default → session batch size
-                    let batch_target_rows = batch_size_rows
-                        .map(|batch_size| batch_size as usize)
-                        .or_else(get_default_batch_size)
-                        .unwrap_or_else(|| context.session_config().batch_size());
-                    let is_sparse_plan = batch_target_rows > 0
-                        && running.touched_fragments >= CONSOLIDATE_MIN_FRAGMENTS
-                        && running.planned_rows
-                            < running.touched_fragments as u64
-                                * CONSOLIDATE_MAX_AVG_PLANNED_ROWS_PER_FRAGMENT;
-                    is_sparse_plan.then_some(batch_target_rows)
-                })
+                // Explicit option → lance env default → session batch size
+                let batch_target_rows = batch_size_rows
+                    .map(|batch_size| batch_size as usize)
+                    .or_else(get_default_batch_size)
+                    .unwrap_or_else(|| context.session_config().batch_size());
+                let is_sparse_plan = batch_target_rows > 0
+                    && running.touched_fragments >= CONSOLIDATE_MIN_FRAGMENTS
+                    && running.planned_rows
+                        < running.touched_fragments as u64
+                            * CONSOLIDATE_MAX_AVG_PLANNED_ROWS_PER_FRAGMENT;
+                is_sparse_plan.then_some(batch_target_rows)
             } else {
                 None
             };
             drop(running_stream);
 
+            if let Some((target, budget)) = consolidate.zip(budget) {
+                let stream: BoxStream<'static, DataFusionResult<RecordBatch>> = if shared_pieces {
+                    // Every partition drains the same delivery queue. Coalesce only
+                    // published neighbours so a paused partition cannot pin a private channel.
+                    inner
+                        .and_then(move |first| {
+                            let mut group = ConsolidationBuffer::default();
+                            group.push(first);
+                            {
+                                let mut ready = ready_batches
+                                    .state
+                                    .lock()
+                                    .unwrap_or_else(|err| err.into_inner());
+                                while ready.batches.front().is_some_and(|next| {
+                                    next.as_ref()
+                                        .is_ok_and(|next| group.fits(next, target, budget.limit()))
+                                }) {
+                                    if let Some(Ok(next)) = ready.batches.pop_front() {
+                                        group.push(next);
+                                    }
+                                }
+                            }
+                            future::ready(group.finish().map(|(batch, _)| batch.into_batch()))
+                        })
+                        .boxed()
+                } else {
+                    budgeted_consolidated_stream(inner, target, budget)
+                };
+                return Ok(Box::pin(RecordBatchStreamAdapter::new(schema, stream))
+                    as SendableRecordBatchStream);
+            }
+            let inner = Box::pin(RecordBatchStreamAdapter::new(
+                schema,
+                inner.map_ok(|(batch, _)| batch.into_batch()),
+            )) as SendableRecordBatchStream;
             let stream = match (consolidate, batch_size_bytes) {
                 (Some(target), _) => consolidated_stream(inner, target),
-                (None, Some(bytes)) => {
+                (None, Some(bytes)) if !shared_pieces => {
                     let schema = inner.schema();
                     Box::pin(RecordBatchStreamAdapter::new(
                         schema.clone(),
@@ -3109,7 +3687,7 @@ impl FilteredReadExec {
                         ),
                     ))
                 }
-                (None, None) => inner,
+                (None, _) => inner,
             };
             DataFusionResult::<SendableRecordBatchStream>::Ok(stream)
         })
@@ -3144,16 +3722,33 @@ impl FilteredReadExec {
             .options
             .clone()
             .with_projection_keeping_filters(projection)?;
-        let read = Self::try_new(self.dataset.clone(), options, self.index_input().cloned())?;
+        let child = self
+            .index_input()
+            .or_else(|| self.row_stream_input())
+            .cloned();
+        let read = Self::try_new(self.dataset.clone(), options, child)?;
         if let Some(plan) = self.plan.get() {
             let _ = read.plan.set(plan.clone());
         }
-        Ok(read)
+        Ok(self.carry_measured_width(read))
     }
 
     /// Return the pre-computed plan if one exists, without triggering initialization.
     pub fn plan(&self) -> Option<FilteredReadPlan> {
         self.plan.get().map(|p| p.to_external_plan())
+    }
+
+    #[cfg(test)]
+    async fn decode_budget(&self) -> Option<Arc<DecodeReadaheadBudget>> {
+        match &self.input {
+            RowSelector::RowStream(source) => source.decode_budget.get().and_then(|b| b.clone()),
+            RowSelector::AllRows | RowSelector::RowSet(_) => self
+                .running_stream
+                .lock()
+                .await
+                .as_ref()
+                .and_then(|stream| stream.decode_budget.clone()),
+        }
     }
 
     fn execute_row_stream(
@@ -3185,12 +3780,37 @@ impl FilteredReadExec {
             .map(|(bytes, width)| ((bytes as f64 / width) as usize).max(1));
         let metrics = self.metrics.clone();
         let materialization_context = self.materialization_context.clone();
+        let measured_widths = self.measured_widths.clone();
 
         let options = self.options.clone();
         let lazy_stream = futures::stream::once(async move {
             if let Some(rows) = &options.physical_row_addr_prefilter {
                 validate_physical_rows(&dataset, rows).await?;
             }
+            let decode_budget = source
+                .decode_budget
+                .get_or_init(|| async {
+                    let limit = resolve_decode_readahead_bytes(options.decode_readahead_bytes)?;
+                    let physical_schema =
+                        read_schema_for_decode_budget(&source.read_options.projection, &options);
+                    let resolved = resolve_missing_measured_widths(
+                        &dataset,
+                        &measured_widths,
+                        std::slice::from_ref(&physical_schema),
+                    )
+                    .await;
+                    let spec = decode_projection_spec(
+                        physical_schema.as_ref(),
+                        dataset.schema(),
+                        &resolved,
+                    );
+                    Some(DecodeReadaheadBudget::new(DecodeBudgetConfig {
+                        limit,
+                        projections: vec![spec],
+                    }))
+                })
+                .await
+                .clone();
             let row_stream_read = Arc::new(RowStreamRead::new(
                 dataset,
                 source,
@@ -3199,6 +3819,7 @@ impl FilteredReadExec {
                 &metrics,
                 partition,
                 materialization_context,
+                decode_budget,
             ));
             Ok::<_, DataFusionError>(row_stream_read.apply(input_stream, fixed_row_limit))
         })
@@ -3244,12 +3865,14 @@ struct RowStreamRead {
     scan_scheduler: Arc<ScanScheduler>,
     base_schedulers: BaseSchedulers,
     materialization_context: Arc<BlobMaterializationContext>,
+    decode_budget: Option<Arc<DecodeReadaheadBudget>>,
     stable_row_id_fragments: OnceCell<StableRowIdFragments>,
     global_metrics: Arc<FilteredReadGlobalMetrics>,
     baseline_metrics: BaselineMetrics,
 }
 
 impl RowStreamRead {
+    #[allow(clippy::too_many_arguments)]
     fn new(
         dataset: Arc<Dataset>,
         source: Arc<RowStreamSource>,
@@ -3258,6 +3881,7 @@ impl RowStreamRead {
         metrics: &ExecutionPlanMetricsSet,
         partition: usize,
         materialization_context: Arc<BlobMaterializationContext>,
+        decode_budget: Option<Arc<DecodeReadaheadBudget>>,
     ) -> Self {
         let scan_scheduler =
             FilteredReadStream::make_scan_scheduler(&dataset, &source.read_options);
@@ -3270,6 +3894,7 @@ impl RowStreamRead {
             scan_scheduler,
             base_schedulers,
             materialization_context,
+            decode_budget,
             stable_row_id_fragments: OnceCell::new(),
             global_metrics: Arc::new(FilteredReadGlobalMetrics::new(metrics)),
             baseline_metrics: BaselineMetrics::new(metrics, partition),
@@ -3656,6 +4281,7 @@ impl RowStreamRead {
         internal_plan: FilteredReadInternalPlan,
         options: FilteredReadOptions,
         batch_index: u32,
+        external_decode_hold: Option<Arc<ReservationGuard>>,
     ) -> DataFusionResult<MaterializedBlobBatch> {
         let fragment_count = self
             .source
@@ -3675,8 +4301,9 @@ impl RowStreamRead {
             Some(self.base_schedulers.clone()),
             Some(priority_offset),
             self.materialization_context.clone(),
-            false,
-        )?;
+            DecodeSource::Gather(external_decode_hold),
+        )
+        .await?;
         let decode_parallelism = match self.source.read_options.threading_mode {
             FilteredReadThreadingMode::OnePartitionMultipleThreads(n) => n,
             FilteredReadThreadingMode::MultiplePartitions(n) => n,
@@ -3688,66 +4315,241 @@ impl RowStreamRead {
         )?)
     }
 
+    /// Bound duplicate expansion in input order before Arrow allocates the gathered columns.
+    fn input_prefix_rows(
+        &self,
+        batch: &RecordBatch,
+        read: &RecordBatch,
+        cap: usize,
+    ) -> DataFusionResult<usize> {
+        let carried = batch.project_by_schema(&self.carried_schema)?;
+        let mut fetched_rows: HashMap<_, _> = self
+            .key_array(read, "read")?
+            .values()
+            .iter()
+            .enumerate()
+            .map(|(i, &key)| (key, (i, None)))
+            .collect();
+        let row_bytes = |batch: &RecordBatch, row| -> DataFusionResult<usize> {
+            batch.columns().iter().try_fold(0usize, |bytes, col| {
+                Ok(bytes.saturating_add(array_size(col.slice(row, 1).as_ref())?))
+            })
+        };
+        // Nested i32 offsets also have to fit when the caller's target exceeds 2 GiB.
+        let cap = cap.min(i32::MAX as usize);
+        let mut bytes = 0usize;
+        for (row, key) in self.key_array(batch, "input")?.iter().enumerate() {
+            if let Some((index, cached)) = key.and_then(|key| fetched_rows.get_mut(&key)) {
+                let fetched_bytes = match *cached {
+                    Some(size) => size,
+                    None => *cached.insert(row_bytes(read, *index)?),
+                };
+                bytes = bytes
+                    .saturating_add(fetched_bytes)
+                    .saturating_add(row_bytes(&carried, row)?);
+                if bytes > cap {
+                    return Ok(row.max(1));
+                }
+            }
+        }
+        Ok(batch.num_rows())
+    }
+
     /// Align the read rows back to the batch's row order and merge the
     /// fetched columns on
     fn attach_columns(
         &self,
-        batch: RecordBatch,
-        read_data: MaterializedBlobBatch,
-    ) -> DataFusionResult<MaterializedBlobBatch> {
+        batch: &RecordBatch,
+        read_data: &RecordBatch,
+    ) -> DataFusionResult<RecordBatch> {
         let _compute_timer = self.baseline_metrics.elapsed_compute().timer();
-        let keys = self.key_array(&batch, "input")?;
-        let read_keys = self.key_array(read_data.batch(), "read")?;
-        let output = attach_read_columns(
-            &batch,
-            keys,
-            read_data.batch(),
-            read_keys,
+        attach_read_columns(
+            batch,
+            self.key_array(batch, "input")?,
+            read_data,
+            self.key_array(read_data, "read")?,
             self.carried_schema.as_ref(),
             self.source.new_fields_schema.as_ref(),
             &self.source.intermediate_output_schema,
-        )?;
-        Ok(read_data.with_batch(output))
+        )
     }
 
     async fn execute_batch(
-        self: Arc<Self>,
+        &self,
         batch: RecordBatch,
         batch_index: u32,
         admission: crate::dataset::blob::BlobMaterializationAdmission,
-    ) -> DataFusionResult<Vec<MaterializedBlobBatch>> {
-        if batch.num_rows() == 0 {
-            return Ok(vec![MaterializedBlobBatch::unreserved(
-                RecordBatch::new_empty(self.output_schema.clone()),
-            )]);
+        reservation: Option<DecodeReservation>,
+        max_bytes: Option<usize>,
+    ) -> DataFusionResult<(ReservedBatch, usize)> {
+        let mut rows = batch.num_rows();
+        if rows == 0 {
+            return Ok((
+                (
+                    MaterializedBlobBatch::unreserved(RecordBatch::new_empty(
+                        self.output_schema.clone(),
+                    )),
+                    None,
+                ),
+                rows,
+            ));
         }
         let (internal_plan, options) = self.plan_batch(self.key_array(&batch, "input")?).await?;
-        let read_data = self.read_batch(internal_plan, options, batch_index).await?;
-        let attached = self.attach_columns(batch, read_data)?;
-        let batch_size_bytes = self
-            .source
-            .read_options
-            .file_reader_options
-            .as_ref()
-            .and_then(|o| o.batch_size_bytes);
-        let result = if let Some(output_schema) = &self.source.materialization_output_schema {
+        let read_data = self
+            .read_batch(
+                internal_plan,
+                options,
+                batch_index,
+                reservation.as_ref().map(DecodeReservation::hold),
+            )
+            .await?;
+        let blob_schema = self.source.materialization_output_schema.as_deref();
+        if let Some(cap) = max_bytes {
+            rows = self.input_prefix_rows(&batch, read_data.batch(), cap)?;
+        }
+        let mut attached = if rows < batch.num_rows() {
+            deep_copy_batch_sliced(&self.attach_columns(&batch.slice(0, rows), read_data.batch())?)?
+        } else {
+            self.attach_columns(&batch, read_data.batch())?
+        };
+        if let Some(cap) = max_bytes {
+            // Stale keys can disappear and duplicates can re-expand. Cut the input
+            // in its original key space, then reattach only that prefix.
+            while rows > 1 {
+                let bytes = if let Some(schema) = blob_schema {
+                    lance_table_runtime::blob::estimate_blob_v2_materialized_batch_bytes(
+                        &self.dataset.table_view().to_table(),
+                        schema,
+                        &attached,
+                    )
+                    .await?
+                } else {
+                    attached.get_array_memory_size() as u64
+                };
+                if bytes <= cap as u64 {
+                    break;
+                }
+                rows =
+                    ((rows as u128 * cap as u128 / u128::from(bytes)) as usize).clamp(1, rows - 1);
+                attached = deep_copy_batch_sliced(
+                    &self.attach_columns(&batch.slice(0, rows), read_data.batch())?,
+                )?;
+            }
+        }
+        drop(read_data);
+        drop(batch);
+        let result = if let Some(schema) = blob_schema {
             crate::dataset::blob::materialize_blob_v2_binary_batch_with_admission(
                 &self.dataset,
-                output_schema,
-                attached.into_batch(),
+                schema,
+                attached,
                 &self.materialization_context,
                 admission,
             )
             .await?
         } else {
             drop(admission);
-            attached
+            MaterializedBlobBatch::unreserved(attached)
         };
-        if let Some(budget) = batch_size_bytes {
-            Ok(result.split_by_bytes((budget * 2) as usize)?)
-        } else {
-            Ok(vec![result])
-        }
+        let reservation = reservation.map(|mut reservation| {
+            let bytes = result.unreserved_memory_bytes(blob_schema);
+            reservation.record_decoded_batch_bytes(bytes, result.batch().num_rows() as u64);
+            reservation.finish_decode_single(bytes)
+        });
+        Ok(((result, reservation), rows))
+    }
+
+    fn byte_targeted_batches(
+        self: Arc<Self>,
+        batches: BoxStream<'static, DataFusionResult<(RecordBatch, Option<DecodeReservation>)>>,
+        cap: usize,
+        fixed_row_limit: Option<usize>,
+        index: u32,
+    ) -> BoxStream<'static, DataFusionResult<ReservedBatch>> {
+        // Only a slice of the original input survives a yield. Every gather
+        // materializes and hands off one prefix before the next is admitted.
+        let initial_rows = fixed_row_limit.or_else(|| {
+            self.decode_budget.as_ref().map(|budget| {
+                let width = budget.estimated_bytes(TaskAdmissionSpec::new(0, 1)).max(1);
+                (cap / width as usize).max(1)
+            })
+        });
+        let state = (batches, VecDeque::<RecordBatch>::new(), initial_rows, index);
+        futures::stream::try_unfold(
+            state,
+            move |(mut batches, mut pending, row_limit, index)| {
+                let this = self.clone();
+                async move {
+                    let (batch, reservation) = if let Some(batch) = pending.pop_front() {
+                        let rows = batch.num_rows().min(row_limit.unwrap_or(usize::MAX));
+                        let reservation = if let Some(budget) = &this.decode_budget {
+                            let reservation = budget
+                                .acquire_keyed_suffix(TaskAdmissionSpec::new(0, rows as u64))
+                                .await;
+                            reservation.stage_rows(
+                                rows as u64,
+                                batch.get_array_memory_size() as u64,
+                                &[],
+                            );
+                            Some(reservation)
+                        } else {
+                            None
+                        };
+                        (batch, reservation)
+                    } else if let Some(input) = batches.try_next().await? {
+                        input
+                    } else {
+                        return Ok(None);
+                    };
+                    let rows = batch.num_rows().min(row_limit.unwrap_or(usize::MAX));
+                    let input = if rows < batch.num_rows() {
+                        deep_copy_batch_sliced(&batch.slice(0, rows))?
+                    } else {
+                        batch.clone()
+                    };
+                    let admission = this.materialization_context.admission();
+                    let (piece, consumed) = this
+                        .execute_batch(input, index, admission, reservation, Some(cap))
+                        .await?;
+                    let output_rows = piece.0.batch().num_rows();
+                    let row_limit = if output_rows > 0 {
+                        let width = piece
+                            .0
+                            .batch()
+                            .get_array_memory_size()
+                            .div_ceil(output_rows)
+                            .max(1);
+                        Some(
+                            (cap / width)
+                                .max(1)
+                                .min(fixed_row_limit.unwrap_or(usize::MAX)),
+                        )
+                    } else {
+                        row_limit
+                    };
+                    if consumed < batch.num_rows() {
+                        // Split remaining suffix into independently owned chunks once so
+                        // emitting one row at a time stays O(N) while releasing the
+                        // consumed prefix buffer immediately.
+                        let chunk_rows = row_limit.unwrap_or(1).max(1);
+                        let mut end = batch.num_rows();
+                        while end > consumed {
+                            let start = end.saturating_sub(chunk_rows).max(consumed);
+                            pending.push_front(deep_copy_batch_sliced(
+                                &batch.slice(start, end - start),
+                            )?);
+                            end = start;
+                        }
+                    }
+                    Ok(Some((
+                        piece,
+                        (batches, pending, row_limit, index.saturating_add(1)),
+                    )))
+                }
+            },
+        )
+        .try_filter(|(batch, _)| future::ready(batch.batch().num_rows() > 0))
+        .boxed()
     }
 
     fn apply(
@@ -3759,41 +4561,96 @@ impl RowStreamRead {
             .source
             .read_options
             .batch_size
-            .map(|batch_size| batch_size as usize)
+            .map(|rows| rows as usize)
             .unwrap_or_else(|| get_default_batch_size().unwrap_or(BATCH_SIZE_FALLBACK));
+        let max_bytes = self
+            .source
+            .read_options
+            .file_reader_options
+            .as_ref()
+            .and_then(|options| options.batch_size_bytes)
+            .map(|target| (target as usize).saturating_mul(2));
+        let partitioned = self.source.plan.output_partitioning().partition_count() > 1;
+        let shared_credit = self.decode_budget.is_some()
+            || self
+                .source
+                .read_options
+                .materialization_readahead_bytes
+                .is_some();
         let on_result = self.clone();
         let on_done = self.clone();
-        // Bound the number of input keys before fetching and concatenating their
-        // columns. A row-only coalescer passes large input batches through whole.
-        let batches = if let Some(rows) = fixed_row_limit.filter(|&rows| rows < batch_target_rows) {
-            StrictBatchSizeStream::new(input, rows).left_stream()
+        let batches = if let Some(budget) = &self.decode_budget {
+            // A parked partition or a pending byte-targeted prefix must be
+            // able to hand off its work without claiming a lookahead input.
+            let row_cap = if partitioned || max_bytes.is_some() {
+                1
+            } else {
+                batch_target_rows
+            };
+            stage_keyed_input(input, budget.clone(), row_cap)
+                .try_filter(|(batch, _)| future::ready(batch.num_rows() > 0))
+                .boxed()
         } else {
-            coalesce_batches(input, batch_target_rows).right_stream()
-        };
-        batches
-            .enumerate()
-            .map(move |(batch_index, batch)| {
-                let batch = batch?;
-                let this = self.clone();
-                let admission = this.materialization_context.admission();
-                DataFusionResult::Ok(
-                    // SpawnedTask aborts on drop: cancelling the query
-                    // cancels in-flight batches
-                    SpawnedTask::spawn(
-                        this.execute_batch(batch, batch_index as u32, admission)
-                            .in_current_span(),
-                    )
-                    .map(|res| match res {
-                        Ok(result) => result,
-                        Err(join_error) => Err(DataFusionError::External(Box::new(join_error))),
-                    }),
-                )
-            })
+            if let Some(rows) = fixed_row_limit.filter(|&rows| rows < batch_target_rows) {
+                StrictBatchSizeStream::new(input, rows).left_stream()
+            } else {
+                coalesce_batches(input, batch_target_rows).right_stream()
+            }
+            .map_ok(|batch| (batch, None))
             .boxed()
-            .try_buffered(ROW_STREAM_CONCURRENT_BATCHES)
-            .map_ok(|batches| futures::stream::iter(batches.into_iter().map(Ok)))
-            .try_flatten()
-            .map_ok(MaterializedBlobBatch::into_batch)
+        };
+
+        let results = if let Some(cap) = max_bytes {
+            if shared_credit {
+                self.byte_targeted_batches(batches, cap, fixed_row_limit, 0)
+            } else {
+                // Preserve count-bounded readahead. Each input prepares its first
+                // prefix concurrently; subsequent prefixes are pulled in input order.
+                batches
+                    .enumerate()
+                    .map(move |(index, item)| {
+                        let staged = futures::stream::iter([item]).boxed();
+                        let group = self.clone().byte_targeted_batches(
+                            staged,
+                            cap,
+                            fixed_row_limit,
+                            index as u32,
+                        );
+                        group
+                            .into_future()
+                            .map(|(first, rest)| futures::stream::iter(first).chain(rest))
+                    })
+                    .buffered(ROW_STREAM_CONCURRENT_BATCHES)
+                    .flatten()
+                    .boxed()
+            }
+        } else {
+            let concurrency = if partitioned && shared_credit {
+                1
+            } else {
+                ROW_STREAM_CONCURRENT_BATCHES
+            };
+            batches
+                .enumerate()
+                .map(move |(index, item)| {
+                    let (batch, reservation) = item?;
+                    let this = self.clone();
+                    let admission = this.materialization_context.admission();
+                    Ok(SpawnedTask::spawn(
+                        async move {
+                            this.execute_batch(batch, index as u32, admission, reservation, None)
+                                .await
+                                .map(|(batch, _)| batch)
+                        }
+                        .in_current_span(),
+                    )
+                    .map(|res| res.map_err(|err| DataFusionError::External(Box::new(err)))?))
+                })
+                .try_buffered(concurrency)
+                .boxed()
+        };
+        results
+            .map_ok(|(batch, _reservation)| batch.into_batch())
             .map(move |result| {
                 on_result
                     .global_metrics
@@ -3854,9 +4711,13 @@ pub fn attach_read_columns(
         .map(|(index, key)| (*key, index as u32))
         .collect();
 
-    // Sizes differ only when some input keys have no live row (null or
-    // stale keys): drop those input rows first
-    let (batch, keys) = if read_data.num_rows() != batch.num_rows() {
+    // A byte-limited prefix can have the same length as the complete read
+    // and still contain missing keys. Filter in input order before taking.
+    let (batch, keys) = if read_data.num_rows() != batch.num_rows()
+        || keys
+            .iter()
+            .any(|key| key.is_none_or(|key| !key_to_index.contains_key(&key)))
+    {
         let matched: BooleanArray = keys
             .iter()
             .map(|key| key.map(|key| key_to_index.contains_key(&key)))
@@ -4372,6 +5233,9 @@ mod tests {
     use datafusion::physical_plan::ReplaceChildrenOptions;
     use datafusion::physical_plan::StatisticsArgs;
     use datafusion::physical_plan::StatisticsContext;
+    use datafusion::prelude::SessionConfig;
+    #[cfg(feature = "metrics")]
+    use metrics_util::debugging::{DebugValue, DebuggingRecorder};
     use std::collections::{HashMap, HashSet};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -4383,7 +5247,7 @@ mod tests {
     use arrow_array::{
         Array, ArrayRef, Int32Array, RecordBatch, RecordBatchIterator, UInt32Array, cast::AsArray,
     };
-    use arrow_schema::DataType;
+    use arrow_schema::{DataType, Field as ArrowField, Fields};
     use itertools::Itertools;
     use lance_core::datatypes::OnMissing;
     use lance_core::utils::address::RowAddress;
@@ -5310,8 +6174,6 @@ mod tests {
     /// so the schema names stay in sync.
     #[test]
     fn test_index_expr_result_serialize_roundtrip() {
-        use lance_select::{RowAddrMask, RowAddrTreeMap};
-
         let mk = |rows: &[u64]| RowAddrMask::from_allowed(RowAddrTreeMap::from_iter(rows));
 
         let mut frags = RoaringBitmap::new();
@@ -7449,8 +8311,6 @@ mod tests {
     /// context and does not panic. This is a regression guard for the parallelism cap.
     #[test_log::test(tokio::test)]
     async fn test_target_partitions_cap_produces_correct_results() {
-        use datafusion::prelude::SessionConfig;
-
         let fixture = TestFixture::new().await;
 
         let options = FilteredReadOptions::basic_full_read(&fixture.dataset);
@@ -7497,9 +8357,11 @@ mod tests {
         use crate::dataset::fragment::tests::demand_row_ids::{
             fixture as row_id_fixture, lineage_reads,
         };
+        use crate::dataset::optimize::{CompactionOptions, compact_files};
         use crate::dataset::{Dataset, WriteParams};
         use crate::utils::test::NoContextTestFixture;
         use lance_core::datatypes::BlobHandling;
+        use lance_datafusion::datagen::DatafusionDatagenExt;
 
         struct TakeFixture {
             dataset: Arc<Dataset>,
@@ -8878,8 +9740,6 @@ mod tests {
         /// moved rows and deleted ids must still drop
         #[tokio::test]
         async fn take_stable_ids_after_compaction() {
-            use crate::dataset::optimize::{CompactionOptions, compact_files};
-
             let fixture = take_fixture(true).await;
             let mut dataset = fixture.dataset.as_ref().clone();
             // Punch holes, then rewrite all fragments into one
@@ -9016,9 +9876,6 @@ mod tests {
         /// tokio runtime (required for DataFusion foreign table providers)
         #[test]
         fn no_context_take_rows() {
-            use lance_datafusion::datagen::DatafusionDatagenExt;
-            use lance_datagen::{BatchCount, RowCount};
-
             let fixture = NoContextTestFixture::new();
             let dataset = Arc::new(fixture.dataset);
             let input = lance_datagen::gen_batch()
@@ -9030,7 +9887,6 @@ mod tests {
     }
 
     fn null_check_schema() -> ArrowSchema {
-        use arrow_schema::{Field as ArrowField, Fields};
         let narrow_wide = |narrow: ArrowField| {
             DataType::Struct(Fields::from(vec![
                 narrow,
@@ -9217,9 +10073,6 @@ mod tests {
     #[cfg(feature = "metrics")]
     #[test]
     fn test_scan_timers_reach_the_metrics_facade() {
-        use crate::utils::test::{DatagenExt, FragmentCount, FragmentRowCount};
-        use metrics_util::debugging::{DebugValue, DebuggingRecorder};
-
         // A thread-local recorder: the counters are registered when the scan
         // starts, on this thread, so a current-thread runtime keeps every
         // increment on them visible to it.
@@ -9307,5 +10160,2726 @@ mod tests {
                     }
                 });
         });
+    }
+
+    mod decode_readahead_budget_tests {
+        use crate::dataset::NewColumnTransform;
+        use crate::io::exec::decode_budget::DecodeProjectionSpec;
+        use arrow_array::FixedSizeBinaryArray;
+        use arrow_array::types::Int64Type;
+        use datafusion::physical_plan::streaming::{PartitionStream, StreamingTableExec};
+        use lance_datafusion::exec::OneShotPartitionStream;
+        use std::time::Duration;
+
+        use arrow_array::{
+            FixedSizeListArray, Float32Array, Int32Array, LargeBinaryArray, StringArray,
+            StructArray, UInt64Array,
+        };
+        use arrow_schema::{DataType, Field as ArrowField, Fields, Schema as ArrowSchema};
+        use datafusion::datasource::memory::MemorySourceConfig;
+        use datafusion::prelude::{SessionConfig, col, lit};
+        use lance_core::datatypes::BlobHandling;
+        use lance_file::reader::FileReaderOptions;
+
+        use crate::blob::{BlobArrayBuilder, blob_field};
+
+        use super::*;
+
+        async fn write_wide_multifragment_dataset(
+            num_fragments: usize,
+            rows_per_fragment: usize,
+            payload_len: usize,
+        ) -> (Arc<Dataset>, TempStrDir) {
+            let tmp_dir = TempStrDir::default();
+            let schema = Arc::new(ArrowSchema::new(vec![
+                ArrowField::new("id", DataType::Int32, false),
+                ArrowField::new("tag", DataType::Utf8, true),
+                ArrowField::new("payload", DataType::Utf8, true),
+            ]));
+            let mut batches = Vec::with_capacity(num_fragments);
+            for frag in 0..num_fragments {
+                let base = (frag * rows_per_fragment) as i32;
+                let ids = Int32Array::from_iter_values(base..base + rows_per_fragment as i32);
+                let tags = StringArray::from_iter((0..rows_per_fragment).map(|i| {
+                    if i % 11 == 0 {
+                        None
+                    } else {
+                        Some(format!("tag-{:06}", base as usize + i))
+                    }
+                }));
+                let payloads = StringArray::from_iter((0..rows_per_fragment).map(|i| {
+                    if i % 13 == 0 {
+                        None
+                    } else {
+                        let ch = (b'a' + ((frag + i) % 26) as u8) as char;
+                        let mut s = format!("row-{:06}-", base as usize + i);
+                        if s.len() < payload_len {
+                            s.extend(std::iter::repeat_n(ch, payload_len - s.len()));
+                        }
+                        Some(s)
+                    }
+                }));
+                batches.push(
+                    RecordBatch::try_new(
+                        schema.clone(),
+                        vec![Arc::new(ids), Arc::new(tags), Arc::new(payloads)],
+                    )
+                    .unwrap(),
+                );
+            }
+            let dataset = Dataset::write(
+                RecordBatchIterator::new(batches.into_iter().map(Ok), schema),
+                tmp_dir.as_str(),
+                Some(WriteParams {
+                    max_rows_per_file: rows_per_fragment,
+                    ..Default::default()
+                }),
+            )
+            .await
+            .unwrap();
+            (Arc::new(dataset), tmp_dir)
+        }
+
+        async fn open_scan(plan: &FilteredReadExec) -> FilteredReadStream {
+            plan.get_or_create_plan(Arc::new(TaskContext::default()))
+                .await
+                .unwrap();
+            FilteredReadStream::try_new(
+                plan.dataset.clone(),
+                plan.options.clone(),
+                Arc::new(FilteredReadGlobalMetrics::new(&plan.metrics)),
+                plan.plan.get().unwrap().clone(),
+                None,
+                None,
+                None,
+                plan.materialization_context.clone(),
+                DecodeSource::Scan(plan.measured_widths.clone()),
+            )
+            .await
+            .unwrap()
+        }
+
+        async fn collect_all_partitions(plan: &FilteredReadExec) -> Vec<RecordBatch> {
+            let partitions = plan.properties().output_partitioning().partition_count();
+            let ctx = Arc::new(
+                TaskContext::default()
+                    .with_session_config(SessionConfig::default().with_target_partitions(8)),
+            );
+            let mut handles = Vec::with_capacity(partitions);
+            for partition in 0..partitions {
+                let stream = plan.execute(partition, ctx.clone()).unwrap();
+                handles.push(tokio::spawn(async move {
+                    stream.try_collect::<Vec<_>>().await.unwrap()
+                }));
+            }
+            let mut all = Vec::new();
+            for handle in handles {
+                all.extend(handle.await.unwrap());
+            }
+            all
+        }
+
+        #[tokio::test]
+        async fn sparse_warm_fragments_admit_multiple_real_tasks_before_decode() {
+            let (dataset, _tmp) = write_wide_multifragment_dataset(3, 3, 32 * 1024).await;
+            let projection = dataset
+                .empty_projection()
+                .union_column("payload", OnMissing::Error)
+                .unwrap();
+            let measured = [(
+                projection.to_arrow_schema().field(0).clone(),
+                128.0 * 1024.0,
+            )]
+            .into_iter()
+            .collect();
+            let rows = (0..3)
+                .map(|frag| u64::from(RowAddress::new_from_parts(frag, 1)))
+                .collect();
+            let plan = FilteredReadExec::try_new(
+                dataset,
+                FilteredReadOptions::new(projection)
+                    .with_batch_size(8192)
+                    .with_decode_readahead_bytes(1024 * 1024),
+                None,
+            )
+            .unwrap()
+            .with_measured_widths(&measured)
+            .with_plan(FilteredReadPlan {
+                rows,
+                filters: HashMap::new(),
+                scan_range_after_filter: None,
+            })
+            .await
+            .unwrap();
+            let read = open_scan(&plan).await;
+            let budget = read.decode_budget.as_ref().unwrap();
+            assert!(!budget.needs_cold_start_probe(0));
+            let mut tasks = Vec::new();
+            for n in 1..=3 {
+                tasks.push(
+                    tokio::time::timeout(
+                        Duration::from_secs(2),
+                        FragmentTaskStream::next_task(&read.task_stream, Some(budget)),
+                    )
+                    .await
+                    .expect("sparse fragments must obtain credit concurrently")
+                    .unwrap()
+                    .unwrap(),
+                );
+                assert_eq!(budget.reserved_bytes(), n * 128 * 1024);
+            }
+            for (frag, task) in tasks.into_iter().enumerate() {
+                let batches = task.await.unwrap();
+                let batch = batches[0].0.batch();
+                assert_eq!(batch.num_rows(), 1);
+                assert!(
+                    batch["payload"]
+                        .as_string::<i32>()
+                        .value(0)
+                        .starts_with(&format!("row-{:06}-", frag * 3 + 1))
+                );
+            }
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn fragment_tail_and_eof_admit_while_first_batch_is_held() {
+            let values = FixedSizeBinaryArray::try_from_iter((0..65).map(|_| [1u8; 1024])).unwrap();
+            let batch =
+                RecordBatch::try_from_iter([("value", Arc::new(values) as ArrayRef)]).unwrap();
+            let data = RecordBatchIterator::new([Ok(batch.clone())], batch.schema());
+            let dataset = Arc::new(Dataset::write(data, "memory://", None).await.unwrap());
+            let options = FilteredReadOptions::basic_full_read(&dataset)
+                .with_batch_size(64)
+                .with_decode_readahead_bytes(72 * 1024);
+            let plan = FilteredReadExec::try_new(dataset, options, None).unwrap();
+            let read = open_scan(&plan).await;
+            let budget = read.decode_budget.as_ref().unwrap();
+            let next = || FragmentTaskStream::next_task(&read.task_stream, Some(budget));
+            let first = next().await.unwrap().unwrap();
+            let first_bytes = budget.reserved_bytes();
+            assert!((64 * 1024..65 * 1024).contains(&first_bytes));
+            let tail = tokio::time::timeout(Duration::from_secs(2), next())
+                .await
+                .expect("one more row fits")
+                .unwrap()
+                .unwrap();
+            assert_eq!(
+                budget.reserved_bytes(),
+                first_bytes + first_bytes.div_ceil(64)
+            );
+            assert!(
+                tokio::time::timeout(Duration::from_secs(2), next())
+                    .await
+                    .expect("EOF needs no credit")
+                    .unwrap()
+                    .is_none()
+            );
+            let first = first.await.unwrap();
+            let tail = tail.await.unwrap();
+            assert_eq!(first[0].0.batch().num_rows(), 64);
+            assert_eq!(tail[0].0.batch().num_rows(), 1);
+            drop((first, tail));
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn byte_target_admits_each_fragments_participating_file_layout() {
+            let col = |name| {
+                gen_batch()
+                    .col(name, array::step::<Int64Type>())
+                    .into_reader_rows(RowCount::from(4096), BatchCount::from(1))
+            };
+            let mut dataset = Dataset::write(col("a"), "memory://", None).await.unwrap();
+            dataset
+                .add_columns(
+                    NewColumnTransform::SqlExpressions(vec![("b".into(), "a + 1".into())]),
+                    None,
+                    None,
+                )
+                .await
+                .unwrap();
+            let data = gen_batch()
+                .col("a", array::step::<Int64Type>())
+                .col("b", array::step::<Int64Type>())
+                .into_reader_rows(RowCount::from(4096), BatchCount::from(1));
+            dataset.append(data, None).await.unwrap();
+            assert_eq!(
+                dataset
+                    .fragments()
+                    .iter()
+                    .map(|f| f.files.len())
+                    .collect::<Vec<_>>(),
+                [2, 1]
+            );
+            let dataset = Arc::new(dataset);
+            let options = FilteredReadOptions::basic_full_read(&dataset)
+                .with_batch_size(8192)
+                .with_file_reader_options(FileReaderOptions {
+                    batch_size_bytes: Some(32 * 1024),
+                    ..Default::default()
+                })
+                .with_decode_readahead_bytes(160 * 1024);
+            let plan = FilteredReadExec::try_new(dataset, options, None).unwrap();
+            let read = open_scan(&plan).await;
+            let budget = read.decode_budget.as_ref().unwrap();
+            let next = || FragmentTaskStream::next_task(&read.task_stream, Some(budget));
+            let spec = read
+                .task_stream
+                .lock()
+                .await
+                .peek_next_spec()
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(spec.max_rows, 4096);
+            let split = next().await.unwrap().unwrap();
+            let split_bytes = budget.reserved_bytes();
+            assert!(
+                (64 * 1024..66 * 1024).contains(&split_bytes),
+                "{split_bytes}"
+            );
+            let spec = read
+                .task_stream
+                .lock()
+                .await
+                .peek_next_spec()
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(spec.max_rows, 2048);
+            let single = next().await.unwrap().unwrap();
+            assert_eq!(
+                budget.reserved_bytes(),
+                split_bytes + budget.estimated_bytes(spec)
+            );
+            let first = split.await.unwrap();
+            assert_eq!(
+                first
+                    .iter()
+                    .map(|(b, _)| b.batch().num_rows())
+                    .sum::<usize>(),
+                4096
+            );
+            drop(first);
+            let pieces = single.await.unwrap();
+            assert_eq!(
+                pieces
+                    .iter()
+                    .map(|(b, _)| b.batch().num_rows())
+                    .sum::<usize>(),
+                2048
+            );
+            drop(pieces);
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn all_null_fixed_width_feedback_admits_one_oversized_native_batch() {
+            let values = FixedSizeBinaryArray::new_null(1024, 16384);
+            let batch =
+                RecordBatch::try_from_iter([("value", Arc::new(values) as ArrayRef)]).unwrap();
+            let data = RecordBatchIterator::new([Ok(batch.clone())], batch.schema());
+            let dataset = Arc::new(Dataset::write(data, "memory://", None).await.unwrap());
+            let options = FilteredReadOptions::basic_full_read(&dataset)
+                .with_batch_size(8192)
+                .with_decode_readahead_bytes(4 * 1024 * 1024)
+                .with_file_reader_options(FileReaderOptions {
+                    batch_size_bytes: Some(8192),
+                    ..Default::default()
+                });
+            let plan = FilteredReadExec::try_new(dataset, options, None).unwrap();
+            let read = open_scan(&plan).await;
+            let budget = read.decode_budget.as_ref().unwrap();
+            let next = || FragmentTaskStream::next_task(&read.task_stream, Some(budget));
+            let first = next().await.unwrap().unwrap().await.unwrap();
+            assert_eq!(first[0].0.batch().num_rows(), 8);
+            let spec = read
+                .task_stream
+                .lock()
+                .await
+                .peek_next_spec()
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(spec.max_rows, 8192);
+            assert!(budget.estimated_bytes(spec) >= 8 * 1024 * 1024);
+            assert!(next().now_or_never().is_none());
+            drop(first);
+            let second = next().await.unwrap().unwrap();
+            assert!(next().now_or_never().is_none());
+            let second = second.await.unwrap();
+            assert_eq!(
+                second
+                    .iter()
+                    .map(|(b, _)| b.batch().num_rows())
+                    .sum::<usize>(),
+                8192
+            );
+            drop(second);
+            let tail = next().await.unwrap().unwrap().await.unwrap();
+            assert_eq!(
+                tail.iter()
+                    .map(|(b, _)| b.batch().num_rows())
+                    .sum::<usize>(),
+                8184
+            );
+            drop(tail);
+            assert!(next().await.unwrap().is_none());
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn multi_file_retained_batches_drain_under_budget_pressure() {
+            let values =
+                FixedSizeBinaryArray::try_from_iter((0..1024).map(|i| [i as u8; 1024])).unwrap();
+            let batch =
+                RecordBatch::try_from_iter([("wide", Arc::new(values) as ArrayRef)]).unwrap();
+            let data =
+                RecordBatchIterator::new([Ok(batch.clone()), Ok(batch.clone())], batch.schema());
+            let mut dataset = Dataset::write(
+                data,
+                "memory://",
+                Some(WriteParams {
+                    max_rows_per_file: 1024,
+                    ..Default::default()
+                }),
+            )
+            .await
+            .unwrap();
+            for i in 0..8 {
+                dataset
+                    .add_columns(
+                        NewColumnTransform::SqlExpressions(vec![(
+                            format!("n{i}"),
+                            format!("CAST({i} AS BIGINT)"),
+                        )]),
+                        None,
+                        None,
+                    )
+                    .await
+                    .unwrap();
+            }
+            assert_eq!(
+                dataset
+                    .fragments()
+                    .iter()
+                    .map(|f| f.files.len())
+                    .collect::<Vec<_>>(),
+                [9, 9]
+            );
+            let dataset = Arc::new(dataset);
+            let options = FilteredReadOptions::basic_full_read(&dataset)
+                .with_batch_size(8192)
+                .with_decode_readahead_bytes(32 * 1024)
+                .with_file_reader_options(FileReaderOptions {
+                    batch_size_bytes: Some(8192),
+                    ..Default::default()
+                });
+            let plan = FilteredReadExec::try_new(dataset, options, None).unwrap();
+            let read = open_scan(&plan).await;
+            let budget = read.decode_budget.as_ref().unwrap();
+            let next = || FragmentTaskStream::next_task(&read.task_stream, Some(budget));
+            let first = next().await.unwrap().unwrap();
+            assert!((72 * 1024..75 * 1024).contains(&budget.reserved_bytes()));
+            let first = first.await.unwrap();
+            assert_eq!(first[0].0.batch().num_rows(), 8);
+            drop(first);
+            assert!((64 * 1024..66 * 1024).contains(&budget.reserved_bytes()));
+            let second_fragment = TaskAdmissionSpec {
+                fragment_id: Some(1),
+                ..TaskAdmissionSpec::new(0, 8)
+            };
+            assert!(budget.acquire(second_fragment).now_or_never().is_none());
+            let rows = tokio::time::timeout(Duration::from_secs(5), async {
+                let mut rows = 8;
+                while let Some(task) = next().await.unwrap() {
+                    for (piece, _) in task.await.unwrap() {
+                        let batch = piece.batch();
+                        assert!(
+                            batch["n7"]
+                                .as_primitive::<Int64Type>()
+                                .values()
+                                .iter()
+                                .all(|v| *v == 7)
+                        );
+                        rows += batch.num_rows();
+                    }
+                }
+                rows
+            })
+            .await
+            .expect("the owning fragment must be able to drain its retained batches");
+            assert_eq!(rows, 2048);
+            assert_eq!(budget.reserved_bytes(), 0);
+            assert!(budget.peak_reserved_bytes() < 96 * 1024);
+
+            let mut stream = plan.execute(0, Arc::new(TaskContext::default())).unwrap();
+            drop(stream.try_next().await.unwrap().unwrap());
+            let budget = plan.decode_budget().await.unwrap();
+            assert!(budget.reserved_bytes() >= 64 * 1024);
+            drop(stream);
+            tokio::time::timeout(Duration::from_secs(2), async {
+                while budget.reserved_bytes() != 0 {
+                    tokio::task::yield_now().await;
+                }
+            })
+            .await
+            .expect("dropping the last partition must release the merge cursor");
+        }
+
+        #[tokio::test]
+        async fn synthetic_file_reader_uses_the_fragment_row_cap() {
+            let data = gen_batch()
+                .col("stored", array::step::<Int64Type>())
+                .into_reader_rows(RowCount::from(256), BatchCount::from(1));
+            let mut dataset = Dataset::write(data, "memory://", None).await.unwrap();
+            let added = ArrowSchema::new(vec![ArrowField::new("missing", DataType::Int64, true)]);
+            dataset
+                .add_columns(NewColumnTransform::AllNulls(Arc::new(added)), None, None)
+                .await
+                .unwrap();
+            assert_eq!(dataset.fragments()[0].files.len(), 1);
+            let dataset = Arc::new(dataset);
+            let options = FilteredReadOptions::basic_full_read(&dataset)
+                .with_batch_size(256)
+                .with_file_reader_options(FileReaderOptions {
+                    batch_size_bytes: Some(128),
+                    ..Default::default()
+                })
+                .with_decode_readahead_bytes(8192);
+            let plan = FilteredReadExec::try_new(dataset, options, None).unwrap();
+            let read = open_scan(&plan).await;
+            assert_eq!(
+                read.task_stream
+                    .lock()
+                    .await
+                    .peek_next_spec()
+                    .await
+                    .unwrap()
+                    .unwrap()
+                    .max_rows,
+                256
+            );
+            let budget = read.decode_budget.as_ref().unwrap();
+            let task = FragmentTaskStream::next_task(&read.task_stream, Some(budget))
+                .await
+                .unwrap()
+                .unwrap();
+            let pieces = task.await.unwrap();
+            assert_eq!(
+                pieces
+                    .iter()
+                    .map(|(b, _)| b.batch().num_rows())
+                    .sum::<usize>(),
+                16
+            );
+            assert!(
+                pieces
+                    .iter()
+                    .all(|(b, _)| b.batch()["missing"].null_count() == b.batch().num_rows())
+            );
+            drop(pieces);
+            assert!(
+                budget.reserved_bytes() > 0,
+                "the synthetic sibling still holds its unused rows"
+            );
+            let mut rows = 16;
+            while let Some(task) = FragmentTaskStream::next_task(&read.task_stream, Some(budget))
+                .await
+                .unwrap()
+            {
+                for (piece, _) in task.await.unwrap() {
+                    let batch = piece.batch();
+                    assert_eq!(batch["missing"].null_count(), batch.num_rows());
+                    rows += batch.num_rows();
+                }
+            }
+            assert_eq!(rows, 256);
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn physical_decoder_feedback_excludes_rowaddr_and_fragment_id() {
+            let data = gen_batch()
+                .col("text", array::fill_utf8("abcd".into()))
+                .into_reader_rows(RowCount::from(8192), BatchCount::from(2));
+            let dataset = Arc::new(
+                Dataset::write(
+                    data,
+                    "memory://",
+                    Some(WriteParams {
+                        max_rows_per_file: 8192,
+                        ..Default::default()
+                    }),
+                )
+                .await
+                .unwrap(),
+            );
+            let target = 32 * 1024;
+            let mut options = FilteredReadOptions::new(dataset.full_projection().with_row_addr())
+                .with_batch_size(8192)
+                .with_file_reader_options(FileReaderOptions {
+                    batch_size_bytes: Some(target),
+                    ..Default::default()
+                })
+                .with_decode_readahead_bytes(1024 * 1024);
+            options.fragment_id_column = Some(FragmentIdColumn::new("_fragment_id"));
+            let plan = FilteredReadExec::try_new(dataset, options, None).unwrap();
+            let read = open_scan(&plan).await;
+            let budget = read.decode_budget.as_ref().unwrap();
+            let next = || FragmentTaskStream::next_task(&read.task_stream, Some(budget));
+            for _ in 0..2 {
+                // The projection is warm for fragment two, its native decoder is cold.
+                let probe = next().await.unwrap().unwrap().await.unwrap();
+                let batch = probe[0].0.batch();
+                assert_eq!(batch.num_rows(), 128);
+                let physical_width = batch["text"].get_buffer_memory_size() as u64 / 128;
+                let native_rows = target / physical_width.max(1);
+                let retained_width = budget.estimated_bytes(TaskAdmissionSpec::new(0, 1));
+                assert!(retained_width >= physical_width + 16);
+                drop(probe);
+                let spec = read
+                    .task_stream
+                    .lock()
+                    .await
+                    .peek_next_spec()
+                    .await
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(spec.max_rows, native_rows);
+                let second = next().await.unwrap().unwrap();
+                assert_eq!(budget.reserved_bytes(), native_rows * retained_width);
+                let physical_bytes = native_rows * physical_width;
+                assert!(budget.reserved_bytes() >= physical_bytes + native_rows * 16);
+                assert!(
+                    budget.reserved_bytes() > target,
+                    "physical={physical_width}, retained={retained_width}, rows={native_rows}"
+                );
+                let pieces = second.await.unwrap();
+                let rows = pieces
+                    .iter()
+                    .map(|(b, _)| b.batch().num_rows())
+                    .sum::<usize>();
+                assert_eq!(rows as u64, native_rows);
+                drop(pieces);
+                let mut seen = 128 + rows;
+                while seen < 8192 {
+                    seen += next()
+                        .await
+                        .unwrap()
+                        .unwrap()
+                        .await
+                        .unwrap()
+                        .iter()
+                        .map(|(b, _)| b.batch().num_rows())
+                        .sum::<usize>();
+                }
+                assert_eq!(seen, 8192);
+            }
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[rstest]
+        #[case::ordered(FilteredReadThreadingMode::OnePartitionMultipleThreads(4))]
+        #[case::shared(FilteredReadThreadingMode::MultiplePartitions(2))]
+        #[tokio::test]
+        async fn sparse_index_consolidation_holds_credit_through_delivery(
+            #[case] mode: FilteredReadThreadingMode,
+        ) {
+            const WIDTH: usize = 64 * 1024;
+            const LIMIT: u64 = 96 * 1024;
+            let (dataset, _tmp) = write_wide_multifragment_dataset(12, 2, WIDTH).await;
+            let projection = dataset
+                .empty_projection()
+                .union_column("payload", OnMissing::Error)
+                .unwrap();
+            let candidates = (0..12)
+                .map(|frag| u64::from(RowAddress::new_from_parts(frag, 1)))
+                .collect();
+            let mask = index_result_input(
+                IndexExprResult::exact(RowAddrMask::from_allowed(candidates)),
+                dataset.fragments(),
+            );
+            let plan = FilteredReadExec::try_new(
+                dataset,
+                FilteredReadOptions::new(projection)
+                    .with_batch_size(1024)
+                    .with_threading_mode(mode)
+                    .with_decode_readahead_bytes(LIMIT),
+                Some(mask),
+            )
+            .unwrap();
+            let ctx = Arc::new(TaskContext::default());
+            let mut stream = plan.execute(0, ctx).unwrap();
+            tokio::time::timeout(Duration::from_secs(5), async {
+                for i in 0..12 {
+                    let batch = stream.try_next().await.unwrap().unwrap();
+                    assert_eq!(batch.num_rows(), 1, "two wide rows exceed the budget");
+                    assert!(batch.get_array_memory_size() <= LIMIT as usize);
+                    if i == 0
+                        && matches!(
+                            mode,
+                            FilteredReadThreadingMode::OnePartitionMultipleThreads(_)
+                        )
+                    {
+                        let budget = plan.decode_budget().await.unwrap();
+                        let metrics = plan
+                            .running_stream
+                            .lock()
+                            .await
+                            .as_ref()
+                            .unwrap()
+                            .metrics
+                            .clone();
+                        while metrics.rows_scanned.value() < 2 {
+                            tokio::task::yield_now().await;
+                        }
+                        budget.under_pressure().await;
+                        assert_eq!(
+                            metrics.rows_scanned.value(),
+                            2,
+                            "a parked receiver may queue only one wide row"
+                        );
+                        assert!(budget.reserved_bytes() >= WIDTH as u64);
+                    }
+                }
+                assert!(stream.try_next().await.unwrap().is_none());
+            })
+            .await
+            .expect("partial sparse buffers must flush before waiting for the next decode");
+            let budget = plan.decode_budget().await.unwrap();
+            assert!((WIDTH as u64..=LIMIT).contains(&budget.peak_reserved_bytes()));
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        async fn keyed_partitions(
+            inputs: Vec<BoxStream<'static, DataFusionResult<RecordBatch>>>,
+            schema: SchemaRef,
+        ) -> FilteredReadExec {
+            let data = gen_batch()
+                .col("id", array::step::<Int64Type>())
+                .into_reader_rows(RowCount::from(8), BatchCount::from(1));
+            let dataset = Arc::new(Dataset::write(data, "memory://", None).await.unwrap());
+            let parts = inputs
+                .into_iter()
+                .map(|input| {
+                    Arc::new(OneShotPartitionStream::new(Box::pin(
+                        RecordBatchStreamAdapter::new(schema.clone(), input),
+                    ))) as Arc<dyn PartitionStream>
+                })
+                .collect();
+            let child = StreamingTableExec::try_new(schema, parts, None, [], false, None).unwrap();
+            let options =
+                FilteredReadOptions::basic_full_read(&dataset).with_decode_readahead_bytes(1);
+            FilteredReadExec::try_new(dataset, options, Some(Arc::new(child))).unwrap()
+        }
+
+        #[tokio::test]
+        async fn keyed_waiting_partitions_do_not_pull_ready_carried_batches() {
+            let pulls = Arc::new(AtomicUsize::new(0));
+            let make_batch = |id: u64| {
+                arrow_array::record_batch!(
+                    (ROW_ADDR, UInt64, [id]),
+                    ("carried", Utf8, ["a".repeat(32 * 1024)])
+                )
+                .unwrap()
+            };
+            let inputs = (0..8)
+                .map(|id| {
+                    let pulls = pulls.clone();
+                    futures::stream::once(async move {
+                        pulls.fetch_add(1, Ordering::Relaxed);
+                        Ok(make_batch(id))
+                    })
+                    .boxed()
+                })
+                .collect();
+            let plan = keyed_partitions(inputs, make_batch(0).schema()).await;
+            let ctx = Arc::new(TaskContext::default());
+            let mut streams: Vec<_> = (0..8)
+                .map(|i| plan.execute(i, ctx.clone()).unwrap())
+                .collect();
+            future::poll_fn(|cx| {
+                assert!(streams[0].poll_next_unpin(cx).is_pending());
+                if pulls.load(Ordering::Relaxed) == 0 {
+                    Poll::Pending
+                } else {
+                    Poll::Ready(())
+                }
+            })
+            .await;
+            assert!(plan.decode_budget().await.unwrap().reserved_bytes() >= 32 * 1024);
+            for stream in &mut streams[1..] {
+                assert!(futures::poll!(stream.next()).is_pending());
+            }
+            assert_eq!(
+                pulls.load(Ordering::Relaxed),
+                1,
+                "waiting partitions polled upstream"
+            );
+            tokio::time::timeout(Duration::from_secs(5), async {
+                for (i, stream) in streams.iter_mut().enumerate() {
+                    assert_eq!(
+                        stream.try_next().await.unwrap().unwrap()["id"]
+                            .as_primitive::<Int64Type>()
+                            .value(0),
+                        i as i64
+                    );
+                    assert!(stream.next().await.is_none());
+                    assert_eq!(pulls.load(Ordering::Relaxed), i + 1);
+                }
+            })
+            .await
+            .unwrap();
+            assert_eq!(plan.decode_budget().await.unwrap().reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn keyed_channel_coupled_repartition_releases_credit_on_pending() {
+            let batch = arrow_array::record_batch!((ROW_ADDR, UInt64, [1])).unwrap();
+            let schema = batch.schema();
+            let (release, wait) = tokio::sync::oneshot::channel();
+            let (entered, mut pending) = tokio::sync::oneshot::channel();
+            let a = batch.clone();
+            let inputs = vec![
+                futures::stream::once(async move {
+                    entered.send(()).unwrap();
+                    wait.await.unwrap();
+                    Ok(a)
+                })
+                .boxed(),
+                futures::stream::once(async move {
+                    release.send(()).unwrap();
+                    Ok(batch)
+                })
+                .boxed(),
+            ];
+            let plan = keyed_partitions(inputs, schema).await;
+            let ctx = Arc::new(TaskContext::default());
+            let mut a = plan.execute(0, ctx.clone()).unwrap();
+            let b = plan.execute(1, ctx).unwrap();
+            tokio::time::timeout(Duration::from_secs(5), async {
+                let mut next_a = Box::pin(a.try_next());
+                tokio::select! {
+                    biased;
+                    _ = &mut next_a => panic!("A received input before B drained"),
+                    _ = &mut pending => {}
+                }
+                assert_eq!(plan.decode_budget().await.unwrap().reserved_bytes(), 0);
+                assert_eq!(b.try_collect::<Vec<_>>().await.unwrap().len(), 1);
+                assert_eq!(next_a.await.unwrap().unwrap().num_rows(), 1);
+                assert!(a.try_next().await.unwrap().is_none());
+            })
+            .await
+            .expect("B must deliver the input on which A is waiting");
+            assert_eq!(plan.decode_budget().await.unwrap().reserved_bytes(), 0);
+        }
+
+        async fn measured_width_lookups(dataset: &Dataset) -> (u64, u64) {
+            dataset
+                .table_state
+                .metadata_cache
+                .diagnostics_by_type(lance_core::cache::CacheSnapshotMode::Approximate)
+                .await
+                .by_type
+                .unwrap()
+                .activity
+                .into_iter()
+                .find(|entry| entry.type_name == "MeasuredWidth")
+                .map_or((0, 0), |entry| (entry.activity.hits, entry.activity.misses))
+        }
+
+        #[rstest]
+        #[case::disabled(0, 0)]
+        #[case::enabled(1024 * 1024, 1)]
+        #[tokio::test]
+        async fn scan_looks_up_only_missing_predicate_widths(
+            #[case] limit: u64,
+            #[case] hits: u64,
+        ) {
+            let (dataset, _tmp) = write_wide_multifragment_dataset(2, 4, 4096).await;
+            let projection = dataset
+                .empty_projection()
+                .union_columns(["id", "tag"], OnMissing::Error)
+                .unwrap();
+            let physical = dataset.full_projection().to_arrow_schema();
+            let payload = physical.field_with_name("payload").unwrap();
+            dataset
+                .table_state
+                .metadata_cache
+                .insert_with_key(
+                    &column_width::MeasuredWidthKey {
+                        generation: dataset
+                            .table_state
+                            .manifest_location
+                            .e_tag
+                            .as_deref()
+                            .unwrap(),
+                        version: dataset.manifest().version,
+                        column: payload.name(),
+                        layout: payload.data_type(),
+                    },
+                    Arc::new(column_width::MeasuredWidth(4096.0)),
+                )
+                .await;
+            let supplied = [(physical.field_with_name("tag").unwrap().clone(), 48.0)]
+                .into_iter()
+                .collect();
+            let options = FilteredReadOptions::new(projection.clone())
+                .with_filter(None, Some(col("payload").is_not_null()))
+                .unwrap()
+                .with_decode_readahead_bytes(limit);
+            let plan = FilteredReadExec::try_new(dataset.clone(), options, None)
+                .unwrap()
+                .with_measured_widths(&supplied)
+                .with_projection(projection)
+                .unwrap();
+            let limited = plan.with_fetch(Some(4)).unwrap();
+            let plan = limited.downcast_ref::<FilteredReadExec>().unwrap();
+            let before = measured_width_lookups(&dataset).await;
+            let read = open_scan(plan).await;
+            assert_eq!(
+                measured_width_lookups(&dataset).await,
+                (before.0 + hits, before.1)
+            );
+            if let Some(budget) = read.decode_budget {
+                assert!(limit > 0);
+                assert!(!budget.needs_cold_start_probe(0));
+                assert!(budget.estimated_bytes(TaskAdmissionSpec::new(0, 1)) >= 4148);
+            } else {
+                assert_eq!(limit, 0);
+            }
+        }
+
+        #[rstest]
+        #[case::single_partition_bounded(
+            FilteredReadThreadingMode::OnePartitionMultipleThreads(8),
+            256 * 1024
+        )]
+        #[case::single_partition_oversized(
+            FilteredReadThreadingMode::OnePartitionMultipleThreads(8),
+            16 * 1024
+        )]
+        #[case::multi_partition_bounded(
+            FilteredReadThreadingMode::MultiplePartitions(4),
+            256 * 1024
+        )]
+        #[case::multi_partition_oversized(
+            FilteredReadThreadingMode::MultiplePartitions(4),
+            16 * 1024
+        )]
+        #[tokio::test]
+        async fn wide_multifragment_scan_completes_and_releases_budget(
+            #[case] threading_mode: FilteredReadThreadingMode,
+            #[case] budget_bytes: u64,
+        ) {
+            let (dataset, _tmp) = write_wide_multifragment_dataset(4, 32, 16 * 1024).await;
+            let options = FilteredReadOptions::basic_full_read(&dataset)
+                .with_batch_size(8)
+                .with_threading_mode(threading_mode)
+                .with_decode_readahead_bytes(budget_bytes);
+            let plan = FilteredReadExec::try_new(dataset, options, None).unwrap();
+
+            let batches =
+                tokio::time::timeout(Duration::from_secs(10), collect_all_partitions(&plan))
+                    .await
+                    .expect("decode-budgeted wide scan must complete without deadlock");
+            let combined = concat_batches(&plan.schema(), &batches).unwrap();
+            assert_eq!(combined.num_rows(), 128);
+
+            let budget = plan
+                .decode_budget()
+                .await
+                .expect("decode budget must be active");
+            assert_eq!(budget.reserved_bytes(), 0);
+            assert!(budget.peak_reserved_bytes() > 0);
+        }
+
+        #[tokio::test]
+        async fn early_stream_drop_releases_all_decode_reservations() {
+            let (dataset, _tmp) = write_wide_multifragment_dataset(4, 32, 16 * 1024).await;
+            let options = FilteredReadOptions::basic_full_read(&dataset)
+                .with_batch_size(8)
+                .with_threading_mode(FilteredReadThreadingMode::OnePartitionMultipleThreads(8))
+                .with_file_reader_options(FileReaderOptions {
+                    batch_size_bytes: Some(16 * 1024),
+                    ..Default::default()
+                })
+                .with_decode_readahead_bytes(256 * 1024);
+            let plan = FilteredReadExec::try_new(dataset, options, None).unwrap();
+
+            let ctx = Arc::new(
+                TaskContext::default()
+                    .with_session_config(SessionConfig::default().with_target_partitions(8)),
+            );
+            let mut stream = plan.execute(0, ctx).unwrap();
+            let first = stream
+                .next()
+                .await
+                .expect("must yield first batch")
+                .unwrap();
+            assert!(first.num_rows() > 0);
+            let budget = plan
+                .decode_budget()
+                .await
+                .expect("decode budget must be active");
+            assert!(
+                budget.reserved_bytes() > 0,
+                "the stream must still own buffered split pieces"
+            );
+            drop(stream);
+
+            // Wait briefly for any spawned tasks aborted on drop to unwind.
+            tokio::time::timeout(Duration::from_secs(5), async {
+                while budget.reserved_bytes() != 0 {
+                    tokio::time::sleep(Duration::from_millis(5)).await;
+                }
+            })
+            .await
+            .expect("dropping stream early must release every decode reservation");
+        }
+
+        #[tokio::test]
+        async fn selective_filter_empty_filter_and_narrow_sibling_behave_cleanly() {
+            let (dataset, _tmp) = write_wide_multifragment_dataset(4, 32, 16 * 1024).await;
+
+            // 1. Highly selective filter on wide table projecting only `id` while reading `payload`.
+            let id_proj = dataset
+                .empty_projection()
+                .union_columns(["id"], OnMissing::Error)
+                .unwrap();
+            let selective_filter = col("payload").is_not_null().and(col("id").eq(lit(5_i32)));
+            let plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::new(id_proj.clone())
+                    .with_batch_size(8)
+                    .with_filter(None, Some(selective_filter))
+                    .unwrap()
+                    .with_decode_readahead_bytes(192 * 1024),
+                None,
+            )
+            .unwrap();
+            let batches = collect_all_partitions(&plan).await;
+            let out = concat_batches(&plan.schema(), &batches).unwrap();
+            assert_eq!(out.num_rows(), 1);
+            assert_eq!(
+                out.column(0)
+                    .as_primitive::<arrow_array::types::Int32Type>()
+                    .value(0),
+                5
+            );
+            assert_eq!(plan.decode_budget().await.unwrap().reserved_bytes(), 0);
+
+            // 2. 100%-filtered wide scan releases reservations and does not wedge.
+            let empty_filter = col("payload").is_not_null().and(col("id").lt(lit(0_i32)));
+            let plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::new(id_proj)
+                    .with_batch_size(8)
+                    .with_filter(None, Some(empty_filter))
+                    .unwrap()
+                    .with_decode_readahead_bytes(192 * 1024),
+                None,
+            )
+            .unwrap();
+            let batches = collect_all_partitions(&plan).await;
+            assert!(batches.is_empty());
+            assert_eq!(plan.decode_budget().await.unwrap().reserved_bytes(), 0);
+
+            // 3. Narrow sibling column (`id`, `tag`) in wide file: peak stays small.
+            let narrow_proj = dataset
+                .empty_projection()
+                .union_columns(["id", "tag"], OnMissing::Error)
+                .unwrap();
+            let plan = FilteredReadExec::try_new(
+                dataset,
+                FilteredReadOptions::new(narrow_proj)
+                    .with_batch_size(8)
+                    .with_decode_readahead_bytes(512 * 1024),
+                None,
+            )
+            .unwrap();
+            let batches = collect_all_partitions(&plan).await;
+            let out = concat_batches(&plan.schema(), &batches).unwrap();
+            assert_eq!(out.num_rows(), 128);
+            let budget = plan.decode_budget().await.unwrap();
+            assert_eq!(budget.reserved_bytes(), 0);
+            assert!(
+                budget.peak_reserved_bytes() < 128 * 1024,
+                "narrow sibling should not inherit wide sibling file size: peak={}",
+                budget.peak_reserved_bytes()
+            );
+        }
+
+        #[tokio::test]
+        async fn deleted_range_keeps_cold_probe_until_a_live_fragment_decodes() {
+            let (dataset, _tmp) = write_wide_multifragment_dataset(2, 8, 1024).await;
+            let mut dataset = (*dataset).clone();
+            dataset.delete("id < 4").await.unwrap();
+            let dataset = Arc::new(dataset);
+            // A distributed plan may still name offsets that the deletion vector
+            // now removes. Keep both fragments and read through the real decoder.
+            let rows = (0..2)
+                .flat_map(|fragment| {
+                    (0..4)
+                        .map(move |offset| u64::from(RowAddress::new_from_parts(fragment, offset)))
+                })
+                .collect();
+            let plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::basic_full_read(&dataset)
+                    .with_batch_size(4)
+                    .with_decode_readahead_bytes(1),
+                None,
+            )
+            .unwrap()
+            .with_plan(FilteredReadPlan {
+                rows,
+                filters: HashMap::new(),
+                scan_range_after_filter: None,
+            })
+            .await
+            .unwrap();
+            let scan = open_scan(&plan).await;
+            let budget = scan.decode_budget.as_ref().unwrap();
+            let empty = FragmentTaskStream::next_task(&scan.task_stream, Some(budget))
+                .await
+                .unwrap()
+                .unwrap()
+                .await
+                .unwrap();
+            assert_eq!(empty[0].0.batch().num_rows(), 0);
+            assert!(empty[0].0.batch().get_array_memory_size() > 0);
+            assert!(!budget.is_cold_start_done(0));
+            drop(empty);
+            let live = FragmentTaskStream::next_task(&scan.task_stream, Some(budget))
+                .await
+                .unwrap()
+                .unwrap()
+                .await
+                .unwrap();
+            assert_eq!(live[0].0.batch().num_rows(), 4);
+            assert!(budget.is_cold_start_done(0));
+            drop(live);
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn empty_deleted_first_fragment_and_zero_disable_option() {
+            let (dataset, _tmp) = write_wide_multifragment_dataset(4, 32, 16 * 1024).await;
+            let mut mutable = (*dataset).clone();
+            mutable.delete("id < 32").await.unwrap();
+            let dataset = Arc::new(mutable);
+
+            // Tight budget still completes after fragment 0 is fully deleted.
+            let plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::basic_full_read(&dataset)
+                    .with_batch_size(8)
+                    .with_decode_readahead_bytes(192 * 1024),
+                None,
+            )
+            .unwrap();
+            let batches = collect_all_partitions(&plan).await;
+            let out = concat_batches(&plan.schema(), &batches).unwrap();
+            assert_eq!(out.num_rows(), 96);
+            assert_eq!(plan.decode_budget().await.unwrap().reserved_bytes(), 0);
+
+            // Explicit `0` disables the decode readahead budget completely.
+            let disabled_plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::basic_full_read(&dataset)
+                    .with_batch_size(8)
+                    .with_decode_readahead_bytes(0),
+                None,
+            )
+            .unwrap();
+            let batches = collect_all_partitions(&disabled_plan).await;
+            let out = concat_batches(&disabled_plan.schema(), &batches).unwrap();
+            assert_eq!(out.num_rows(), 96);
+            assert!(disabled_plan.decode_budget().await.is_none());
+        }
+
+        #[tokio::test]
+        async fn byte_targeted_scan_with_hard_range_releases_budget() {
+            let (dataset, _tmp) = write_wide_multifragment_dataset(4, 32, 16 * 1024).await;
+            let plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::basic_full_read(&dataset)
+                    .with_batch_size(32)
+                    .with_filter(None, Some(col("id").gt_eq(lit(0_i32))))
+                    .unwrap()
+                    .with_file_reader_options(FileReaderOptions {
+                        batch_size_bytes: Some(64 * 1024),
+                        ..Default::default()
+                    })
+                    .with_scan_range_after_filter(10..45)
+                    .unwrap()
+                    .with_decode_readahead_bytes(128 * 1024),
+                None,
+            )
+            .unwrap();
+            let batches =
+                tokio::time::timeout(Duration::from_secs(10), collect_all_partitions(&plan))
+                    .await
+                    .expect("byte-targeted scan with hard range must not deadlock");
+            let out = concat_batches(&plan.schema(), &batches).unwrap();
+            assert_eq!(out.num_rows(), 35);
+            assert_eq!(plan.decode_budget().await.unwrap().reserved_bytes(), 0);
+        }
+
+        #[rstest]
+        #[case::single_partition(FilteredReadThreadingMode::OnePartitionMultipleThreads(4))]
+        #[case::multi_partition(FilteredReadThreadingMode::MultiplePartitions(2))]
+        #[tokio::test]
+        async fn blob_v2_and_decode_budgets_never_deadlock_together(
+            #[case] threading_mode: FilteredReadThreadingMode,
+        ) {
+            let tmp_dir = TempStrDir::default();
+            let schema = Arc::new(ArrowSchema::new(vec![
+                ArrowField::new("id", DataType::Int32, false),
+                ArrowField::new("payload", DataType::Utf8, false),
+                blob_field("blob", false),
+            ]));
+            let mut batches = Vec::new();
+            for frag in 0..4_i32 {
+                let ids = Int32Array::from_iter_values((frag * 4)..((frag + 1) * 4));
+                let payloads = StringArray::from_iter_values(
+                    (0..4).map(|i| format!("w-{}-{}", frag, "x".repeat(4096 + i * 32))),
+                );
+                let mut blobs = BlobArrayBuilder::new(4);
+                for i in 0..4 {
+                    blobs.push_bytes([(frag * 4 + i) as u8; 2048]).unwrap();
+                }
+                batches.push(
+                    RecordBatch::try_new(
+                        schema.clone(),
+                        vec![Arc::new(ids), Arc::new(payloads), blobs.finish().unwrap()],
+                    )
+                    .unwrap(),
+                );
+            }
+            let dataset = Arc::new(
+                Dataset::write(
+                    RecordBatchIterator::new(batches.into_iter().map(Ok), schema),
+                    tmp_dir.as_str(),
+                    Some(WriteParams {
+                        data_storage_version: Some(lance_file::version::LanceFileVersion::V2_2),
+                        max_rows_per_file: 4,
+                        ..Default::default()
+                    }),
+                )
+                .await
+                .unwrap(),
+            );
+
+            // 1. Scan path with BOTH tight blob materialization budget and tight decode budget.
+            let projection = dataset
+                .empty_projection()
+                .union_columns(["id", "payload", "blob"], OnMissing::Error)
+                .unwrap()
+                .with_blob_handling(BlobHandling::AllBinary);
+            let scan_plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::new(projection.clone())
+                    .with_batch_size(2)
+                    .with_threading_mode(threading_mode)
+                    .with_materialization_readahead_bytes(512)
+                    .with_decode_readahead_bytes(512),
+                None,
+            )
+            .unwrap();
+            let batches =
+                tokio::time::timeout(Duration::from_secs(10), collect_all_partitions(&scan_plan))
+                    .await
+                    .expect("scan with both blob and decode budgets must not deadlock");
+            let out = concat_batches(&scan_plan.schema(), &batches).unwrap();
+            assert_eq!(out.num_rows(), 16);
+            assert_eq!(scan_plan.decode_budget().await.unwrap().reserved_bytes(), 0);
+
+            // 2. Row-stream late-materialization gather with duplicate keys across all 4 fragments.
+            let keys: Vec<u64> = vec![
+                u64::from(RowAddress::new_from_parts(0, 0)),
+                u64::from(RowAddress::new_from_parts(1, 0)),
+                u64::from(RowAddress::new_from_parts(2, 1)),
+                u64::from(RowAddress::new_from_parts(0, 0)),
+                u64::from(RowAddress::new_from_parts(3, 3)),
+                u64::from(RowAddress::new_from_parts(1, 0)),
+                u64::from(RowAddress::new_from_parts(2, 2)),
+                u64::from(RowAddress::new_from_parts(3, 0)),
+            ];
+            let input_schema = Arc::new(ArrowSchema::new(vec![ArrowField::new(
+                ROW_ADDR,
+                DataType::UInt64,
+                false,
+            )]));
+            let input_batches = vec![
+                RecordBatch::try_new(
+                    input_schema.clone(),
+                    vec![Arc::new(UInt64Array::from(keys[..4].to_vec()))],
+                )
+                .unwrap(),
+                RecordBatch::try_new(
+                    input_schema.clone(),
+                    vec![Arc::new(UInt64Array::from(keys[4..].to_vec()))],
+                )
+                .unwrap(),
+            ];
+            let stream = Box::pin(RecordBatchStreamAdapter::new(
+                input_schema,
+                futures::stream::iter(input_batches.into_iter().map(Ok)),
+            ));
+            let row_stream_plan = FilteredReadExec::try_new(
+                dataset,
+                FilteredReadOptions::new(projection)
+                    .with_batch_size(4)
+                    .with_materialization_readahead_bytes(512)
+                    .with_decode_readahead_bytes(512),
+                Some(Arc::new(OneShotExec::new(stream))),
+            )
+            .unwrap();
+            let batches = tokio::time::timeout(
+                Duration::from_secs(10),
+                collect_all_partitions(&row_stream_plan),
+            )
+            .await
+            .expect("row-stream gather with both blob and decode budgets must not deadlock");
+            let out = concat_batches(&row_stream_plan.schema(), &batches).unwrap();
+            assert_eq!(out.num_rows(), 8);
+            let blobs = out["blob"]
+                .as_any()
+                .downcast_ref::<LargeBinaryArray>()
+                .unwrap();
+            assert_eq!(blobs.value(0), vec![0u8; 2048].as_slice());
+            assert_eq!(blobs.value(3), vec![0u8; 2048].as_slice());
+            assert_eq!(blobs.value(4), vec![15u8; 2048].as_slice());
+            assert_eq!(
+                row_stream_plan
+                    .decode_budget()
+                    .await
+                    .unwrap()
+                    .reserved_bytes(),
+                0
+            );
+        }
+
+        #[rstest]
+        #[case::row_target(None, None)]
+        #[case::row_target_blob_budget(Some(1), None)]
+        #[case::byte_target(None, Some(128))]
+        #[case::byte_target_blob_budget(Some(1), Some(128))]
+        #[tokio::test]
+        async fn two_partition_row_stream_does_not_hang_when_partition_a_pauses(
+            #[case] blob_budget: Option<u64>,
+            #[case] byte_target: Option<u64>,
+        ) {
+            let tmp = TempStrDir::default();
+            let schema = Arc::new(ArrowSchema::new(vec![blob_field("blob", false)]));
+            let mut blobs = BlobArrayBuilder::new(16);
+            for i in 0..16 {
+                blobs.push_bytes([i; 512]).unwrap();
+            }
+            let batch =
+                RecordBatch::try_new(schema.clone(), vec![blobs.finish().unwrap()]).unwrap();
+            let dataset = Arc::new(
+                Dataset::write(
+                    RecordBatchIterator::new([Ok(batch)], schema),
+                    tmp.as_str(),
+                    Some(WriteParams {
+                        max_rows_per_file: 8,
+                        data_storage_version: Some(lance_file::version::LanceFileVersion::V2_2),
+                        ..Default::default()
+                    }),
+                )
+                .await
+                .unwrap(),
+            );
+            let input_schema = Arc::new(ArrowSchema::new(vec![ArrowField::new(
+                ROW_ADDR,
+                DataType::UInt64,
+                false,
+            )]));
+            let make_keys = |frag: u32, start: u32, count: u32| {
+                let keys: Vec<u64> = (start..start + count)
+                    .map(|row| u64::from(RowAddress::new_from_parts(frag, row)))
+                    .collect();
+                RecordBatch::try_new(
+                    input_schema.clone(),
+                    vec![Arc::new(UInt64Array::from(keys))],
+                )
+                .unwrap()
+            };
+            let input_a = if byte_target.is_some() {
+                vec![make_keys(0, 0, 4)]
+            } else {
+                vec![make_keys(0, 0, 4), make_keys(0, 4, 4)]
+            };
+            let input_plan = MemorySourceConfig::try_new_exec(
+                &[input_a, vec![make_keys(1, 0, 4)]],
+                input_schema,
+                None,
+            )
+            .unwrap();
+            let projection = dataset
+                .full_projection()
+                .with_blob_handling(BlobHandling::AllBinary);
+            let mut options = FilteredReadOptions::new(projection)
+                .with_file_reader_options(FileReaderOptions {
+                    batch_size_bytes: byte_target,
+                    ..Default::default()
+                })
+                .with_batch_size(4)
+                .with_decode_readahead_bytes(1);
+            options.materialization_readahead_bytes = blob_budget;
+            let plan = FilteredReadExec::try_new(dataset, options, Some(input_plan)).unwrap();
+
+            let ctx = Arc::new(
+                TaskContext::default()
+                    .with_session_config(SessionConfig::default().with_target_partitions(2)),
+            );
+            let mut stream_a = plan.execute(0, ctx.clone()).unwrap();
+            let stream_b = plan.execute(1, ctx).unwrap();
+
+            // Poll A once and keep A alive without draining its second batch.
+            let first_a = tokio::time::timeout(Duration::from_secs(5), stream_a.next())
+                .await
+                .expect("partition A first batch must complete")
+                .expect("partition A must yield batch 1")
+                .unwrap();
+            let piece_rows = if byte_target.is_some() { 1 } else { 4 };
+            assert_eq!(first_a.num_rows(), piece_rows);
+            let budget = plan.decode_budget().await.unwrap();
+            assert_eq!(budget.reserved_bytes(), 0);
+            assert_eq!(
+                plan.materialization_context.peak_reserved_bytes() > 0,
+                blob_budget.is_some()
+            );
+            let b = tokio::time::timeout(Duration::from_secs(5), stream_b.try_collect::<Vec<_>>())
+                .await
+                .expect("B must drain through EOF with A parked")
+                .unwrap();
+            assert_eq!(b.len(), 4 / piece_rows);
+            assert_eq!(budget.reserved_bytes(), 0);
+            let a = tokio::time::timeout(Duration::from_secs(5), stream_a.try_collect::<Vec<_>>())
+                .await
+                .expect("A must finish its remaining input")
+                .unwrap();
+            assert_eq!(a.len(), if byte_target.is_some() { 3 } else { 1 });
+            for (i, row) in std::iter::once(&first_a)
+                .chain(&a)
+                .flat_map(|batch| batch["blob"].as_binary::<i64>().iter())
+                .enumerate()
+            {
+                assert_eq!(row.unwrap(), &[i as u8; 512]);
+            }
+            for (i, row) in b
+                .iter()
+                .flat_map(|batch| batch["blob"].as_binary::<i64>().iter())
+                .enumerate()
+            {
+                assert_eq!(row.unwrap(), &[8 + i as u8; 512]);
+            }
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[rstest]
+        #[case::one_row_then_eof(vec![1])]
+        #[case::two_wide_inputs(vec![12, 12])]
+        #[tokio::test]
+        async fn keyed_lookahead_honors_eof_and_decode_width(#[case] lengths: Vec<usize>) {
+            let rows: usize = lengths.iter().sum();
+            let values =
+                FixedSizeBinaryArray::try_from_iter((0..rows).map(|row| [row as u8; 16 * 1024]))
+                    .unwrap();
+            let data =
+                RecordBatch::try_from_iter([("wide", Arc::new(values) as ArrayRef)]).unwrap();
+            let dataset = Arc::new(
+                Dataset::write(
+                    RecordBatchIterator::new([Ok(data.clone())], data.schema()),
+                    "memory://",
+                    None,
+                )
+                .await
+                .unwrap(),
+            );
+            let keys = arrow_array::record_batch!((
+                ROW_ADDR,
+                UInt64,
+                (0..rows as u64).collect::<Vec<_>>()
+            ))
+            .unwrap();
+            let mut offset = 0;
+            let inputs = lengths
+                .iter()
+                .map(|&len| {
+                    let batch = keys.slice(offset, len);
+                    offset += len;
+                    batch
+                })
+                .collect::<Vec<_>>();
+            let child = futures::stream::unfold(inputs.into_iter(), |mut batches| async move {
+                batches.next().map(|batch| (Ok(batch), batches))
+            });
+            let input = OneShotExec::new(Box::pin(RecordBatchStreamAdapter::new(
+                keys.schema(),
+                child,
+            )));
+            let options = FilteredReadOptions::basic_full_read(&dataset)
+                .with_batch_size(64)
+                .with_decode_readahead_bytes(256 * 1024);
+            let plan = FilteredReadExec::try_new(dataset, options, Some(Arc::new(input))).unwrap();
+            let batches = collect_all_partitions(&plan).await;
+            assert_eq!(
+                batches
+                    .iter()
+                    .map(RecordBatch::num_rows)
+                    .collect::<Vec<_>>(),
+                lengths
+            );
+            let output = concat_batches(&data.schema(), &batches).unwrap();
+            assert_eq!(output, data);
+            let budget = plan.decode_budget().await.unwrap();
+            assert!(budget.peak_reserved_bytes() <= budget.limit());
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[rstest]
+        #[case::two_regular_inputs(12)]
+        #[case::oversized_parked_input(24)]
+        #[tokio::test]
+        async fn keyed_lookahead_parks_only_carried_bytes(#[case] second_rows: usize) {
+            const WIDTH: u64 = 16 * 1024;
+            let budget = DecodeReadaheadBudget::new(DecodeBudgetConfig {
+                limit: 256 * 1024,
+                projections: vec![DecodeProjectionSpec {
+                    initial_bytes_per_row: WIDTH as f64,
+                    needs_cold_start_probe: false,
+                }],
+            });
+            let keys =
+                |rows| arrow_array::record_batch!((ROW_ADDR, UInt64, vec![7; rows])).unwrap();
+            let first = keys(12);
+            let second = keys(second_rows);
+            let parked = second.get_array_memory_size() as u64;
+            let first_charge = first.get_array_memory_size() as u64 + 12 * WIDTH;
+            let input = Box::pin(RecordBatchStreamAdapter::new(
+                first.schema(),
+                futures::stream::iter([Ok(first), Ok(second)]),
+            ));
+            let mut staged = Box::pin(stage_keyed_input(input, budget.clone(), 128));
+            let first = staged.try_next().await.unwrap().unwrap();
+            assert_eq!(first.0.num_rows(), 12);
+            assert_eq!(budget.reserved_bytes(), first_charge + parked);
+            assert!(staged.try_next().now_or_never().is_none());
+            assert!(budget.peak_reserved_bytes() <= budget.limit());
+            drop(first);
+            let second = staged.try_next().await.unwrap().unwrap();
+            assert_eq!(second.0.num_rows(), second_rows);
+            assert_eq!(budget.reserved_bytes(), parked + second_rows as u64 * WIDTH);
+            drop(second);
+            assert!(staged.try_next().await.unwrap().is_none());
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[rstest]
+        #[case::text(false, None)]
+        #[case::text_and_blob(true, None)]
+        #[case::disabled_decode_budget(false, Some(0))]
+        #[tokio::test]
+        async fn keyed_wide_utf8_duplicates_are_bounded_before_take(
+            #[case] with_blob: bool,
+            #[case] limit: Option<u64>,
+        ) {
+            const WIDTH: usize = 1024 * 1024;
+            let mut data =
+                arrow_array::record_batch!(("value", Utf8, ["x".repeat(WIDTH)])).unwrap();
+            if with_blob {
+                let mut blob = BlobArrayBuilder::new(1);
+                blob.push_bytes(vec![11]).unwrap();
+                data = data
+                    .try_with_column(blob_field("blob", false), blob.finish().unwrap())
+                    .unwrap();
+            }
+            let dataset = Arc::new(
+                Dataset::write(
+                    RecordBatchIterator::new([Ok(data.clone())], data.schema()),
+                    "memory://",
+                    Some(WriteParams {
+                        data_storage_version: Some(lance_file::version::LanceFileVersion::V2_2),
+                        ..Default::default()
+                    }),
+                )
+                .await
+                .unwrap(),
+            );
+            let input = arrow_array::record_batch!((ROW_ADDR, UInt64, vec![0; 2048])).unwrap();
+            let child = OneShotExec::new(Box::pin(RecordBatchStreamAdapter::new(
+                input.schema(),
+                futures::stream::iter([Ok(input)]),
+            )));
+            let options = FilteredReadOptions::new(
+                dataset
+                    .full_projection()
+                    .with_blob_handling(BlobHandling::AllBinary),
+            )
+            .with_file_reader_options(FileReaderOptions {
+                batch_size_bytes: Some(WIDTH as u64),
+                ..Default::default()
+            });
+            let options = if let Some(limit) = limit {
+                options.with_decode_readahead_bytes(limit)
+            } else {
+                options
+            };
+            let plan = FilteredReadExec::try_new(dataset, options, Some(Arc::new(child))).unwrap();
+            let mut stream = plan.execute(0, Arc::new(TaskContext::default())).unwrap();
+            // The first two outputs prove that the gather made progress on both
+            // sides of the prefix boundary without materializing 2 GiB of duplicates.
+            for _ in 0..2 {
+                let batch = stream.try_next().await.unwrap().unwrap();
+                assert_eq!(batch.num_rows(), 1);
+                if with_blob {
+                    assert_eq!(batch["blob"].as_binary::<i64>().value(0), &[11]);
+                }
+                assert_eq!(batch["value"].as_string::<i32>().value(0).len(), WIDTH);
+            }
+        }
+
+        #[rstest]
+        #[case::rows(false)]
+        #[case::error(true)]
+        #[tokio::test]
+        async fn dropping_issuer_keeps_its_worker_for_the_other_partition(#[case] fail: bool) {
+            let (dataset, _tmp) = write_wide_multifragment_dataset(1, 3, 8).await;
+            let options = FilteredReadOptions::basic_full_read(&dataset)
+                .with_threading_mode(FilteredReadThreadingMode::MultiplePartitions(2))
+                .with_batch_size(1);
+            let plan = FilteredReadExec::try_new(dataset, options, None).unwrap();
+            let read = open_scan(&plan).await;
+            let entered = Arc::new(Notify::new());
+            let release = Arc::new(Notify::new());
+            {
+                let mut cursor = read.task_stream.lock().await;
+                cursor.peek_next_spec().await.unwrap();
+                let current = cursor.current.as_mut().unwrap();
+                let tasks = std::mem::replace(&mut current.tasks, futures::stream::empty().boxed());
+                let (entered, release) = (entered.clone(), release.clone());
+                current.tasks = tasks
+                    .enumerate()
+                    .map(move |(index, task)| {
+                        let (entered, release) = (entered.clone(), release.clone());
+                        let task = task?;
+                        let gated: DecodeTask = Box::new(move |permit| {
+                            async move {
+                                if index == 1 {
+                                    entered.notify_one();
+                                    release.notified().await;
+                                    if fail {
+                                        return Err(Error::execution(
+                                            "gated scan error".to_owned(),
+                                        ));
+                                    }
+                                }
+                                task(permit).await
+                            }
+                            .boxed()
+                        });
+                        Ok(gated)
+                    })
+                    .boxed();
+            }
+            *plan.running_stream.lock().await = Some(read);
+            let ctx = Arc::new(TaskContext::default());
+            let mut a = plan.execute(0, ctx.clone()).unwrap();
+            let mut b = plan.execute(1, ctx).unwrap();
+            tokio::time::timeout(Duration::from_secs(5), async {
+                // Batch 0 finishes the cold-start probe so batches 1 and 2 run concurrently.
+                assert_eq!(
+                    a.try_next().await.unwrap().unwrap()["id"]
+                        .as_primitive::<arrow_array::types::Int32Type>()
+                        .values()
+                        .as_ref(),
+                    &[0]
+                );
+                // Polling A spawns both worker 1 (gated) and worker 2, yielding batch 2 while
+                // worker 1 is still parked on `release`.
+                assert_eq!(
+                    a.try_next().await.unwrap().unwrap()["id"]
+                        .as_primitive::<arrow_array::types::Int32Type>()
+                        .values()
+                        .as_ref(),
+                    &[2]
+                );
+                entered.notified().await;
+                drop(a);
+                release.notify_one();
+                if fail {
+                    let err = b.try_next().await.unwrap_err();
+                    assert!(matches!(err, DataFusionError::External(_)));
+                    assert!(err.to_string().contains("gated scan error"));
+                } else {
+                    assert_eq!(
+                        b.try_next().await.unwrap().unwrap()["id"]
+                            .as_primitive::<arrow_array::types::Int32Type>()
+                            .values()
+                            .as_ref(),
+                        &[1]
+                    );
+                    assert!(b.try_next().await.unwrap().is_none());
+                }
+            })
+            .await
+            .unwrap();
+            assert_eq!(plan.decode_budget().await.unwrap().reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn keyed_partitions_check_full_charge_before_starting_gather() {
+            const WIDTH: usize = 16 * 1024;
+            let data = RecordBatch::try_from_iter([(
+                "wide",
+                Arc::new(
+                    FixedSizeBinaryArray::try_from_iter((0..24).map(|i| [i as u8; WIDTH])).unwrap(),
+                ) as ArrayRef,
+            )])
+            .unwrap();
+            let dataset = Arc::new(
+                Dataset::write(
+                    RecordBatchIterator::new([Ok(data.clone())], data.schema()),
+                    "memory://",
+                    None,
+                )
+                .await
+                .unwrap(),
+            );
+            let keys = |start: u64| {
+                arrow_array::record_batch!((
+                    ROW_ADDR,
+                    UInt64,
+                    (start..start + 12).collect::<Vec<_>>()
+                ))
+                .unwrap()
+            };
+            let child = MemorySourceConfig::try_new_exec(
+                &[vec![keys(0)], vec![keys(12)]],
+                keys(0).schema(),
+                None,
+            )
+            .unwrap();
+            let options = FilteredReadOptions::basic_full_read(&dataset)
+                .with_decode_readahead_bytes(256 * 1024);
+            let plan = FilteredReadExec::try_new(dataset, options, Some(child)).unwrap();
+            let ctx = Arc::new(TaskContext::default());
+            let mut a = plan.execute(0, ctx.clone()).unwrap();
+            let mut b = plan.execute(1, ctx).unwrap();
+            assert!(futures::poll!(a.next()).is_pending());
+            let budget = plan.decode_budget().await.unwrap();
+            assert!(budget.reserved_bytes() >= (12 * WIDTH) as u64);
+            assert!(futures::poll!(b.next()).is_pending());
+            let (a, b) = tokio::time::timeout(
+                Duration::from_secs(5),
+                future::join(a.try_collect::<Vec<_>>(), b.try_collect::<Vec<_>>()),
+            )
+            .await
+            .unwrap();
+            let mut output = a.unwrap();
+            output.extend(b.unwrap());
+            assert_eq!(concat_batches(&data.schema(), &output).unwrap(), data);
+            assert!(budget.peak_reserved_bytes() <= (12 * WIDTH + 1024) as u64);
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn keyed_multiple_oversized_parked_partitions_do_not_deadlock() {
+            const WIDTH: usize = 16 * 1024;
+            let data = RecordBatch::try_from_iter([(
+                "wide",
+                Arc::new(
+                    FixedSizeBinaryArray::try_from_iter((0..27).map(|i| [i as u8; WIDTH])).unwrap(),
+                ) as ArrayRef,
+            )])
+            .unwrap();
+            let dataset = Arc::new(
+                Dataset::write(
+                    RecordBatchIterator::new([Ok(data.clone())], data.schema()),
+                    "memory://",
+                    None,
+                )
+                .await
+                .unwrap(),
+            );
+            let keys = |range: std::ops::Range<u64>| {
+                arrow_array::record_batch!((ROW_ADDR, UInt64, range.collect::<Vec<_>>())).unwrap()
+            };
+            let child = MemorySourceConfig::try_new_exec(
+                &[vec![keys(0..3)], vec![keys(3..15)], vec![keys(15..27)]],
+                keys(0..1).schema(),
+                None,
+            )
+            .unwrap();
+            let options = FilteredReadOptions::basic_full_read(&dataset)
+                .with_decode_readahead_bytes(100 * 1024);
+            let plan = FilteredReadExec::try_new(dataset, options, Some(child)).unwrap();
+            let ctx = Arc::new(TaskContext::default());
+            let mut p0 = plan.execute(0, ctx.clone()).unwrap();
+            let mut p1 = plan.execute(1, ctx.clone()).unwrap();
+            let mut p2 = plan.execute(2, ctx).unwrap();
+            assert!(futures::poll!(p0.next()).is_pending());
+            assert!(futures::poll!(p1.next()).is_pending());
+            assert!(futures::poll!(p2.next()).is_pending());
+            let (r0, r1, r2) = tokio::time::timeout(
+                Duration::from_secs(5),
+                future::join3(
+                    p0.try_collect::<Vec<_>>(),
+                    p1.try_collect::<Vec<_>>(),
+                    p2.try_collect::<Vec<_>>(),
+                ),
+            )
+            .await
+            .unwrap();
+            let mut output = r0.unwrap();
+            output.extend(r1.unwrap());
+            output.extend(r2.unwrap());
+            assert_eq!(concat_batches(&data.schema(), &output).unwrap(), data);
+            let budget = plan.decode_budget().await.unwrap();
+            assert!(budget.peak_reserved_bytes() <= (12 * WIDTH + 2048) as u64);
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn keyed_gather_delivers_each_wide_carried_row_once() {
+            let rows = 512;
+            let data = arrow_array::record_batch!(("value", Int64, [42])).unwrap();
+            let dataset = Arc::new(
+                Dataset::write(
+                    RecordBatchIterator::new([Ok(data.clone())], data.schema()),
+                    "memory://",
+                    None,
+                )
+                .await
+                .unwrap(),
+            );
+            let values =
+                FixedSizeBinaryArray::try_from_iter((0..rows).map(|i| [(i % 251) as u8; 1024]))
+                    .unwrap();
+            let batch = RecordBatch::try_from_iter([
+                (
+                    ROW_ADDR,
+                    Arc::new(UInt64Array::from(vec![0; rows])) as ArrayRef,
+                ),
+                ("carried", Arc::new(values)),
+            ])
+            .unwrap();
+            let child = OneShotExec::new(Box::pin(RecordBatchStreamAdapter::new(
+                batch.schema(),
+                futures::stream::iter([Ok(batch)]),
+            )));
+            let options = FilteredReadOptions::basic_full_read(&dataset).with_file_reader_options(
+                FileReaderOptions {
+                    batch_size_bytes: Some(128),
+                    ..Default::default()
+                },
+            );
+            let plan = FilteredReadExec::try_new(dataset, options, Some(Arc::new(child))).unwrap();
+            let mut stream = plan.execute(0, Arc::new(TaskContext::default())).unwrap();
+            for row in 0..rows {
+                let batch = stream.try_next().await.unwrap().unwrap();
+                assert_eq!(batch.num_rows(), 1);
+                assert_eq!(
+                    batch["carried"].as_fixed_size_binary().value(0),
+                    &[(row % 251) as u8; 1024]
+                );
+                assert_eq!(batch["value"].as_primitive::<Int64Type>().value(0), 42);
+            }
+            assert!(stream.try_next().await.unwrap().is_none());
+        }
+
+        #[tokio::test]
+        async fn keyed_parked_suffix_releases_consumed_binary_buffer() {
+            let data = gen_batch()
+                .col("id", array::step::<Int64Type>())
+                .into_reader_rows(RowCount::from(2), BatchCount::from(1));
+            let dataset = Arc::new(Dataset::write(data, "memory://", None).await.unwrap());
+            let values = LargeBinaryArray::from_iter_values([vec![3; 1024 * 1024], vec![4]]);
+            let backing = values.values().clone();
+            let input = RecordBatch::try_from_iter([
+                (
+                    ROW_ADDR,
+                    Arc::new(UInt64Array::from(vec![0, 1])) as ArrayRef,
+                ),
+                ("carried", Arc::new(values)),
+            ])
+            .unwrap();
+            let child = OneShotExec::new(Box::pin(RecordBatchStreamAdapter::new(
+                input.schema(),
+                futures::stream::iter([Ok(input)]),
+            )));
+            let options = FilteredReadOptions::basic_full_read(&dataset)
+                .with_file_reader_options(FileReaderOptions {
+                    batch_size_bytes: Some(1024),
+                    ..Default::default()
+                })
+                .with_decode_readahead_bytes(4096);
+            let plan = FilteredReadExec::try_new(dataset, options, Some(Arc::new(child))).unwrap();
+            let mut stream = plan.execute(0, Arc::new(TaskContext::default())).unwrap();
+            let first = stream.try_next().await.unwrap().unwrap();
+            assert_eq!(
+                first["carried"].as_binary::<i64>().value(0).len(),
+                1024 * 1024
+            );
+            drop(first);
+            assert_eq!(
+                backing.strong_count(),
+                1,
+                "the parked suffix still owns the prefix buffer"
+            );
+            assert_eq!(plan.decode_budget().await.unwrap().reserved_bytes(), 0);
+            let second = stream.try_next().await.unwrap().unwrap();
+            assert_eq!(second["carried"].as_binary::<i64>().value(0), &[4]);
+            assert!(second.get_array_memory_size() < 4096);
+            assert!(stream.try_next().await.unwrap().is_none());
+        }
+
+        #[tokio::test]
+        async fn keyed_skewed_duplicate_blob_prefix_is_sized_before_payload_reads() {
+            let schema = Arc::new(ArrowSchema::new(vec![blob_field("blob", false)]));
+            let mut blobs = BlobArrayBuilder::new(3);
+            for size in [16, 32 * 1024, 32] {
+                blobs.push_bytes(vec![5; size]).unwrap();
+            }
+            let rows = RecordBatch::try_new(schema.clone(), vec![blobs.finish().unwrap()]).unwrap();
+            let dataset = Arc::new(
+                Dataset::write(
+                    RecordBatchIterator::new([Ok(rows)], schema),
+                    "memory://",
+                    Some(WriteParams {
+                        data_storage_version: Some(lance_file::version::LanceFileVersion::V2_2),
+                        ..Default::default()
+                    }),
+                )
+                .await
+                .unwrap(),
+            );
+            let input = arrow_array::record_batch!((
+                ROW_ADDR,
+                UInt64,
+                [Some(0), Some(1), None, Some(1), Some(2)]
+            ))
+            .unwrap();
+            let source = OneShotExec::new(Box::pin(RecordBatchStreamAdapter::new(
+                input.schema(),
+                futures::stream::iter([Ok(input)]),
+            )));
+            let options = FilteredReadOptions::new(
+                dataset
+                    .full_projection()
+                    .with_blob_handling(BlobHandling::AllBinary),
+            )
+            .with_file_reader_options(FileReaderOptions {
+                batch_size_bytes: Some(4096),
+                ..Default::default()
+            })
+            .with_materialization_readahead_bytes(1)
+            .with_decode_readahead_bytes(1);
+            let plan = FilteredReadExec::try_new(dataset, options, Some(Arc::new(source))).unwrap();
+            let batches =
+                tokio::time::timeout(Duration::from_secs(5), collect_all_partitions(&plan))
+                    .await
+                    .unwrap();
+            assert!(
+                batches
+                    .iter()
+                    .all(|batch| batch.num_rows() == 1 || batch.get_array_memory_size() <= 8192)
+            );
+            let sizes = batches
+                .iter()
+                .flat_map(|batch| {
+                    batch["blob"]
+                        .as_binary::<i64>()
+                        .iter()
+                        .map(|value| value.unwrap().len())
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(sizes, [16, 32 * 1024, 32 * 1024, 32]);
+            assert!(
+                (32 * 1024..40 * 1024)
+                    .contains(&plan.materialization_context.peak_reserved_bytes())
+            );
+            assert_eq!(plan.decode_budget().await.unwrap().reserved_bytes(), 0);
+        }
+
+        #[rstest]
+        #[case::drain(false)]
+        #[case::cancel(true)]
+        #[tokio::test]
+        async fn multi_partition_oversized_split_batch_lets_other_partition_drain_and_finish(
+            #[case] cancel: bool,
+        ) {
+            let (dataset, _tmp) = write_wide_multifragment_dataset(1, 8, 16 * 1024).await;
+            // Single batch of 8 * 16 KiB = 128 KiB split by `split_by_bytes(32 KiB)`
+            // into multiple pieces under a tight decode budget and NO blob budget.
+            let plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::basic_full_read(&dataset)
+                    .with_batch_size(8)
+                    .with_threading_mode(FilteredReadThreadingMode::MultiplePartitions(2))
+                    .with_file_reader_options(FileReaderOptions {
+                        batch_size_bytes: Some(16 * 1024),
+                        ..Default::default()
+                    })
+                    .with_decode_readahead_bytes(8 * 1024),
+                None,
+            )
+            .unwrap();
+
+            let ctx = Arc::new(
+                TaskContext::default()
+                    .with_session_config(SessionConfig::default().with_target_partitions(2)),
+            );
+            let mut stream_a = plan.execute(0, ctx.clone()).unwrap();
+            let mut stream_b = plan.execute(1, ctx).unwrap();
+
+            // Partition A yields the first piece and pauses (staying alive).
+            let first_a = tokio::time::timeout(Duration::from_secs(5), stream_a.next())
+                .await
+                .expect("partition A first split piece must complete")
+                .expect("partition A must yield piece 1")
+                .unwrap();
+            assert!(first_a.num_rows() > 0 && first_a.num_rows() < 8);
+
+            let budget = plan.decode_budget().await.unwrap();
+            assert!(
+                budget.reserved_bytes() > 0,
+                "split pieces must retain decode credit"
+            );
+            if cancel {
+                drop(stream_a);
+                assert!(
+                    budget.reserved_bytes() > 0,
+                    "the unpolled second stream owns the queue"
+                );
+                drop(stream_b);
+                assert_eq!(budget.reserved_bytes(), 0);
+                return;
+            }
+
+            // Partition B must drain the remaining shared ready pieces and reach
+            // EOF without deadlocking on partition A's reservation.
+            let mut rows_from_b = 0;
+            while let Some(batch) = tokio::time::timeout(Duration::from_secs(5), stream_b.next())
+                .await
+                .expect("partition B must drain ready split pieces and reach EOF")
+            {
+                rows_from_b += batch.unwrap().num_rows();
+            }
+            assert_eq!(first_a.num_rows() + rows_from_b, 8);
+            assert!(rows_from_b > 0);
+            assert_eq!(plan.metrics().unwrap().output_rows(), Some(8));
+
+            assert!(
+                tokio::time::timeout(Duration::from_secs(5), stream_a.next())
+                    .await
+                    .expect("partition A must observe EOF")
+                    .is_none()
+            );
+            assert_eq!(plan.decode_budget().await.unwrap().reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn blob_v2_charges_ordinary_columns_beside_tiny_blob_and_unbudgeted_blobs_in_gather()
+        {
+            let tmp_dir = TempStrDir::default();
+            let schema = Arc::new(ArrowSchema::new(vec![
+                ArrowField::new("id", DataType::Int32, false),
+                ArrowField::new("wide_text", DataType::Utf8, false),
+                blob_field("tiny_blob", false),
+                blob_field("large_blob", false),
+            ]));
+            let ids = Int32Array::from_iter_values(0..8);
+            let wide_text = StringArray::from_iter_values((0..8).map(|_| "w".repeat(32 * 1024)));
+            let mut tiny_blobs = BlobArrayBuilder::new(8);
+            let mut large_blobs = BlobArrayBuilder::new(8);
+            for i in 0..8_u8 {
+                tiny_blobs.push_bytes([i; 16]).unwrap();
+                large_blobs.push_bytes(vec![i; 32 * 1024]).unwrap();
+            }
+            let batch = RecordBatch::try_new(
+                schema.clone(),
+                vec![
+                    Arc::new(ids),
+                    Arc::new(wide_text),
+                    tiny_blobs.finish().unwrap(),
+                    large_blobs.finish().unwrap(),
+                ],
+            )
+            .unwrap();
+            let dataset = Arc::new(
+                Dataset::write(
+                    RecordBatchIterator::new(vec![Ok(batch)], schema),
+                    tmp_dir.as_str(),
+                    Some(WriteParams {
+                        data_storage_version: Some(lance_file::version::LanceFileVersion::V2_2),
+                        ..Default::default()
+                    }),
+                )
+                .await
+                .unwrap(),
+            );
+
+            // 1. Ordinary 32 KiB * 4 = 128 KiB string column beside a 16-byte blob
+            //    with blob budgeting enabled must remain charged in DecodeReadaheadBudget.
+            let text_and_tiny_blob = dataset
+                .empty_projection()
+                .union_columns(["wide_text", "tiny_blob"], OnMissing::Error)
+                .unwrap()
+                .with_blob_handling(BlobHandling::AllBinary);
+            let scan_plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::new(text_and_tiny_blob)
+                    .with_batch_size(4)
+                    .with_materialization_readahead_bytes(1024 * 1024)
+                    .with_decode_readahead_bytes(512 * 1024),
+                None,
+            )
+            .unwrap();
+            let batches = collect_all_partitions(&scan_plan).await;
+            assert_eq!(
+                concat_batches(&scan_plan.schema(), &batches)
+                    .unwrap()
+                    .num_rows(),
+                8
+            );
+            let scan_budget = scan_plan.decode_budget().await.unwrap();
+            assert!(
+                scan_budget.peak_reserved_bytes() >= 128 * 1024,
+                "ordinary wide column beside tiny blob must not be zeroed out: peak={}",
+                scan_budget.peak_reserved_bytes()
+            );
+            assert_eq!(scan_budget.reserved_bytes(), 0);
+
+            // 2. Keyed gather with large blobs and NO blob materialization budget
+            //    must charge the materialized blob payload bytes (not just descriptors).
+            let large_blob_proj = dataset
+                .empty_projection()
+                .union_columns(["id", "large_blob"], OnMissing::Error)
+                .unwrap()
+                .with_blob_handling(BlobHandling::AllBinary);
+            let filtered_scan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::new(large_blob_proj.clone())
+                    .with_filter(None, Some(col("id").lt(lit(2_i32))))
+                    .unwrap()
+                    .with_batch_size(4)
+                    .with_decode_readahead_bytes(1),
+                None,
+            )
+            .unwrap();
+            let kept = collect_all_partitions(&filtered_scan).await;
+            assert_eq!(
+                concat_batches(&filtered_scan.schema(), &kept)
+                    .unwrap()
+                    .num_rows(),
+                2
+            );
+            let filter_budget = filtered_scan.decode_budget().await.unwrap();
+            assert!(filter_budget.peak_reserved_bytes() >= 2 * 32 * 1024);
+            assert!(filter_budget.estimated_bytes(TaskAdmissionSpec::new(0, 4)) >= 128 * 1024);
+            assert_eq!(filter_budget.reserved_bytes(), 0);
+
+            let input_schema = Arc::new(ArrowSchema::new(vec![ArrowField::new(
+                ROW_ADDR,
+                DataType::UInt64,
+                false,
+            )]));
+            let keys: Vec<u64> = (0..4)
+                .map(|row| u64::from(RowAddress::new_from_parts(0, row)))
+                .collect();
+            let input_batch = RecordBatch::try_new(
+                input_schema.clone(),
+                vec![Arc::new(UInt64Array::from(keys))],
+            )
+            .unwrap();
+            let stream = Box::pin(RecordBatchStreamAdapter::new(
+                input_schema,
+                futures::stream::iter(vec![Ok(input_batch)]),
+            ));
+            let gather_plan = FilteredReadExec::try_new(
+                dataset,
+                FilteredReadOptions::new(large_blob_proj)
+                    .with_batch_size(4)
+                    .with_decode_readahead_bytes(512 * 1024),
+                Some(Arc::new(OneShotExec::new(stream))),
+            )
+            .unwrap();
+            let batches = collect_all_partitions(&gather_plan).await;
+            assert_eq!(
+                concat_batches(&gather_plan.schema(), &batches)
+                    .unwrap()
+                    .num_rows(),
+                4
+            );
+            let gather_budget = gather_plan.decode_budget().await.unwrap();
+            assert!(
+                gather_budget.needs_cold_start_probe(0),
+                "unbudgeted blob gather must probe materialized payload width"
+            );
+            assert!(
+                gather_budget.peak_reserved_bytes() >= 128 * 1024,
+                "unbudgeted blob gather must charge materialized payload bytes: peak={}",
+                gather_budget.peak_reserved_bytes()
+            );
+            assert_eq!(gather_budget.reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn rowaddr_only_and_fixed_vector_byte_target_seed_exact_widths() {
+            let tmp_dir = TempStrDir::default();
+            // Constant values keep the fixture compressible at the full decoder batch size.
+            let vectors = FixedSizeListArray::new(
+                Arc::new(ArrowField::new("item", DataType::Float32, false)),
+                512,
+                Arc::new(Float32Array::from(vec![0.0; 8192 * 512])),
+                None,
+            );
+            let batch =
+                RecordBatch::try_from_iter([("vec", Arc::new(vectors) as ArrayRef)]).unwrap();
+            let schema = batch.schema();
+            let dataset = Arc::new(
+                Dataset::write(
+                    RecordBatchIterator::new((0..3).map(move |_| Ok(batch.clone())), schema),
+                    tmp_dir.as_str(),
+                    Some(WriteParams {
+                        max_rows_per_file: 8192,
+                        ..Default::default()
+                    }),
+                )
+                .await
+                .unwrap(),
+            );
+
+            // 1. `_rowaddr`-only scan includes the 8 B/row generated column width.
+            let rowaddr_plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::new(dataset.empty_projection().with_row_addr())
+                    .with_batch_size(16)
+                    .with_decode_readahead_bytes(1024 * 1024),
+                None,
+            )
+            .unwrap();
+            let rowaddr_scan = open_scan(&rowaddr_plan).await;
+            let rowaddr_budget = rowaddr_scan.decode_budget.as_ref().unwrap();
+            assert!(!rowaddr_budget.needs_cold_start_probe(0));
+            assert_eq!(
+                rowaddr_budget.estimated_bytes(TaskAdmissionSpec::new(0, 1024)),
+                8 * 1024 + 1024 / 8 // nullable UInt64 values and validity bitmap
+            );
+
+            let mut tagged_options = rowaddr_plan.options().clone();
+            tagged_options.fragment_id_column = Some(FragmentIdColumn::new("_fragment_id"));
+            let tagged = FilteredReadExec::try_new(dataset.clone(), tagged_options, None).unwrap();
+            let tagged_scan = open_scan(&tagged).await;
+            assert!(
+                tagged_scan
+                    .decode_budget
+                    .unwrap()
+                    .estimated_bytes(TaskAdmissionSpec::new(0, 1024))
+                    >= 16 * 1024
+            );
+
+            // 2. Fixed-width 2 KiB vector with 16 MiB target reserves ~16 MiB for
+            //    an 8,192-row request rather than capping at 128 rows (256 KiB).
+            let vec_proj = dataset
+                .empty_projection()
+                .union_columns(["vec"], OnMissing::Error)
+                .unwrap();
+            let vec_plan = FilteredReadExec::try_new(
+                dataset,
+                FilteredReadOptions::new(vec_proj)
+                    .with_batch_size(8192)
+                    .with_file_reader_options(FileReaderOptions {
+                        batch_size_bytes: Some(16 * 1024 * 1024),
+                        ..Default::default()
+                    })
+                    .with_decode_readahead_bytes(33 * 1024 * 1024),
+                None,
+            )
+            .unwrap();
+            let vec_scan = open_scan(&vec_plan).await;
+            let vec_budget = vec_scan.decode_budget.as_ref().unwrap();
+            assert!(!vec_budget.needs_cold_start_probe(0));
+            let spec = TaskAdmissionSpec::new(0, 8192);
+            let estimate = vec_budget.estimated_bytes(spec);
+            assert!((16 * 1024 * 1024..17 * 1024 * 1024).contains(&estimate));
+            let next = || FragmentTaskStream::next_task(&vec_scan.task_stream, Some(vec_budget));
+            let first = next().await.unwrap().unwrap();
+            assert_eq!(vec_budget.reserved_bytes(), estimate);
+            // Fixed-width byte-targeted scans admit concurrently without a cold-start probe.
+            let second = next().await.unwrap().unwrap();
+            assert_eq!(vec_budget.reserved_bytes(), 2 * estimate);
+            let mut third = std::pin::pin!(FragmentTaskStream::next_task(
+                &vec_scan.task_stream,
+                Some(vec_budget)
+            ));
+            assert!(futures::poll!(third.as_mut()).is_pending());
+            let first = first.await.unwrap();
+            drop(first);
+            let warm_estimate = vec_budget.estimated_bytes(spec);
+            let third = tokio::time::timeout(Duration::from_secs(2), third)
+                .await
+                .unwrap()
+                .unwrap()
+                .unwrap();
+            assert_eq!(vec_budget.reserved_bytes(), estimate + warm_estimate);
+            drop((second, third));
+            assert_eq!(vec_budget.reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn variable_width_byte_target_admits_concurrent_batches_after_probe() {
+            let tmp_dir = TempStrDir::default();
+            let payloads = StringArray::from_iter_values((0..512).map(|_| "x".repeat(4096)));
+            let batch =
+                RecordBatch::try_from_iter([("payload", Arc::new(payloads) as ArrayRef)]).unwrap();
+            let schema = batch.schema();
+            let dataset = Arc::new(
+                Dataset::write(
+                    RecordBatchIterator::new(std::iter::once(Ok(batch)), schema),
+                    tmp_dir.as_str(),
+                    None,
+                )
+                .await
+                .unwrap(),
+            );
+            // 512 rows * 4 KiB = 2 MiB total; cap is 8192 rows (~32 MiB >> 1 MiB budget),
+            // while batch_size_bytes = 256 KiB (~64 rows) must admit multiple batches at once
+            // even while an earlier batch is still decoding.
+            let options = FilteredReadOptions::basic_full_read(&dataset)
+                .with_batch_size(8192)
+                .with_file_reader_options(FileReaderOptions {
+                    batch_size_bytes: Some(256 * 1024),
+                    ..Default::default()
+                })
+                .with_decode_readahead_bytes(1024 * 1024);
+            let plan = FilteredReadExec::try_new(dataset, options, None).unwrap();
+            let scan = open_scan(&plan).await;
+            let budget = scan.decode_budget.as_ref().unwrap();
+            assert!(budget.needs_cold_start_probe(0));
+            let next = || FragmentTaskStream::next_task(&scan.task_stream, Some(budget));
+            let probe = next().await.unwrap().unwrap();
+            assert!(next().now_or_never().is_none());
+            drop(probe.await.unwrap());
+            assert!(budget.is_cold_start_done(0));
+
+            let b1 = next().await.unwrap().unwrap();
+            let b2 = next()
+                .now_or_never()
+                .expect("byte-targeted batch must admit while an earlier batch is still decoding")
+                .unwrap()
+                .unwrap();
+            let b3 = next()
+                .now_or_never()
+                .expect("third byte-targeted batch must also fit within 1 MiB budget")
+                .unwrap()
+                .unwrap();
+            drop((b1.await.unwrap(), b2.await.unwrap(), b3.await.unwrap()));
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn hybrid_indexed_narrow_fragment_and_all_stale_keyed_batch_preserve_probing() {
+            // Part 1: Real hybrid scalar-index scan: fragment 0 is index-covered
+            // (reads only `id`), fragment 1 is unindexed (reads `id, payload`).
+            let (dataset, _tmp) = write_wide_multifragment_dataset(1, 16, 16 * 1024).await;
+            let mut mutable = (*dataset).clone();
+            mutable
+                .create_index(
+                    &["payload"],
+                    IndexType::Scalar,
+                    None,
+                    &ScalarIndexParams::default(),
+                    false,
+                )
+                .await
+                .unwrap();
+
+            // Append an unindexed second fragment with wide payloads.
+            let schema = Arc::new(ArrowSchema::from(mutable.schema()));
+            let append_batch = RecordBatch::try_new(
+                schema.clone(),
+                vec![
+                    Arc::new(Int32Array::from_iter_values(16..32)),
+                    Arc::new(StringArray::from_iter_values(
+                        (16..32).map(|i| format!("t-{i}")),
+                    )),
+                    Arc::new(StringArray::from_iter_values(
+                        (16..32).map(|_| "z".repeat(16 * 1024)),
+                    )),
+                ],
+            )
+            .unwrap();
+            mutable
+                .append(
+                    RecordBatchIterator::new(vec![Ok(append_batch)], schema),
+                    None,
+                )
+                .await
+                .unwrap();
+            let dataset = Arc::new(mutable);
+
+            let expr = col("payload").gt_eq(lit("a"));
+            let index_info = dataset.scalar_index_info().await.unwrap();
+            let filter_plan = create_filter_plan(expr, &index_info, true).unwrap();
+            let index_exec = Arc::new(ScalarIndexExec::new(
+                dataset.clone(),
+                filter_plan.index_query.clone().unwrap(),
+                IndexExprResultWireFormat::default(),
+            ));
+            let id_proj = dataset
+                .empty_projection()
+                .union_columns(["id"], OnMissing::Error)
+                .unwrap();
+            let hybrid_plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::new(id_proj)
+                    .with_batch_size(8)
+                    .with_filter_plan(filter_plan)
+                    .with_threading_mode(FilteredReadThreadingMode::OnePartitionMultipleThreads(1))
+                    .with_decode_readahead_bytes(256 * 1024),
+                Some(index_exec),
+            )
+            .unwrap();
+            let mut stream = hybrid_plan
+                .execute(0, Arc::new(TaskContext::default()))
+                .unwrap();
+            let first = stream.try_next().await.unwrap().unwrap();
+            assert_eq!(
+                first["id"]
+                    .as_primitive::<arrow_array::types::Int32Type>()
+                    .value(0),
+                1
+            );
+            let hybrid_budget = hybrid_plan.decode_budget().await.unwrap();
+            assert!(!hybrid_budget.is_cold_start_done(1));
+            assert!(
+                !hybrid_budget.needs_cold_start_probe(0),
+                "index-covered fragment projection (`id`) needs no cold-start probe"
+            );
+            assert!(
+                hybrid_budget.needs_cold_start_probe(1),
+                "unindexed fragment projection (`id, payload`) must have its own probe"
+            );
+            let mut output_ids = first["id"]
+                .as_primitive::<arrow_array::types::Int32Type>()
+                .values()
+                .to_vec();
+            while let Some(batch) = stream.try_next().await.unwrap() {
+                let ids = batch["id"]
+                    .as_primitive::<arrow_array::types::Int32Type>()
+                    .values();
+                output_ids.extend_from_slice(ids);
+                assert_eq!(hybrid_budget.is_cold_start_done(1), ids[0] >= 16);
+            }
+            assert_eq!(
+                output_ids,
+                (0..32)
+                    .filter(|&id| id != 0 && id != 13)
+                    .collect::<Vec<_>>()
+            );
+            assert!(hybrid_budget.estimated_bytes(TaskAdmissionSpec::new(1, 8)) >= 128 * 1024);
+            assert_eq!(hybrid_budget.reserved_bytes(), 0);
+
+            // Part 2: All-stale keyed batch (real empty Arrow arrays with nonzero
+            // allocation overhead) must NOT complete the cold-start probe.
+            let mut mutable = (*dataset).clone();
+            mutable.delete("id < 4").await.unwrap();
+            let dataset = Arc::new(mutable);
+
+            let input_schema = Arc::new(ArrowSchema::new(vec![ArrowField::new(
+                ROW_ADDR,
+                DataType::UInt64,
+                false,
+            )]));
+            let stale_keys: Vec<u64> = (0..4)
+                .map(|row| u64::from(RowAddress::new_from_parts(0, row)))
+                .collect();
+            let live_keys: Vec<u64> = (4..8)
+                .map(|row| u64::from(RowAddress::new_from_parts(0, row)))
+                .collect();
+            let stale_batch = RecordBatch::try_new(
+                input_schema.clone(),
+                vec![Arc::new(UInt64Array::from(stale_keys))],
+            )
+            .unwrap();
+            let live_batch = RecordBatch::try_new(
+                input_schema.clone(),
+                vec![Arc::new(UInt64Array::from(live_keys))],
+            )
+            .unwrap();
+            let (tx, rx) = tokio::sync::mpsc::channel(2);
+            tx.send(Ok(stale_batch)).await.unwrap();
+            let stream = Box::pin(RecordBatchStreamAdapter::new(
+                input_schema,
+                tokio_stream::wrappers::ReceiverStream::new(rx),
+            ));
+            let gather_plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::basic_full_read(&dataset)
+                    .with_batch_size(4)
+                    .with_decode_readahead_bytes(256 * 1024),
+                Some(Arc::new(OneShotExec::new(stream))),
+            )
+            .unwrap();
+
+            let ctx = Arc::new(TaskContext::default());
+            let mut out_stream = gather_plan.execute(0, ctx).unwrap();
+            let first = out_stream.next().await.unwrap().unwrap();
+            assert_eq!(first.num_rows(), 0);
+            assert!(
+                first.get_array_memory_size() > 0,
+                "real empty Arrow batch carries nonzero buffer overhead"
+            );
+            let gather_budget = gather_plan.decode_budget().await.unwrap();
+            assert!(
+                !gather_budget.is_cold_start_done(0),
+                "all-stale zero-row keyed batch must not complete cold-start probe"
+            );
+
+            tx.send(Ok(live_batch)).await.unwrap();
+            drop(tx);
+            let second = out_stream.next().await.unwrap().unwrap();
+            assert_eq!(second.num_rows(), 4);
+            assert!(out_stream.next().await.is_none());
+            assert!(gather_budget.is_cold_start_done(0));
+            assert!(gather_budget.peak_reserved_bytes() >= 48 * 1024);
+            assert_eq!(gather_budget.reserved_bytes(), 0);
+        }
+
+        #[tokio::test]
+        async fn cancelling_partition_while_native_worker_parked_retains_reservation() {
+            let budget = DecodeReadaheadBudget::new(DecodeBudgetConfig {
+                limit: 100_000,
+                projections: vec![DecodeProjectionSpec {
+                    needs_cold_start_probe: false,
+                    initial_bytes_per_row: 250.0,
+                }],
+            });
+            let spec = TaskAdmissionSpec::new(0, 1000);
+
+            let (entered_tx, entered_rx) = tokio::sync::oneshot::channel();
+            let (release_tx, release_rx) = tokio::sync::oneshot::channel::<()>();
+            let array = Arc::new(Int32Array::from(vec![42]));
+            let retained_array = Arc::downgrade(&array);
+            let batch = RecordBatch::try_from_iter([("x", array as ArrayRef)]).unwrap();
+            let parked_batch_fut: ReadBatchFut = async move {
+                lance_core::utils::tokio::spawn(async move {
+                    entered_tx.send(()).unwrap();
+                    release_rx.await.unwrap();
+                    batch
+                })
+                .await
+                .map_err(|err| Error::wrapped(err.into()))
+            }
+            .boxed();
+
+            let res = budget.acquire(spec).await;
+            assert_eq!(budget.reserved_bytes(), 250_000);
+            let hold = res.hold();
+            let mut partition_fut = Box::pin(async move {
+                let _ = run_native_decode_with_hold(parked_batch_fut, Some(hold)).await;
+                drop(res);
+            });
+
+            // Drive partition_fut once so the detached native worker starts and parks.
+            assert!(futures::poll!(&mut partition_fut).is_pending());
+            entered_rx.await.unwrap();
+
+            // Cancel the partition mid-decode while the native worker is still parked.
+            drop(partition_fut);
+            assert!(retained_array.upgrade().is_some());
+            assert_eq!(
+                budget.reserved_bytes(),
+                250_000,
+                "reservation must stay held while detached native worker is parked"
+            );
+
+            let mut second_partition = std::pin::pin!(budget.acquire(spec));
+            assert!(futures::poll!(&mut second_partition).is_pending());
+            release_tx.send(()).unwrap();
+            let second_res = tokio::time::timeout(Duration::from_secs(2), second_partition)
+                .await
+                .expect("parked worker must release its reservation");
+            assert!(retained_array.upgrade().is_none());
+            drop(second_res);
+            assert_eq!(budget.reserved_bytes(), 0);
+        }
+
+        #[rstest]
+        #[case::cache(1024 * 1024, false)]
+        #[case::supplied(1024 * 1024, true)]
+        #[case::disabled(0, false)]
+        #[tokio::test]
+        async fn partial_struct_and_keyed_gather_reuse_measured_widths(
+            #[case] limit: u64,
+            #[case] supplied: bool,
+        ) {
+            let tmp_dir = TempStrDir::default();
+            let struct_fields = Fields::from(vec![
+                ArrowField::new("a", DataType::Utf8, false),
+                ArrowField::new("b", DataType::Utf8, false),
+            ]);
+            let schema = Arc::new(ArrowSchema::new(vec![
+                ArrowField::new("id", DataType::Int32, false),
+                ArrowField::new("meta", DataType::Struct(struct_fields.clone()), false),
+            ]));
+            let meta = StructArray::new(
+                struct_fields,
+                vec![
+                    Arc::new(StringArray::from_iter_values(
+                        (0..8).map(|_| "a".repeat(4096)),
+                    )),
+                    Arc::new(StringArray::from_iter_values(
+                        (0..8).map(|_| "b".repeat(4096)),
+                    )),
+                ],
+                None,
+            );
+            let batch = RecordBatch::try_new(
+                schema.clone(),
+                vec![Arc::new(Int32Array::from_iter_values(0..8)), Arc::new(meta)],
+            )
+            .unwrap();
+            let dataset = Arc::new(
+                Dataset::write(
+                    RecordBatchIterator::new(vec![Ok(batch)], schema),
+                    tmp_dir.as_str(),
+                    None,
+                )
+                .await
+                .unwrap(),
+            );
+
+            // Cache a measured width specifically for the partial struct layout `meta: Struct<a: Utf8>`.
+            let partial_meta_field = ArrowField::new(
+                "meta",
+                DataType::Struct(Fields::from(vec![ArrowField::new(
+                    "a",
+                    DataType::Utf8,
+                    false,
+                )])),
+                false,
+            );
+            let generation = dataset
+                .table_state
+                .manifest_location
+                .e_tag
+                .as_deref()
+                .expect("local dataset manifest has an e_tag generation");
+            dataset
+                .table_state
+                .metadata_cache
+                .insert_with_key(
+                    &column_width::MeasuredWidthKey {
+                        generation,
+                        version: dataset.manifest().version,
+                        column: partial_meta_field.name(),
+                        layout: partial_meta_field.data_type(),
+                    },
+                    Arc::new(column_width::MeasuredWidth(4100.0)),
+                )
+                .await;
+
+            // 1. Normal scan projecting only `meta.a` must hit the cached partial struct width.
+            let partial_proj = dataset
+                .empty_projection()
+                .union_columns(["meta.a"], OnMissing::Error)
+                .unwrap();
+            let scan_plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::new(partial_proj.clone())
+                    .with_batch_size(4)
+                    .with_decode_readahead_bytes(1024 * 1024),
+                None,
+            )
+            .unwrap();
+            let scan = open_scan(&scan_plan).await;
+            assert!(!scan.decode_budget.unwrap().needs_cold_start_probe(0));
+
+            // The output merges carried meta.b and fetched meta.a. Only meta.a
+            // is read from the dataset and has a corresponding cached width.
+            let carried = StructArray::from(vec![(
+                Arc::new(ArrowField::new("b", DataType::Utf8, false)),
+                Arc::new(StringArray::from(vec!["carried"; 4])) as ArrayRef,
+            )]);
+            let input_schema = Arc::new(ArrowSchema::new(vec![
+                ArrowField::new(ROW_ADDR, DataType::UInt64, false),
+                ArrowField::new("meta", carried.data_type().clone(), false),
+            ]));
+            let keys: Vec<u64> = (0..4)
+                .map(|row| u64::from(RowAddress::new_from_parts(0, row)))
+                .collect();
+            let input_batch = RecordBatch::try_new(
+                input_schema.clone(),
+                vec![Arc::new(UInt64Array::from(keys)), Arc::new(carried)],
+            )
+            .unwrap();
+            let child =
+                MemorySourceConfig::try_new_exec(&[vec![input_batch]], input_schema, None).unwrap();
+            let plan = FilteredReadExec::try_new(
+                dataset.clone(),
+                FilteredReadOptions::new(partial_proj.clone())
+                    .with_batch_size(8192)
+                    .with_decode_readahead_bytes(limit),
+                Some(child.clone()),
+            )
+            .unwrap();
+            let widths = if supplied {
+                [(partial_meta_field.clone(), 4100.0)].into_iter().collect()
+            } else {
+                MeasuredWidths::default()
+            };
+            let rebuilt = Arc::new(
+                plan.with_measured_widths(&widths)
+                    .with_projection(partial_proj)
+                    .unwrap(),
+            )
+            .replace_children(
+                vec![child],
+                ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+            )
+            .unwrap();
+            let plan = rebuilt.downcast_ref::<FilteredReadExec>().unwrap();
+            let before = measured_width_lookups(&dataset).await;
+            let batches = collect_all_partitions(plan).await;
+            assert_eq!(
+                measured_width_lookups(&dataset).await,
+                (before.0 + u64::from(limit != 0 && !supplied), before.1)
+            );
+            let meta = batches[0]["meta"].as_struct();
+            assert_eq!(
+                meta.column_by_name("b")
+                    .unwrap()
+                    .as_string::<i32>()
+                    .value(0),
+                "carried"
+            );
+            assert_eq!(
+                meta.column_by_name("a")
+                    .unwrap()
+                    .as_string::<i32>()
+                    .value(0)
+                    .len(),
+                4096
+            );
+            if let Some(budget) = plan.decode_budget().await {
+                assert_ne!(limit, 0);
+                assert!(!budget.needs_cold_start_probe(0));
+                // The four input rows cannot use an 8192-row reservation.
+                assert!(budget.peak_reserved_bytes() < 64 * 1024);
+                assert_eq!(budget.reserved_bytes(), 0);
+            } else {
+                assert_eq!(limit, 0);
+            }
+        }
     }
 }

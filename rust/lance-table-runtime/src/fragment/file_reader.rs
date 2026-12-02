@@ -18,7 +18,7 @@ use futures::{FutureExt, StreamExt};
 use lance_core::cache::{CacheKey, CacheKeySchema, KeyBuilder};
 use lance_core::utils::io_stats::IoStatsRecorder;
 use lance_core::{Result, datatypes::Schema};
-use lance_encoding::decoder::DecoderPlugins;
+use lance_encoding::decoder::{DecodeBatchSizing, DecoderPlugins};
 use lance_file::reader::{CachedFileMetadata, FileMetadataIndex, ProjectedFileReader};
 use lance_file::version::ConcreteFileVersion;
 use lance_file::{LanceEncodingsIo, versions as file_versions};
@@ -73,6 +73,19 @@ pub trait GenericFileReader: std::fmt::Debug + Send + Sync {
 
     /// Schema of the reader
     fn projection(&self) -> &Arc<Schema>;
+
+    /// Read ranges and expose native byte sizing for readers with a structural decoder.
+    #[doc(hidden)]
+    fn read_ranges_with_feedback<'a>(
+        &'a self,
+        ranges: Arc<[Range<u64>]>,
+        batch_size: u32,
+        projection: Arc<Schema>,
+        sizing: &'a mut Option<DecodeBatchSizing>,
+    ) -> BoxFuture<'a, Result<ReadBatchTaskStream>> {
+        *sizing = None;
+        self.read_ranges_tasks(ranges, batch_size, projection)
+    }
 
     /// Get storage statistics for this file (ignored by v1 reader)
     fn storage_stats(&self) -> Result<Vec<(u32, u64)>>;

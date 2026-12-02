@@ -26,6 +26,8 @@ pub use external::{ExternalBaseResolver, validate_external_blob_references};
 pub use managed::preserve_managed_descriptors;
 #[doc(hidden)]
 pub use managed::{field_contains_blob, managed_references};
+#[doc(hidden)]
+pub use materialize::estimate_blob_v2_materialized_batch_bytes;
 pub use materialize::{
     BlobMaterializationAdmission, BlobMaterializationContext, MaterializedBlobBatch,
     blob_v2_descriptor_schema, materialize_blob_v2_binary_batch,

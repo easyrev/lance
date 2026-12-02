@@ -198,7 +198,7 @@ pub struct MaterializedBlobBatch {
     /// Reservations are reference-counted so that splitting a batch into
     /// multiple chunks keeps the original memory reservation alive until the
     /// last chunk is dropped.
-    _reservations: Vec<Arc<BlobMaterializationReservation>>,
+    reservations: Vec<Arc<BlobMaterializationReservation>>,
 }
 
 impl MaterializedBlobBatch {
@@ -206,7 +206,7 @@ impl MaterializedBlobBatch {
     pub fn unreserved(batch: RecordBatch) -> Self {
         Self {
             batch,
-            _reservations: Vec::new(),
+            reservations: Vec::new(),
         }
     }
 
@@ -217,7 +217,7 @@ impl MaterializedBlobBatch {
     ) -> Self {
         Self {
             batch,
-            _reservations: reservations,
+            reservations,
         }
     }
 
@@ -226,11 +226,95 @@ impl MaterializedBlobBatch {
         &self.batch
     }
 
+    /// Whether retaining this batch can delay admission of another blob read.
+    #[doc(hidden)]
+    pub fn has_blob_reservation(&self) -> bool {
+        !self.reservations.is_empty()
+    }
+
+    /// Arrow memory of this batch that is not already covered by a live
+    /// `BlobMaterializationBudget` reservation.
+    ///
+    /// When blob materialization budgeting is disabled (no live reservations),
+    /// returns the full Arrow array memory size including any materialized blob
+    /// payloads. When a live blob reservation is held, subtracts only the
+    /// retained materialized blob payload leaves identified by `blob_schema`
+    /// (capped at the live reservation), keeping ordinary columns fully charged.
+    ///
+    /// ```
+    /// # use arrow_array::record_batch;
+    /// # use lance_table_runtime::blob::MaterializedBlobBatch;
+    /// # fn example() -> Result<(), arrow_schema::ArrowError> {
+    /// let batch = record_batch!(("id", Int32, [1, 2]))?;
+    /// let bytes = batch.get_array_memory_size() as u64;
+    /// assert_eq!(MaterializedBlobBatch::unreserved(batch).unreserved_memory_bytes(None), bytes);
+    /// # Ok(())
+    /// # }
+    /// ```
+    #[doc(hidden)]
+    pub fn unreserved_memory_bytes(&self, blob_schema: Option<&Schema>) -> u64 {
+        Self::unreserved_memory_bytes_for_pieces(std::slice::from_ref(self), blob_schema).sum()
+    }
+
+    fn reserved_blob_bytes(&self) -> u64 {
+        match self.reservations.as_slice() {
+            [] => 0,
+            [reservation] => reservation.bytes,
+            reservations => {
+                // A concatenation may contain multiple pieces of the same reservation.
+                let mut seen = HashSet::with_capacity(reservations.len());
+                reservations
+                    .iter()
+                    .filter(|reservation| seen.insert(Arc::as_ptr(reservation)))
+                    .fold(0u64, |total, reservation| {
+                        total.saturating_add(reservation.bytes)
+                    })
+            }
+        }
+    }
+
+    /// Measure the pieces of one batch returned by [`Self::split_by_bytes`].
+    /// Their copied arrays have separate allocations, but all pieces share the
+    /// original blob reservations. Deduct those reservations at most once in total.
+    ///
+    /// ```
+    /// # use arrow_array::record_batch;
+    /// # use lance_table_runtime::blob::MaterializedBlobBatch;
+    /// # fn example() -> Result<(), Box<dyn std::error::Error>> {
+    /// let batch = MaterializedBlobBatch::unreserved(record_batch!(("id", Int32, [1, 2]))?);
+    /// let pieces = batch.split_by_bytes(16)?;
+    /// let bytes: u64 =
+    ///     MaterializedBlobBatch::unreserved_memory_bytes_for_pieces(&pieces, None).sum();
+    /// let allocated: u64 = pieces.iter().map(|p| p.batch().get_array_memory_size() as u64).sum();
+    /// assert_eq!(bytes, allocated);
+    /// # Ok(())
+    /// # }
+    /// ```
+    #[doc(hidden)]
+    pub fn unreserved_memory_bytes_for_pieces<'a>(
+        pieces: &'a [Self],
+        blob_schema: Option<&'a Schema>,
+    ) -> impl ExactSizeIterator<Item = u64> + 'a {
+        let mut remaining = pieces
+            .first()
+            .filter(|_| blob_schema.is_some())
+            .map_or(0, Self::reserved_blob_bytes);
+        pieces.iter().map(move |piece| {
+            let total = u64::try_from(piece.batch.get_array_memory_size()).unwrap_or(u64::MAX);
+            let Some(schema) = blob_schema.filter(|_| remaining > 0) else {
+                return total;
+            };
+            let covered = blob_v2_payload_memory_bytes(schema, &piece.batch).min(remaining);
+            remaining -= covered;
+            total.saturating_sub(covered)
+        })
+    }
+
     #[doc(hidden)]
     pub fn with_batch(self, batch: RecordBatch) -> Self {
         Self {
             batch,
-            _reservations: self._reservations,
+            reservations: self.reservations,
         }
     }
 
@@ -240,11 +324,11 @@ impl MaterializedBlobBatch {
         let mut reservations = Vec::new();
         for batch in batches {
             record_batches.push(batch.batch);
-            reservations.extend(batch._reservations);
+            reservations.extend(batch.reservations);
         }
         Ok(Self {
             batch: arrow_select::concat::concat_batches(schema, record_batches.iter())?,
-            _reservations: reservations,
+            reservations,
         })
     }
 
@@ -258,14 +342,14 @@ impl MaterializedBlobBatch {
     pub fn split_by_bytes(self, max_bytes: usize) -> Result<Vec<Self>> {
         let Self {
             batch,
-            _reservations,
+            reservations,
         } = self;
         let chunks = split_batch_by_bytes(batch, max_bytes)?;
         Ok(chunks
             .into_iter()
             .map(|batch| Self {
                 batch,
-                _reservations: _reservations.clone(),
+                reservations: reservations.clone(),
             })
             .collect())
     }
@@ -278,6 +362,49 @@ impl MaterializedBlobBatch {
 
 fn is_blob_v2_binary_view(field: &LanceField) -> bool {
     field.is_blob_v2() && matches!(field.data_type(), ArrowDataType::LargeBinary)
+}
+
+fn blob_v2_payload_memory_bytes(schema: &Schema, batch: &RecordBatch) -> u64 {
+    let mut total = 0u64;
+    for field in &schema.fields {
+        let Some(column) = batch.column_by_name(&field.name) else {
+            continue;
+        };
+        total = total.saturating_add(blob_v2_payload_array_memory_bytes(field, column));
+    }
+    total
+}
+
+fn blob_v2_payload_array_memory_bytes(field: &LanceField, array: &ArrayRef) -> u64 {
+    match array.data_type() {
+        ArrowDataType::LargeBinary if is_blob_v2_binary_view(field) => {
+            u64::try_from(array.get_array_memory_size()).unwrap_or(u64::MAX)
+        }
+        ArrowDataType::Struct(_) => {
+            let struct_array = array.as_struct();
+            field.children.iter().fold(0u64, |acc, child| {
+                let Some(col) = struct_array.column_by_name(&child.name) else {
+                    return acc;
+                };
+                acc.saturating_add(blob_v2_payload_array_memory_bytes(child, col))
+            })
+        }
+        ArrowDataType::List(_) => {
+            let list_array = array.as_list::<i32>();
+            let Some(child) = field.children.first() else {
+                return 0;
+            };
+            blob_v2_payload_array_memory_bytes(child, list_array.values())
+        }
+        ArrowDataType::LargeList(_) => {
+            let list_array = array.as_list::<i64>();
+            let Some(child) = field.children.first() else {
+                return 0;
+            };
+            blob_v2_payload_array_memory_bytes(child, list_array.values())
+        }
+        _ => 0,
+    }
 }
 
 fn public_blob_v2_binary_output_field(mut field: LanceField) -> LanceField {
@@ -496,13 +623,16 @@ pub fn materialize_blob_v2_binary_batch_with_admission<'a>(
                 )),
                 columns,
             )?,
-            _reservations: reservation.into_iter().map(Arc::new).collect(),
+            reservations: reservation.into_iter().map(Arc::new).collect(),
         })
     }
     .boxed()
 }
 
-async fn estimate_blob_v2_materialized_batch_bytes(
+/// Estimate the attached descriptor batch and its binary payload before reading any payloads.
+/// The batch must include the physical row addresses used to resolve the descriptors.
+#[doc(hidden)]
+pub async fn estimate_blob_v2_materialized_batch_bytes(
     dataset: &Table,
     output_schema: &Schema,
     batch: &RecordBatch,
@@ -870,9 +1000,11 @@ async fn materialize_blob_v2_descriptors(
 mod tests {
     use super::*;
 
+    use crate::blob::blob_field;
     use arrow_array::RecordBatch;
-    use arrow_array::{ArrayRef, LargeBinaryArray};
+    use arrow_array::{ArrayRef, LargeBinaryArray, StringArray};
     use arrow_schema::{DataType, Field, Schema};
+    use lance_core::datatypes::{BlobHandling, Projection};
     use std::sync::Arc;
     use std::time::Duration;
     use tokio::sync::Notify;
@@ -1029,7 +1161,17 @@ mod tests {
         let materialized =
             MaterializedBlobBatch::with_reservations(batch, vec![Arc::new(reservation)]);
         let chunks = materialized.split_by_bytes(200).unwrap();
-        assert!(!chunks.is_empty());
+        assert!(chunks.len() > 1);
+        let projection = payload_projection(vec![blob_field("data", false)]);
+        let bytes: u64 = chunks
+            .iter()
+            .map(|piece| piece.batch().get_array_memory_size() as u64)
+            .sum();
+        let charged: u64 =
+            MaterializedBlobBatch::unreserved_memory_bytes_for_pieces(&chunks, Some(&projection))
+                .sum();
+        assert!(bytes > 800);
+        assert_eq!(charged, bytes - 800);
         assert_eq!(
             budget.state.lock().unwrap().reserved,
             800,
@@ -1041,6 +1183,128 @@ mod tests {
             budget.state.lock().unwrap().reserved,
             0,
             "reservation should be released after chunks drop"
+        );
+    }
+
+    fn payload_projection(fields: Vec<Field>) -> lance_core::datatypes::Schema {
+        let stored = lance_core::datatypes::Schema::try_from(&Schema::new(fields)).unwrap();
+        Projection::full(Arc::new(stored))
+            .with_blob_handling(BlobHandling::AllBinary)
+            .to_bare_schema()
+    }
+
+    #[tokio::test]
+    async fn test_unreserved_memory_bytes_keeps_ordinary_columns_and_charges_unbudgeted_blobs() {
+        let ordinary_field = Field::new("text", DataType::Utf8, false);
+        let lance_schema = payload_projection(vec![ordinary_field, blob_field("blob", false)]);
+
+        let text = Arc::new(StringArray::from(vec!["x".repeat(64 * 1024); 4])) as ArrayRef;
+        let blob = Arc::new(LargeBinaryArray::from_iter_values([[1u8; 16]; 4])) as ArrayRef;
+        let text_bytes = text.get_array_memory_size() as u64;
+        let blob_bytes = blob.get_array_memory_size() as u64;
+        let public_schema = Arc::new(Schema::from(&public_blob_v2_binary_output_schema(
+            &lance_schema,
+        )));
+        let batch = RecordBatch::try_new(public_schema, vec![text, blob]).unwrap();
+
+        // Without a live blob reservation, both ordinary and blob payload bytes count.
+        let unbudgeted = MaterializedBlobBatch::unreserved(batch.clone());
+        assert_eq!(
+            unbudgeted.unreserved_memory_bytes(Some(&lance_schema)),
+            text_bytes + blob_bytes
+        );
+
+        // With a live blob reservation covering input + payload (much larger than
+        // the tiny blob), only the blob payload is subtracted and the 256 KiB
+        // ordinary column stays fully charged.
+        let budget = Arc::new(BlobMaterializationBudget {
+            limit: 1024 * 1024,
+            state: std::sync::Mutex::new(BlobMaterializationBudgetState::default()),
+            notify: Notify::new(),
+        });
+        let reservation = budget.reserve(text_bytes + blob_bytes).await;
+        let budgeted = MaterializedBlobBatch::with_reservations(batch, vec![Arc::new(reservation)]);
+        assert_eq!(
+            budgeted.unreserved_memory_bytes(Some(&lance_schema)),
+            text_bytes
+        );
+    }
+    #[rstest::rstest]
+    #[case::list(false)]
+    #[case::large_list(true)]
+    #[tokio::test]
+    async fn nested_blob_accounting_after_filtering(#[case] large: bool) {
+        let text = Field::new("text", DataType::Utf8, false);
+        let blob = blob_field("blob", false);
+        let item = Arc::new(Field::new_struct("item", vec![text, blob], false));
+        let list = if large {
+            DataType::LargeList(item)
+        } else {
+            DataType::List(item)
+        };
+        let projected = payload_projection(vec![Field::new("items", list, false)]);
+        let schema = Arc::new(Schema::from(&public_blob_v2_binary_output_schema(
+            &projected,
+        )));
+        let (DataType::List(item) | DataType::LargeList(item)) = schema.field(0).data_type() else {
+            unreachable!()
+        };
+        let DataType::Struct(children) = item.data_type() else {
+            unreachable!()
+        };
+        let values = Arc::new(StructArray::new(
+            children.clone(),
+            vec![
+                Arc::new(StringArray::from(vec!["wide".repeat(1024); 4])),
+                Arc::new(LargeBinaryArray::from_iter_values([[1u8; 8]; 4])),
+            ],
+            None,
+        ));
+        let list: ArrayRef = if large {
+            Arc::new(GenericListArray::<i64>::new(
+                item.clone(),
+                OffsetBuffer::from_lengths([2, 2]),
+                values,
+                None,
+            ))
+        } else {
+            Arc::new(GenericListArray::<i32>::new(
+                item.clone(),
+                OffsetBuffer::from_lengths([2, 2]),
+                values,
+                None,
+            ))
+        };
+        let batch = RecordBatch::try_new(schema, vec![list]).unwrap();
+        let filtered = arrow_select::filter::filter_record_batch(
+            &batch,
+            &arrow_array::BooleanArray::from(vec![false, true]),
+        )
+        .unwrap();
+        let values = if large {
+            filtered["items"].as_list::<i64>().values()
+        } else {
+            filtered["items"].as_list::<i32>().values()
+        };
+        let blob_bytes = values
+            .as_struct()
+            .column_by_name("blob")
+            .unwrap()
+            .get_array_memory_size() as u64;
+        let ordinary_bytes = filtered.get_array_memory_size() as u64 - blob_bytes;
+        assert!(ordinary_bytes >= 8192);
+        let context = BlobMaterializationContext::new(None, Some(1024));
+        let reservation = context
+            .budget
+            .as_ref()
+            .unwrap()
+            .reserve(batch.get_array_memory_size() as u64)
+            .await;
+        let retained = MaterializedBlobBatch::with_reservations(batch, vec![Arc::new(reservation)])
+            .with_batch(filtered);
+        assert_eq!(
+            retained.unreserved_memory_bytes(Some(&projected)),
+            ordinary_bytes
         );
     }
 }

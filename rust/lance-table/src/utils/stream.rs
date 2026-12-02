@@ -3,7 +3,10 @@
 
 use std::{
     fmt,
-    sync::{Arc, OnceLock},
+    sync::{
+        Arc, Mutex, OnceLock,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
 use arrow_array::{
@@ -14,9 +17,10 @@ use arrow_schema::{Field, Schema, SchemaRef};
 use futures::{
     FutureExt, Stream, StreamExt,
     future::{BoxFuture, Shared},
-    stream::{BoxStream, FuturesOrdered},
+    stream::{BoxStream, FuturesUnordered},
+    task::AtomicWaker,
 };
-use lance_arrow::RecordBatchExt;
+use lance_arrow::{RecordBatchExt, deepcopy::deep_copy_batch_sliced};
 use lance_core::{
     Error, ROW_ADDR, ROW_ADDR_FIELD, ROW_CREATED_AT_VERSION_FIELD, ROW_ID, ROW_ID_FIELD,
     ROW_LAST_UPDATED_AT_VERSION_FIELD, Result,
@@ -54,27 +58,54 @@ impl std::error::Error for SharedReadError {
     }
 }
 
+/// Credit for a native file batch retained across row-aligned merge tasks.
+#[doc(hidden)]
+pub trait RetainedBatch: Send + Sync {
+    /// Replace the estimate after decoding the native buffers.
+    fn resize(&self, bytes: u64);
+    /// Transfer ownership of the credit to the task consuming an aligned batch.
+    fn take_bytes(&self) -> u64;
+}
+
+/// Reports native batch boundaries while the merge cursor is being polled.
+#[doc(hidden)]
+pub trait MergeAccounting: Send + Sync {
+    fn buffered(&self, file: usize, rows: u32) -> Option<Arc<dyn RetainedBatch>>;
+    fn consumed(&self, file: usize, rows: u32, aligned: Option<&dyn RetainedBatch>);
+}
+
 struct PendingReadBatch {
     task: Option<ReadBatchFut>,
     shared_task: Option<SharedReadBatchFut>,
+    retained: Option<Arc<dyn RetainedBatch>>,
     offset: u32,
     num_rows: u32,
 }
 
 impl PendingReadBatch {
-    fn new(task: ReadBatchTask) -> Self {
+    fn new(task: ReadBatchTask, retained: Option<Arc<dyn RetainedBatch>>) -> Self {
         Self {
             task: Some(task.task),
             shared_task: None,
+            retained,
             offset: 0,
             num_rows: task.num_rows,
         }
     }
 
-    fn take(&mut self, num_rows: u32) -> ReadBatchFut {
+    fn take(
+        &mut self,
+        num_rows: u32,
+        file: usize,
+        accounting: Option<&dyn MergeAccounting>,
+    ) -> ReadBatchFut {
         debug_assert!(num_rows <= self.num_rows);
 
-        if self.offset == 0 && num_rows == self.num_rows && self.shared_task.is_none() {
+        let aligned = num_rows == self.num_rows && self.shared_task.is_none();
+        if let Some(accounting) = accounting {
+            accounting.consumed(file, num_rows, self.retained.as_deref().filter(|_| aligned));
+        }
+        if aligned {
             self.num_rows = 0;
             let Some(task) = self.task.take() else {
                 return async {
@@ -91,13 +122,18 @@ impl PendingReadBatch {
             .shared_task
             .get_or_insert_with(|| {
                 let task = self.task.take();
+                let retained = self.retained.clone();
                 async move {
                     let Some(task) = task else {
                         return Err(Arc::new(Error::internal(
                             "missing read task while splitting a merged stream".to_string(),
                         )));
                     };
-                    task.await.map_err(Arc::new)
+                    let batch = task.await.map_err(Arc::new)?;
+                    if let Some(retained) = retained {
+                        retained.resize(batch.get_array_memory_size() as u64);
+                    }
+                    Ok(batch)
                 }
                 .boxed()
                 .shared()
@@ -107,9 +143,19 @@ impl PendingReadBatch {
         self.offset += num_rows;
         self.num_rows -= num_rows;
 
+        let retained = self.retained.clone();
         async move {
             match shared_task.await {
-                Ok(batch) => Ok(batch.slice(offset as usize, num_rows as usize)),
+                Ok(batch) => {
+                    let slice = batch.slice(offset as usize, num_rows as usize);
+                    // The output reservation owns only these rows. Detach them before
+                    // releasing the last reference to the native parent and its credit.
+                    if retained.is_some() {
+                        Ok(deep_copy_batch_sliced(&slice)?)
+                    } else {
+                        Ok(slice)
+                    }
+                }
                 Err(error) => Err(Error::wrapped(Box::new(SharedReadError(error)))),
             }
         }
@@ -119,39 +165,78 @@ impl PendingReadBatch {
 
 struct MergeStream {
     streams: Vec<ReadBatchTaskStream>,
-    pending: Vec<Option<PendingReadBatch>>,
+    cursor: Arc<MergeCursor>,
+    accounting: Option<Arc<dyn MergeAccounting>>,
+}
+
+struct MergeCursor {
+    pending: Mutex<Vec<Option<PendingReadBatch>>>,
+    waker: AtomicWaker,
 }
 
 impl MergeStream {
-    fn emit(&mut self) -> ReadBatchTask {
-        let num_rows = self
-            .pending
+    fn emit(&self, pending: &mut [Option<PendingReadBatch>]) -> ReadBatchTask {
+        let num_rows = pending
             .iter()
-            .filter_map(|pending| pending.as_ref().map(|pending| pending.num_rows))
+            .flatten()
+            .map(|file| file.num_rows)
             .min()
             .unwrap_or_default();
-        let mut batches = FuturesOrdered::new();
-        for pending in &mut self.pending {
+        let mut batches = FuturesUnordered::new();
+        let draining = Arc::new(AtomicBool::new(false));
+        for (index, pending) in pending.iter_mut().enumerate() {
             let Some(pending_batch) = pending.as_mut() else {
                 continue;
             };
-            batches.push_back(pending_batch.take(num_rows));
+            let task = pending_batch.take(num_rows, index, self.accounting.as_deref());
+            let draining = draining.clone();
+            batches.push(async move {
+                // This branch runs exactly once, on the sibling's first poll.
+                if draining.load(Ordering::Relaxed) {
+                    None
+                } else {
+                    Some((index, task.await))
+                }
+            });
             if pending_batch.num_rows == 0 {
                 *pending = None;
             }
         }
+        let cursor = Arc::downgrade(&self.cursor);
         let task = async move {
-            let Some(first) = batches.next().await else {
-                return Err(Error::internal(
-                    "cannot merge an empty set of read batches".to_string(),
-                ));
-            };
-            let mut batch = first?;
-            while let Some(next) = batches.next().await {
-                let next = next?;
-                batch = batch.merge(&next)?;
+            let result = async {
+                let mut ordered = vec![None; batches.len()];
+                let mut merged: Option<RecordBatch> = None;
+                let mut position = 0;
+                while let Some(Some((index, result))) = batches.next().await {
+                    ordered[index] = Some(result?);
+                    while let Some(next) = ordered.get_mut(position).and_then(Option::take) {
+                        merged = Some(match merged {
+                            Some(batch) => batch.merge(&next)?,
+                            None => next,
+                        });
+                        position += 1;
+                    }
+                }
+                merged.ok_or_else(|| Error::internal("cannot merge an empty set of read batches"))
             }
-            Ok(batch)
+            .await;
+            if result.is_err() {
+                // The ordered buffer and partial merge have dropped. Native workers
+                // can outlive their futures, so drain siblings in completion order
+                // before allowing the caller to return its reservation.
+                if let Some(cursor) = cursor.upgrade() {
+                    cursor
+                        .pending
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .clear();
+                    cursor.waker.wake();
+                }
+                draining.store(true, Ordering::Relaxed);
+                while batches.next().await.is_some() {}
+            }
+            result
         }
         .boxed();
         ReadBatchTask { task, num_rows }
@@ -165,9 +250,16 @@ impl Stream for MergeStream {
         mut self: std::pin::Pin<&mut Self>,
         cx: &mut std::task::Context<'_>,
     ) -> std::task::Poll<Option<Self::Item>> {
+        let this = &mut *self;
+        let cursor = &this.cursor;
+        cursor.waker.register(cx.waker());
+        let mut pending = cursor.pending.lock().unwrap_or_else(|e| e.into_inner());
         loop {
-            if self.pending.iter().all(Option::is_some) {
-                return std::task::Poll::Ready(Some(self.emit()));
+            if pending.is_empty() {
+                return std::task::Poll::Ready(None);
+            }
+            if pending.iter().all(Option::is_some) {
+                return std::task::Poll::Ready(Some(this.emit(&mut pending)));
             }
 
             // Poll every stream that doesn't have a batch ready yet, instead
@@ -185,18 +277,22 @@ impl Stream for MergeStream {
             // ahead of the others while parked in `pending`: a stream only
             // ever holds rows it has already fully loaded, never a dangling
             // claim on bytes it hasn't consumed yet.
-            let this = &mut *self;
             let mut progressed = false;
             for (index, stream) in this.streams.iter_mut().enumerate() {
-                if this.pending[index].is_some() {
+                if pending[index].is_some() {
                     continue;
                 }
                 match stream.poll_next_unpin(cx) {
                     std::task::Poll::Ready(Some(batch_task)) => {
-                        this.pending[index] = Some(PendingReadBatch::new(batch_task));
+                        let retained = this
+                            .accounting
+                            .as_ref()
+                            .and_then(|a| a.buffered(index, batch_task.num_rows));
+                        pending[index] = Some(PendingReadBatch::new(batch_task, retained));
                         progressed = true;
                     }
                     std::task::Poll::Ready(None) => {
+                        pending.clear();
                         return std::task::Poll::Ready(None);
                     }
                     std::task::Poll::Pending => {}
@@ -220,11 +316,30 @@ impl Stream for MergeStream {
 /// This stream ends as soon as any of the input streams ends (we do not
 /// verify that the other input streams are finished as well)
 pub fn merge_streams(streams: Vec<ReadBatchTaskStream>) -> ReadBatchTaskStream {
-    if streams.is_empty() {
-        return futures::stream::empty().boxed();
+    merge_streams_with_accounting(streams, None)
+}
+
+/// Merge file streams while charging shared native batches until their last slice drains.
+#[doc(hidden)]
+pub fn merge_streams_with_accounting(
+    mut streams: Vec<ReadBatchTaskStream>,
+    accounting: Option<Arc<dyn MergeAccounting>>,
+) -> ReadBatchTaskStream {
+    if streams.len() <= 1 {
+        return streams
+            .pop()
+            .unwrap_or_else(|| futures::stream::empty().boxed());
     }
     let pending = (0..streams.len()).map(|_| None).collect();
-    MergeStream { streams, pending }.boxed()
+    MergeStream {
+        streams,
+        cursor: Arc::new(MergeCursor {
+            pending: Mutex::new(pending),
+            waker: AtomicWaker::new(),
+        }),
+        accounting,
+    }
+    .boxed()
 }
 
 /// Apply a mask to the batch, where rows are "deleted" by the _rowid column null.
@@ -908,6 +1023,76 @@ mod tests {
                 task: std::future::ready(batch).boxed(),
             })
             .boxed()
+    }
+
+    #[rstest::rstest]
+    #[case::first_file(0)]
+    #[case::later_file(1)]
+    #[tokio::test]
+    async fn merge_error_drains_parked_sibling(#[case] error_index: usize) {
+        let (started_tx, started) = tokio::sync::oneshot::channel();
+        let (release, parked) = tokio::sync::oneshot::channel();
+        let completed = arrow_array::record_batch!(("done", Int32, [1])).unwrap();
+        let buffers = Arc::downgrade(&completed["done"]);
+        let done = futures::future::ready(Ok(completed)).boxed();
+        let failure = async move {
+            started.await.unwrap();
+            Err(lance_core::Error::internal("failed file decode"))
+        }
+        .boxed();
+        let sibling = async move {
+            started_tx.send(()).unwrap();
+            parked.await.unwrap();
+            Ok(arrow_array::record_batch!(("sibling", Int32, [2])).unwrap())
+        }
+        .boxed();
+        let mut tasks = vec![done, sibling];
+        tasks.insert(error_index, failure);
+        let streams = tasks
+            .into_iter()
+            .map(|task| stream::iter([ReadBatchTask { task, num_rows: 1 }]).boxed())
+            .collect();
+        let mut merged = super::merge_streams(streams).next().await.unwrap().task;
+        tokio::time::timeout(
+            std::time::Duration::from_secs(2),
+            futures::future::poll_fn(|cx| {
+                assert!(
+                    merged.poll_unpin(cx).is_pending(),
+                    "error returned before the sibling finished"
+                );
+                if buffers.upgrade().is_none() {
+                    std::task::Poll::Ready(())
+                } else {
+                    std::task::Poll::Pending
+                }
+            }),
+        )
+        .await
+        .expect("completed buffers should drop while the sibling is parked");
+        release.send(()).unwrap();
+        let error = merged.await.unwrap_err();
+        assert!(matches!(error, lance_core::Error::Internal { .. }));
+        assert!(error.to_string().contains("failed file decode"));
+    }
+
+    #[tokio::test]
+    async fn merge_error_does_not_start_lazy_sibling() {
+        let failed =
+            futures::future::ready(Err(lance_core::Error::internal("first file failed"))).boxed();
+        let lazy = async { panic!("unstarted sibling was polled after a merge error") }.boxed();
+        let streams = [failed, lazy]
+            .into_iter()
+            .map(|task| stream::iter([ReadBatchTask { task, num_rows: 1 }]).boxed())
+            .collect();
+        let error = super::merge_streams(streams)
+            .next()
+            .await
+            .unwrap()
+            .task
+            .await
+            .unwrap_err();
+        assert!(matches!(error, lance_core::Error::Internal { .. }));
+        assert!(error.to_string().contains("first file failed"));
     }
 
     #[tokio::test]

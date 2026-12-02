@@ -2264,6 +2264,13 @@ pub struct StructuralBatchDecodeStream {
     // - false: run `into_batch` inline, which avoids Tokio scheduling overhead and is
     //   typically better for point lookups / small takes.
     spawn_batch_decode_tasks: bool,
+    sizing: DecodeBatchSizing,
+}
+
+/// Row sizing shared by a structural range decoder and its admission controller.
+#[derive(Clone, Debug)]
+#[doc(hidden)]
+pub struct DecodeBatchSizing {
     /// If set, target this many bytes per batch while retaining `rows_per_batch`
     /// as an independent upper bound.
     batch_size_bytes: Option<u64>,
@@ -2275,6 +2282,34 @@ pub struct StructuralBatchDecodeStream {
     /// Post-decode feedback: actual bytes-per-row measured from the most
     /// recently decoded batch.  Zero means no feedback yet (use schema estimate).
     bytes_per_row_feedback: Arc<AtomicU64>,
+}
+
+impl DecodeBatchSizing {
+    /// Predict rows using the same feedback and row cap as the decoder.
+    pub fn next_rows(&self, row_limit: u64) -> u64 {
+        if let Some(batch_size_bytes) = self.batch_size_bytes {
+            let feedback = self.bytes_per_row_feedback.load(Ordering::Relaxed);
+            let bpr = if feedback > 0 {
+                feedback as f64
+            } else {
+                self.schema_bytes_per_row
+            };
+            let rows = (batch_size_bytes as f64 / bpr) as u64;
+            let rows = if feedback == 0 && self.has_variable_width {
+                rows.min(INITIAL_BYTE_ESTIMATE_ROWS)
+            } else {
+                rows
+            };
+            row_limit.min(rows.max(1))
+        } else {
+            row_limit
+        }
+    }
+
+    /// Physical bytes per row from the most recent native decode, or zero before feedback.
+    pub fn feedback_bytes_per_row(&self) -> u64 {
+        self.bytes_per_row_feedback.load(Ordering::Relaxed)
+    }
 }
 
 impl StructuralBatchDecodeStream {
@@ -2312,10 +2347,12 @@ impl StructuralBatchDecodeStream {
             scheduler_exhausted: false,
             emitted_batch_size_warning: Arc::new(Once::new()),
             spawn_batch_decode_tasks,
-            batch_size_bytes,
-            schema_bytes_per_row,
-            has_variable_width,
-            bytes_per_row_feedback: Arc::new(AtomicU64::new(0)),
+            sizing: DecodeBatchSizing {
+                batch_size_bytes,
+                schema_bytes_per_row,
+                has_variable_width,
+                bytes_per_row_feedback: Arc::default(),
+            },
         }
     }
 
@@ -2375,23 +2412,7 @@ impl StructuralBatchDecodeStream {
         }
 
         let row_limit = self.rows_remaining.min(self.rows_per_batch as u64);
-        let mut to_take = if let Some(batch_size_bytes) = self.batch_size_bytes {
-            let feedback = self.bytes_per_row_feedback.load(Ordering::Relaxed);
-            let bpr = if feedback > 0 {
-                feedback as f64
-            } else {
-                self.schema_bytes_per_row
-            };
-            let rows = (batch_size_bytes as f64 / bpr) as u64;
-            let rows = if feedback == 0 && self.has_variable_width {
-                rows.min(INITIAL_BYTE_ESTIMATE_ROWS)
-            } else {
-                rows
-            };
-            row_limit.min(rows.max(1))
-        } else {
-            row_limit
-        };
+        let mut to_take = self.sizing.next_rows(row_limit);
         let scheduled_need = (self.rows_drained + to_take).saturating_sub(self.rows_scheduled);
         trace!(
             "scheduled_need = {} because rows_drained = {} and to_take = {} and rows_scheduled = {}",
@@ -2443,11 +2464,11 @@ impl StructuralBatchDecodeStream {
             };
             let num_rows = next_task.num_rows;
             let emitted_batch_size_warning = slf.emitted_batch_size_warning.clone();
-            let bytes_per_row_feedback = slf.bytes_per_row_feedback.clone();
+            let bytes_per_row_feedback = slf.sizing.bytes_per_row_feedback.clone();
             // Capture the per-stream policy once so every emitted batch task follows the
             // same throughput-vs-overhead choice made by the scheduler.
             let spawn_batch_decode_tasks = slf.spawn_batch_decode_tasks;
-            let has_variable_width = slf.has_variable_width;
+            let has_variable_width = slf.sizing.has_variable_width;
             let task = async move {
                 let (batch, data_size) = if spawn_batch_decode_tasks {
                     lance_core::utils::tokio::spawn(async move {
@@ -2694,6 +2715,7 @@ pub fn create_decode_stream(
         rx,
         batch_size_bytes,
         true,
+        &mut None,
     )
 }
 
@@ -2719,6 +2741,7 @@ fn create_decode_stream_with_i32_offset_limit(
     rx: mpsc::UnboundedReceiver<Result<DecoderMessage>>,
     batch_size_bytes: Option<u64>,
     limit_i32_offset_batch_size: bool,
+    sizing: &mut Option<DecodeBatchSizing>,
 ) -> Result<BoxStream<'static, ReadBatchTask>> {
     if is_structural {
         let arrow_schema = ArrowSchema::from(schema);
@@ -2729,15 +2752,18 @@ fn create_decode_stream_with_i32_offset_limit(
             /*nullable=*/ false,
         )?
         .with_column_contexts(root_column_contexts(schema));
-        Ok(StructuralBatchDecodeStream::new(
+        let decoder = StructuralBatchDecodeStream::new(
             rx,
             batch_size,
             num_rows,
             structural_decoder,
             spawn_structural_batch_decode_tasks,
             batch_size_bytes,
-        )
-        .into_stream())
+        );
+        if batch_size_bytes.is_some() {
+            *sizing = Some(decoder.sizing.clone());
+        }
+        Ok(decoder.into_stream())
     } else {
         if batch_size_bytes.is_some() {
             warn!("batch_size_bytes is not supported for v2.0 files and will be ignored");
@@ -2806,6 +2832,7 @@ async fn create_scheduler_decoder(
     column_indices: Vec<u32>,
     target_schema: Arc<Schema>,
     config: SchedulerDecoderConfig,
+    sizing: &mut Option<DecodeBatchSizing>,
 ) -> Result<BoxStream<'static, ReadBatchTask>> {
     let num_rows = requested_rows.num_rows();
     let is_range_request = matches!(&requested_rows, RequestedRows::Ranges(_));
@@ -2820,7 +2847,7 @@ async fn create_scheduler_decoder(
 
     let (tx, rx) = mpsc::unbounded_channel();
 
-    let decode_stream = create_decode_stream(
+    let decode_stream = create_decode_stream_with_i32_offset_limit(
         &target_schema,
         num_rows,
         config.batch_size,
@@ -2829,6 +2856,8 @@ async fn create_scheduler_decoder(
         spawn_structural_batch_decode_tasks,
         rx,
         config.batch_size_bytes,
+        true,
+        sizing,
     )?;
 
     // The scheduler's `initialize` may perform I/O to load column metadata
@@ -2899,6 +2928,30 @@ pub async fn schedule_and_decode(
     target_schema: Arc<Schema>,
     config: SchedulerDecoderConfig,
 ) -> Result<BoxStream<'static, ReadBatchTask>> {
+    schedule_and_decode_with_feedback(
+        column_infos,
+        requested_rows,
+        filter,
+        column_indices,
+        target_schema,
+        config,
+        &mut None,
+    )
+    .await
+}
+
+/// Exposes the sizing of the decoder created for this request, when byte targeting is active.
+#[doc(hidden)]
+pub async fn schedule_and_decode_with_feedback(
+    column_infos: Vec<Arc<ColumnInfo>>,
+    requested_rows: RequestedRows,
+    filter: FilterExpression,
+    column_indices: Vec<u32>,
+    target_schema: Arc<Schema>,
+    config: SchedulerDecoderConfig,
+    sizing: &mut Option<DecodeBatchSizing>,
+) -> Result<BoxStream<'static, ReadBatchTask>> {
+    *sizing = None;
     if requested_rows.num_rows() == 0 {
         return Ok(stream::empty().boxed());
     }
@@ -2916,6 +2969,7 @@ pub async fn schedule_and_decode(
         column_indices,
         target_schema,
         config,
+        sizing,
     )
     .await?;
 
@@ -3983,6 +4037,7 @@ pub async fn decode_batch(
         rx,
         None,
         false,
+        &mut None,
     )?;
     decode_stream.next().await.unwrap().task.await
 }

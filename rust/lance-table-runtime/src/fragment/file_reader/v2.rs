@@ -17,6 +17,7 @@ use lance_core::datatypes::{
     BLOB_DESC_LANCE_FIELD, BLOB_V2_DESC_FIELDS, BlobKind, Field as LanceField, Schema,
 };
 use lance_core::{Error, Result};
+use lance_encoding::decoder::DecodeBatchSizing;
 use lance_encoding::decoder::{ColumnInfo, FilterExpression, PageEncoding};
 use lance_encoding::format::metadata::{PageLayout, page_layout::Layout};
 use lance_file::reader::ProjectedFileReader;
@@ -251,6 +252,7 @@ impl Reader {
         params: ReadBatchParams,
         batch_size: u32,
         output_schema: Arc<Schema>,
+        sizing: &mut Option<DecodeBatchSizing>,
     ) -> Result<ReadBatchTaskStream> {
         let has_legacy_blobs = output_schema
             .fields_pre_order()
@@ -266,14 +268,19 @@ impl Reader {
             self.field_id_to_column_idx.as_ref(),
         )?;
         let legacy_blobs = self.legacy_blobs.clone();
-        Ok(reader
-            .read_tasks(
+        let tasks = reader
+            .read_tasks_with_feedback(
                 params,
                 batch_size,
                 Some(projection),
                 FilterExpression::no_filter(),
+                sizing,
             )
-            .await?
+            .await?;
+        if has_legacy_blobs {
+            *sizing = None;
+        }
+        Ok(tasks
             .map(move |task| {
                 let output_schema = output_schema.clone();
                 let legacy_blobs = legacy_blobs.clone();
@@ -348,12 +355,16 @@ impl GenericFileReader for Reader {
         batch_size: u32,
         projection: Arc<Schema>,
     ) -> BoxFuture<'_, Result<ReadBatchTaskStream>> {
-        self.read_tasks(
-            &self.reader,
-            ReadBatchParams::Range(range.start as usize..range.end as usize),
-            batch_size,
-            projection,
-        )
+        async move {
+            self.read_tasks(
+                &self.reader,
+                ReadBatchParams::Range(range.start as usize..range.end as usize),
+                batch_size,
+                projection,
+                &mut None,
+            )
+            .await
+        }
         .boxed()
     }
 
@@ -363,12 +374,16 @@ impl GenericFileReader for Reader {
         batch_size: u32,
         projection: Arc<Schema>,
     ) -> BoxFuture<'_, Result<ReadBatchTaskStream>> {
-        self.read_tasks(
-            &self.reader,
-            ReadBatchParams::Ranges(ranges),
-            batch_size,
-            projection,
-        )
+        async move {
+            self.read_tasks(
+                &self.reader,
+                ReadBatchParams::Ranges(ranges),
+                batch_size,
+                projection,
+                &mut None,
+            )
+            .await
+        }
         .boxed()
     }
 
@@ -377,12 +392,16 @@ impl GenericFileReader for Reader {
         batch_size: u32,
         projection: Arc<Schema>,
     ) -> BoxFuture<'_, Result<ReadBatchTaskStream>> {
-        self.read_tasks(
-            &self.reader,
-            ReadBatchParams::RangeFull,
-            batch_size,
-            projection,
-        )
+        async move {
+            self.read_tasks(
+                &self.reader,
+                ReadBatchParams::RangeFull,
+                batch_size,
+                projection,
+                &mut None,
+            )
+            .await
+        }
         .boxed()
     }
 
@@ -410,6 +429,7 @@ impl GenericFileReader for Reader {
                 ReadBatchParams::Indices(indices),
                 batch_size,
                 projection,
+                &mut None,
             )
             .await
         }
@@ -437,6 +457,23 @@ impl GenericFileReader for Reader {
 
     fn projection(&self) -> &Arc<Schema> {
         &self.projection
+    }
+
+    fn read_ranges_with_feedback<'a>(
+        &'a self,
+        ranges: Arc<[Range<u64>]>,
+        batch_size: u32,
+        projection: Arc<Schema>,
+        sizing: &'a mut Option<DecodeBatchSizing>,
+    ) -> BoxFuture<'a, Result<ReadBatchTaskStream>> {
+        self.read_tasks(
+            &self.reader,
+            ReadBatchParams::Ranges(ranges),
+            batch_size,
+            projection,
+            sizing,
+        )
+        .boxed()
     }
 
     /// Return the number of rows in the file

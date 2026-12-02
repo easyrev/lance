@@ -17,6 +17,7 @@ pub mod ann_proto;
 pub(crate) mod column_width;
 pub mod count_from_mask;
 pub mod count_pushdown;
+mod decode_budget;
 mod filter;
 pub mod filtered_read;
 #[cfg(feature = "substrait")]

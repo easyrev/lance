@@ -92,7 +92,7 @@ impl CacheKey for MeasuredWidthKey<'_> {
 /// Resolved once when the node is built, since `partition_statistics` is sync.
 /// Empty on a cold cache, which leaves every column to what its schema fixes.
 #[derive(Clone, Debug, Default)]
-pub struct MeasuredWidths(HashMap<String, f64>);
+pub struct MeasuredWidths(Arc<HashMap<String, f64>>);
 
 /// Identifies a column by name and Arrow layout, which together are what a
 /// measured width describes.
@@ -110,6 +110,17 @@ impl MeasuredWidths {
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
+
+    /// Fold widths from `other` into `self`, keeping the larger width if both
+    /// hold a measurement for the same column layout.
+    pub(crate) fn merge(&mut self, other: &Self) {
+        for (key, &width) in other.0.iter() {
+            Arc::make_mut(&mut self.0)
+                .entry(key.clone())
+                .and_modify(|existing| *existing = existing.max(width))
+                .or_insert(width);
+        }
+    }
 }
 
 impl FromIterator<(arrow_schema::Field, f64)> for MeasuredWidths {
@@ -118,7 +129,8 @@ impl FromIterator<(arrow_schema::Field, f64)> for MeasuredWidths {
             widths
                 .into_iter()
                 .map(|(field, width)| (identity(&field), width))
-                .collect(),
+                .collect::<HashMap<_, _>>()
+                .into(),
         )
     }
 }
@@ -240,7 +252,7 @@ pub async fn resolve<'a>(
             widths.insert(identity(field), measured.0);
         }
     }
-    MeasuredWidths(widths)
+    MeasuredWidths(Arc::new(widths))
 }
 
 #[cfg(test)]
@@ -250,6 +262,7 @@ mod tests {
 
     use arrow_array::{Int32Array, StringArray};
     use arrow_schema::{DataType, Field, Schema};
+    use futures::TryStreamExt;
 
     use super::*;
 
@@ -347,8 +360,6 @@ mod tests {
     /// there, and a read with no generation token must not publish at all.
     #[tokio::test]
     async fn a_measured_width_is_not_shared_across_generations() {
-        use futures::TryStreamExt;
-
         let cache = Arc::new(
             Session::new(0, 1024 * 1024, Default::default())
                 .metadata_cache()
@@ -426,7 +437,6 @@ mod tests {
     /// gets a large side collected.
     #[tokio::test]
     async fn a_narrow_observation_does_not_shrink_a_wider_one() {
-        use futures::TryStreamExt;
         let cache = Arc::new(
             Session::new(0, 1024 * 1024, Default::default())
                 .metadata_cache()
@@ -469,8 +479,6 @@ mod tests {
     /// back under a different layout must miss.
     #[tokio::test]
     async fn a_width_is_not_reused_across_layouts() {
-        use arrow_schema::Field;
-
         let cache = lance_core::cache::LanceCache::with_capacity(1024 * 1024);
         let descriptor = Field::new("blob", DataType::UInt64, false);
         let payload = Field::new("blob", DataType::LargeBinary, false);

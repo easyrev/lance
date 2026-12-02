@@ -9,6 +9,7 @@ mod file_reader;
 mod read_config;
 #[doc(hidden)]
 pub mod read_defaults;
+mod read_progress;
 mod reader;
 pub mod session;
 mod updater;
@@ -39,6 +40,8 @@ pub use file_reader::GenericFileReader;
 #[doc(hidden)]
 pub use file_reader::V1FragmentReader;
 pub use read_config::{BaseSchedulers, FragReadConfig};
+#[doc(hidden)]
+pub use read_progress::{MergeReadEstimate, MergeTaskReservation, RangeReadProgress};
 pub use reader::FragmentReader;
 pub use session::FragmentSession;
 #[doc(hidden)]

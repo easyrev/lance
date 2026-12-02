@@ -23,12 +23,12 @@ use lance_file::version::ConcreteFileVersion;
 use lance_io::ReadBatchParams;
 use lance_table::rowids::RowIdSequence;
 use lance_table::utils::stream::{
-    ReadBatchFutStream, ReadBatchTask, ReadBatchTaskStream, RowIdAndDeletesConfig,
+    MergeAccounting, ReadBatchFutStream, ReadBatchTask, ReadBatchTaskStream, RowIdAndDeletesConfig,
     wrap_with_row_id_and_delete,
 };
 use tokio::sync::OnceCell;
 
-use super::{FileFragment, FragReadConfig, GenericFileReader};
+use super::{FileFragment, FragReadConfig, GenericFileReader, RangeReadProgress};
 use crate::overlay::{
     OverlayReadPlanner, OverlayReadSelection, merge_overlay_batch, plan_overlays, resolve_overlays,
 };
@@ -675,6 +675,46 @@ impl FragmentReader {
         ranges: Arc<[Range<u64>]>,
         batch_size: u32,
     ) -> Result<ReadBatchFutStream> {
+        self.read_ranges_impl(ranges, batch_size, None).await
+    }
+
+    /// Track issued physical rows and per-file decode widths for byte admission.
+    /// Each reader's projection is already intersected with its data file.
+    ///
+    /// ```
+    /// # use lance_table_runtime::fragment::FragmentReader;
+    /// # async fn example(reader: &FragmentReader) -> lance_core::Result<()> {
+    /// let (tasks, progress) = reader.read_ranges_with_progress(
+    ///     vec![0..10].into(), 8, Some(32 * 1024),
+    /// ).await?;
+    /// assert!(progress.next_rows(8) <= 8);
+    /// # Ok(())
+    /// # }
+    /// ```
+    #[doc(hidden)]
+    pub async fn read_ranges_with_progress(
+        &self,
+        ranges: Arc<[Range<u64>]>,
+        batch_size: u32,
+        byte_target: Option<u64>,
+    ) -> Result<(ReadBatchFutStream, Arc<RangeReadProgress>)> {
+        let progress = Arc::new(RangeReadProgress::new(
+            self.fragment.metadata().id,
+            &self.readers,
+            byte_target.is_some() && self.fragment.metadata().overlays.is_empty(),
+        ));
+        let stream = self
+            .read_ranges_impl(ranges, batch_size, Some(progress.clone()))
+            .await?;
+        Ok((stream, progress))
+    }
+
+    async fn read_ranges_impl(
+        &self,
+        ranges: Arc<[Range<u64>]>,
+        batch_size: u32,
+        progress: Option<Arc<RangeReadProgress>>,
+    ) -> Result<ReadBatchFutStream> {
         let total_num_rows = self.num_physical_rows as u32;
         let params = ReadBatchParams::Ranges(ranges.clone());
         // Validate physical ranges before subtracting endpoints to count rows.
@@ -689,6 +729,9 @@ impl FragmentReader {
             num_requested_rows += range.end - range.start;
         }
 
+        if let Some(progress) = &progress {
+            progress.set_planned_rows(num_requested_rows);
+        }
         let system_columns_only = self.num_system_cols() == self.output_schema.fields.len();
         let merged_stream = if system_columns_only {
             let empty_schema = Arc::new(ArrowSchema::empty());
@@ -718,23 +761,41 @@ impl FragmentReader {
                 });
             stream::iter(tasks).boxed()
         } else {
-            // Read each data file, these reads should produce streams of equal sized
-            // tasks.  In other words, if we get 3 tasks of 20 rows and then a task
-            // of 10 rows from one data file we should get the same from the other.
-            //
-            // Run all readers' scheduling concurrently so the per-file
-            // `initialize` I/Os overlap.
-            let read_futs = self.readers.iter().map(|reader| {
-                reader.read_ranges_tasks(ranges.clone(), batch_size, reader.projection().clone())
+            let read_futs = self.readers.iter().enumerate().map(|(index, reader)| {
+                let ranges = ranges.clone();
+                let progress = progress.as_ref();
+                async move {
+                    let projection = reader.projection().clone();
+                    if let Some(progress) = progress {
+                        let mut sizing = None;
+                        let stream = reader
+                            .read_ranges_with_feedback(ranges, batch_size, projection, &mut sizing)
+                            .await?;
+                        Ok(progress.observe_file(index, sizing, stream))
+                    } else {
+                        reader
+                            .read_ranges_tasks(ranges, batch_size, projection)
+                            .await
+                    }
+                }
             });
-            let read_streams = futures::future::try_join_all(read_futs).await?;
-            // Merge the streams, this merges the generated batches
-            lance_table::utils::stream::merge_streams(read_streams)
+            let streams = futures::future::try_join_all(read_futs).await?;
+            let accounting = progress
+                .as_ref()
+                .filter(|_| streams.len() > 1)
+                .map(|p| p.clone() as Arc<dyn MergeAccounting>);
+            lance_table::utils::stream::merge_streams_with_accounting(streams, accounting)
         };
 
         let merged_stream = self
             .merge_overlays(merged_stream, &params, total_num_rows)
             .await?;
+
+        let merged_stream = if let Some(progress) = progress {
+            merged_stream.map(move |task| progress.issue(task)).boxed()
+        } else {
+            merged_stream
+        };
 
         // Add the row id column (if needed) and delete rows (if a deletion
         // vector is present).
