@@ -165,6 +165,8 @@ impl Writer {
     /// The batch's page encodes are spawned now and run in the background while up to
     /// `max_pending` earlier batches wait to be written, always in the order the batches
     /// were given. The output is identical to [`Self::write_batch`].
+    /// Wide lists that require slicing are written inline after earlier batches
+    /// unless this schema also contains blobs.
     ///
     /// A batch whose encoding needs out-of-line buffers is rejected while any earlier
     /// batch is unwritten; the writer cannot be used afterwards. Any other operation on the
@@ -183,6 +185,9 @@ impl Writer {
         self.ensure_usable()?;
         self.ensure_initialized(batch)?;
         let pages_pending = !self.pending.is_empty();
+        if self.encoding.needs_inline_write(batch, pages_pending)? {
+            return Box::pin(self.write_batch(batch)).await;
+        }
         let flush_tail_before = !pages_pending && self.flush_tail_before_next_batch;
         let scheduled = match self
             .encoding

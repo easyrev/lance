@@ -85,7 +85,7 @@ pub struct FileWriterOptions {
     /// Best-effort target page size in bytes. The 2.0 writer estimates page count
     /// from the in-memory Arrow buffer size when flushing a single array. In 2.1 and
     /// later, this option plans splits by uncompressed value bytes for eligible wide
-    /// variable-width values only.
+    /// variable-width values, including top-level lists with primitive items.
     pub max_page_bytes: Option<u64>,
     /// Keep input arrays instead of copying buffered slices.
     ///
@@ -251,7 +251,9 @@ impl FileWriter {
     /// sequence and encoding and writing are both significant. The file written
     /// is identical to one produced by [`Self::write_batch`]. Pending batches are
     /// written by [`Self::write_pending`] or by any other operation on the writer
-    /// (including [`Self::write_batch`] and [`Self::finish`]).
+    /// (including [`Self::write_batch`] and [`Self::finish`]). Batches with wide
+    /// lists that require multiple slices are written inline to limit memory
+    /// when the schema has no blob fields.
     ///
     /// A batch whose encoding needs out-of-line buffers (for example blob columns)
     /// cannot be deferred while earlier batches are unwritten and returns an error;

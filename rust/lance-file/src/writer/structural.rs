@@ -46,6 +46,7 @@ use crate::{
 };
 
 mod page_buffer_tail;
+mod wide_list;
 
 use page_buffer_tail::{DEFERRED_BUFFER_OFFSET, PageBufferTail};
 
@@ -722,6 +723,7 @@ pub struct EncodingPipeline {
     expected_types: Option<ExpectedTypes>,
     field_encoders: Vec<Box<dyn FieldEncoder>>,
     field_has_non_nullable: Vec<bool>,
+    can_stream_lists: bool,
     field_id_to_column_indices: Vec<(u32, u32)>,
     rows_written: u64,
     field_rows_written: Vec<u64>,
@@ -738,6 +740,7 @@ impl EncodingPipeline {
             expected_types: None,
             field_encoders: Vec::new(),
             field_has_non_nullable: Vec::new(),
+            can_stream_lists: false,
             field_id_to_column_indices: Vec::new(),
             rows_written: 0,
             field_rows_written: Vec::new(),
@@ -749,6 +752,12 @@ impl EncodingPipeline {
 
     pub(crate) fn validate_options(&self) -> Result<()> {
         self.options.validate()
+    }
+
+    fn max_page_bytes(&self) -> u64 {
+        self.options
+            .max_page_bytes
+            .unwrap_or_else(default_max_page_bytes)
     }
 
     pub fn encoding_options(&self, schema: &Schema) -> EncodingOptions {
@@ -763,14 +772,10 @@ impl EncodingPipeline {
         } else {
             8 * 1024 * 1024
         };
-        let max_page_bytes = self
-            .options
-            .max_page_bytes
-            .unwrap_or_else(default_max_page_bytes);
 
         EncodingOptions {
             cache_bytes_per_column,
-            max_page_bytes,
+            max_page_bytes: self.max_page_bytes(),
             keep_original_array: self.options.keep_original_array.unwrap_or(false),
             buffer_alignment: PAGE_BUFFER_ALIGNMENT as u64,
         }
@@ -786,6 +791,13 @@ impl EncodingPipeline {
         self.field_rows_written = vec![0; encoder.field_encoders.len()];
         self.field_encoders = encoder.field_encoders;
         self.field_has_non_nullable = schema.fields.iter().map(field_has_non_nullable).collect();
+        // Blob offsets are assigned from the sink position. Preserve their
+        // deferred-batch checks instead of flushing earlier batches implicitly.
+        self.can_stream_lists = schema
+            .fields
+            .iter()
+            .any(|field| field.logical_type.is_list() || field.logical_type.is_large_list())
+            && !schema.fields_pre_order().any(Field::is_blob);
         self.field_id_to_column_indices = encoder.field_id_to_column_index;
         self.schema_metadata
             .extend(std::mem::take(&mut schema.metadata));
@@ -929,6 +941,101 @@ impl EncodingPipeline {
         Ok(())
     }
 
+    fn checked_fields(&mut self, batch: &RecordBatch) -> Result<Vec<(usize, ArrayRef)>> {
+        debug!(
+            "write_batch called with {} rows, {} columns, and {} bytes of data",
+            batch.num_rows(),
+            batch.num_columns(),
+            batch.get_array_memory_size()
+        );
+        let schema = self
+            .schema
+            .as_ref()
+            .ok_or_else(|| Error::internal("the pipeline must be initialized before writing"))?;
+        let resolved_indices = self
+            .expected_types
+            .get_or_insert_with(|| ExpectedTypes::new(schema))
+            .check_and_resolve_batch(batch)?;
+        let num_rows = batch.num_rows() as u64;
+        if num_rows == 0 {
+            return Ok(Vec::new());
+        }
+        if num_rows > u32::MAX as u64 {
+            return Err(Error::invalid_input_source(
+                "cannot write Lance files with more than 2^32 rows".into(),
+            ));
+        }
+
+        if self.rows_written.checked_add(num_rows).is_none() {
+            return Err(Error::invalid_input_source(format!(
+                "cannot write batch with {} rows because {} rows have already been written and Lance files cannot contain more than 2^64 rows",
+                num_rows, self.rows_written
+            ).into()));
+        }
+
+        // Resolve each field's array using the indices cached for this batch
+        // schema, then both check nullability and encode from the same arrays:
+        // a batch may reorder or duplicate columns, so the check must see
+        // exactly what the encoder writes.
+        let field_arrays = Self::field_arrays_from_indices(schema, batch, resolved_indices)?;
+        self.verify_nullability(&field_arrays)?;
+        Ok(field_arrays)
+    }
+
+    /// A deferred writer must finish earlier batches before streaming a wide
+    /// list. Validate first so a bad batch doesn't consume a pending write.
+    pub(crate) fn needs_inline_write(
+        &mut self,
+        batch: &RecordBatch,
+        pending: bool,
+    ) -> Result<bool> {
+        if !self.can_stream_lists {
+            return Ok(false);
+        }
+        let target = self.max_page_bytes();
+        let stream = batch
+            .columns()
+            .iter()
+            .any(|array| wide_list::slices(array.as_ref(), target).is_some());
+        if stream && pending {
+            self.checked_fields(batch)?;
+        }
+        Ok(stream)
+    }
+
+    async fn write_list_slices(
+        &mut self,
+        field: usize,
+        array: &ArrayRef,
+        slices: Vec<wide_list::Slice>,
+        sink: &mut StructuralFileSink,
+    ) -> Result<()> {
+        let encoder = &mut self.field_encoders[field];
+        // Finish each group before allocating levels for the next one.
+        for group in wide_list::groups(&slices) {
+            let mut pending = FuturesOrdered::new();
+            for slice in group {
+                let range = &slice.rows;
+                let mut buffers =
+                    OutOfLineBuffers::new(sink.tell().await?, PAGE_BUFFER_ALIGNMENT as u64);
+                encoder.prepare_for_flush();
+                let tasks = encoder.maybe_encode(
+                    array.slice(range.start, range.len()),
+                    &mut buffers,
+                    RepDefBuilder::default(),
+                    self.field_rows_written[field] + range.start as u64,
+                    range.len() as u64,
+                )?;
+                for buffer in buffers.take_buffers() {
+                    sink.write_aligned_buffer(&buffer).await?;
+                }
+                pending.extend(tasks);
+            }
+            sink.write_pages(pending).await?;
+        }
+        Ok(())
+    }
+
     fn encode_columns(
         &mut self,
         fields: &[(usize, ArrayRef)],
@@ -972,8 +1079,9 @@ impl EncodingPipeline {
 
     /// Start encoding `batch` and return its pending page encodes, in order.
     ///
-    /// The pages are not written until the caller hands the tasks to
-    /// [`StructuralFileSink::write_pages`], and the caller must do so in the
+    /// Wide list fields are streamed inline by a non-deferred writer. For
+    /// all remaining pages, the caller must pass the returned tasks to
+    /// [`StructuralFileSink::write_pages`] in the
     /// order the batches were scheduled. Out-of-line buffers are positioned
     /// from the sink's current offset, so when earlier batches are still
     /// unwritten (`pages_pending`) a batch that needs one is rejected instead
@@ -1016,40 +1124,38 @@ impl EncodingPipeline {
         flush_tail_before_write: bool,
     ) -> Result<Option<FuturesOrdered<EncodeTask>>> {
         sink.check_no_active_gbo_stream()?;
-        debug!(
-            "write_batch called with {} rows, {} columns, and {} bytes of data",
-            batch.num_rows(),
-            batch.num_columns(),
-            batch.get_array_memory_size()
-        );
-        let schema = self
-            .schema
-            .as_ref()
-            .expect("the pipeline is initialized before writing");
-        let resolved_indices = self
-            .expected_types
-            .get_or_insert_with(|| ExpectedTypes::new(schema))
-            .check_and_resolve_batch(batch)?;
+        let mut field_arrays = self.checked_fields(batch)?;
         let num_rows = batch.num_rows() as u64;
         if num_rows == 0 {
             return Ok(None);
         }
-        if num_rows > u32::MAX as u64 {
-            return Err(Error::invalid_input_source(
-                "cannot write Lance files with more than 2^32 rows".into(),
-            ));
-        }
-
-        // Resolve each field's array using the indices cached for this batch
-        // schema, then both check nullability and encode from the same arrays:
-        // a batch may reorder or duplicate columns, so the check must see
-        // exactly what the encoder writes.
-        let field_arrays = Self::field_arrays_from_indices(schema, batch, resolved_indices)?;
-        self.verify_nullability(&field_arrays)?;
 
         if flush_tail_before_write {
             sink.flush_page_buffer_tail().await?;
             sink.disable_page_buffer_tail_deferral();
+        }
+
+        // Stream only the wide fields. Applying these boundaries to the whole
+        // batch would fragment otherwise unrelated columns.
+        let mut wide = Vec::new();
+        if self.can_stream_lists && !eager && !pages_pending {
+            let target = self.max_page_bytes();
+            field_arrays.retain(|(field, array)| {
+                if let Some(slices) = wide_list::slices(array.as_ref(), target) {
+                    wide.push((*field, array.clone(), slices));
+                    false
+                } else {
+                    true
+                }
+            });
+        }
+        // A partial inline write cannot be retried safely, including if a
+        // later encoder fails or the caller cancels between slices.
+        let guard = (!wide.is_empty())
+            .then(|| sink.arm_poison_guard())
+            .transpose()?;
+        for (field, array, slices) in wide {
+            self.write_list_slices(field, &array, slices, sink).await?;
         }
 
         let mut external_buffers =
@@ -1073,16 +1179,13 @@ impl EncodingPipeline {
             .map(|task| if eager { spawn_eagerly(task) } else { task })
             .collect::<FuturesOrdered<_>>();
 
-        if self.rows_written.checked_add(num_rows).is_none() {
-            return Err(Error::invalid_input_source(format!(
-                "cannot write batch with {} rows because {} rows have already been written and Lance files cannot contain more than 2^64 rows",
-                num_rows, self.rows_written
-            ).into()));
-        }
         for field_rows in &mut self.field_rows_written {
             *field_rows += num_rows;
         }
         self.rows_written += num_rows;
+        if let Some(guard) = guard {
+            guard.disarm();
+        }
         Ok(Some(encoding_tasks))
     }
 
@@ -1121,6 +1224,20 @@ impl EncodingPipeline {
             return Ok(());
         }
 
+        if self.can_stream_lists
+            && let Some(slices) = wide_list::slices(array.as_ref(), self.max_page_bytes())
+        {
+            let new_total = self.field_rows_written[column_index]
+                .checked_add(array.len() as u64)
+                .ok_or_else(|| Error::invalid_input("column row count overflows u64"))?;
+            let guard = sink.arm_poison_guard()?;
+            self.write_list_slices(column_index, &array, slices, sink)
+                .await?;
+            self.field_rows_written[column_index] = new_total;
+            self.rows_written = self.rows_written.max(new_total);
+            guard.disarm();
+            return Ok(());
+        }
         let fields = [(column_index, array)];
         let mut external_buffers =
             OutOfLineBuffers::new(sink.tell().await?, PAGE_BUFFER_ALIGNMENT as u64);
