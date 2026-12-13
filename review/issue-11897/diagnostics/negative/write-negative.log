@@ -1,0 +1,179 @@
+   Compiling lance-jsonb v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-jsonb)
+   Compiling lance-derive v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-derive)
+   Compiling lance-bitpacking v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/compression/bitpacking)
+   Compiling lance-arrow v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-arrow)
+   Compiling lance-core v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-core)
+   Compiling lance-namespace v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-namespace)
+   Compiling fsst v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/compression/fsst)
+   Compiling lance-datagen v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-datagen)
+   Compiling lance-testing v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-testing)
+   Compiling lance-io v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-io)
+   Compiling lance-encoding v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-encoding)
+   Compiling lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 54.83s
+────────────
+ Nextest run ID b4153de3-e785-45df-a9c2-39ce13480629 with nextest profile: default
+    Starting 8 tests across 1 binary (1195 tests skipped)
+        FAIL [   0.068s] (1/8) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_2_v2_2::large_1_false
+  stdout ───
+
+    running 1 test
+    test writer::writer_tests::tests::test_wide_list_streaming::case_2_v2_2::large_1_false ... FAILED
+
+    failures:
+
+    failures:
+        writer::writer_tests::tests::test_wide_list_streaming::case_2_v2_2::large_1_false
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1202 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'writer::writer_tests::tests::test_wide_list_streaming::case_2_v2_2::large_1_false' (61506188) panicked at rust/lance-file/src/writer_tests.rs:4160:13:
+    assertion failed: pages.len() >= 3
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.069s] (2/8) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_1_v2_1::large_1_false
+  stdout ───
+
+    running 1 test
+    test writer::writer_tests::tests::test_wide_list_streaming::case_1_v2_1::large_1_false ... FAILED
+
+    failures:
+
+    failures:
+        writer::writer_tests::tests::test_wide_list_streaming::case_1_v2_1::large_1_false
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1202 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'writer::writer_tests::tests::test_wide_list_streaming::case_1_v2_1::large_1_false' (61506184) panicked at rust/lance-file/src/writer_tests.rs:4160:13:
+    assertion failed: pages.len() >= 3
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.069s] (3/8) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_3_v2_3::large_2_true
+  stdout ───
+
+    running 1 test
+    test writer::writer_tests::tests::test_wide_list_streaming::case_3_v2_3::large_2_true ... FAILED
+
+    failures:
+
+    failures:
+        writer::writer_tests::tests::test_wide_list_streaming::case_3_v2_3::large_2_true
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1202 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'writer::writer_tests::tests::test_wide_list_streaming::case_3_v2_3::large_2_true' (61506187) panicked at rust/lance-file/src/writer_tests.rs:4160:13:
+    assertion failed: pages.len() >= 3
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.069s] (4/8) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_3_v2_3::large_1_false
+  stdout ───
+
+    running 1 test
+    test writer::writer_tests::tests::test_wide_list_streaming::case_3_v2_3::large_1_false ... FAILED
+
+    failures:
+
+    failures:
+        writer::writer_tests::tests::test_wide_list_streaming::case_3_v2_3::large_1_false
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1202 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'writer::writer_tests::tests::test_wide_list_streaming::case_3_v2_3::large_1_false' (61506186) panicked at rust/lance-file/src/writer_tests.rs:4160:13:
+    assertion failed: pages.len() >= 3
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.070s] (5/8) lance-file writer::writer_tests::tests::test_wide_list_nullable_rows::case_1_v2_2
+  stdout ───
+
+    running 1 test
+    test writer::writer_tests::tests::test_wide_list_nullable_rows::case_1_v2_2 ... FAILED
+
+    failures:
+
+    failures:
+        writer::writer_tests::tests::test_wide_list_nullable_rows::case_1_v2_2
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1202 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'writer::writer_tests::tests::test_wide_list_nullable_rows::case_1_v2_2' (61506185) panicked at rust/lance-file/src/writer_tests.rs:4221:9:
+    assertion failed: pages.iter().any(|p| p.priority == 4 && p.num_rows == 1)
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.071s] (6/8) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_2_v2_2::large_2_true
+  stdout ───
+
+    running 1 test
+    test writer::writer_tests::tests::test_wide_list_streaming::case_2_v2_2::large_2_true ... FAILED
+
+    failures:
+
+    failures:
+        writer::writer_tests::tests::test_wide_list_streaming::case_2_v2_2::large_2_true
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1202 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'writer::writer_tests::tests::test_wide_list_streaming::case_2_v2_2::large_2_true' (61506189) panicked at rust/lance-file/src/writer_tests.rs:4160:13:
+    assertion failed: pages.len() >= 3
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.067s] (7/8) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_1_v2_1::large_2_true
+  stdout ───
+
+    running 1 test
+    test writer::writer_tests::tests::test_wide_list_streaming::case_1_v2_1::large_2_true ... FAILED
+
+    failures:
+
+    failures:
+        writer::writer_tests::tests::test_wide_list_streaming::case_1_v2_1::large_2_true
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1202 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'writer::writer_tests::tests::test_wide_list_streaming::case_1_v2_1::large_2_true' (61506183) panicked at rust/lance-file/src/writer_tests.rs:4160:13:
+    assertion failed: pages.len() >= 3
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.085s] (8/8) lance-file writer::writer_tests::tests::test_wide_list_nullable_rows::case_2_v2_3
+  stdout ───
+
+    running 1 test
+    test writer::writer_tests::tests::test_wide_list_nullable_rows::case_2_v2_3 ... FAILED
+
+    failures:
+
+    failures:
+        writer::writer_tests::tests::test_wide_list_nullable_rows::case_2_v2_3
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1202 filtered out; finished in 0.06s
+
+  stderr ───
+
+    thread 'writer::writer_tests::tests::test_wide_list_nullable_rows::case_2_v2_3' (61506190) panicked at rust/lance-file/src/writer_tests.rs:4221:9:
+    assertion failed: pages.iter().any(|p| p.priority == 4 && p.num_rows == 1)
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.087s] 8 tests run: 0 passed, 8 failed, 1195 skipped
+        FAIL [   0.068s] (1/8) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_2_v2_2::large_1_false
+        FAIL [   0.069s] (2/8) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_1_v2_1::large_1_false
+        FAIL [   0.069s] (3/8) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_3_v2_3::large_2_true
+        FAIL [   0.069s] (4/8) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_3_v2_3::large_1_false
+        FAIL [   0.070s] (5/8) lance-file writer::writer_tests::tests::test_wide_list_nullable_rows::case_1_v2_2
+        FAIL [   0.071s] (6/8) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_2_v2_2::large_2_true
+        FAIL [   0.067s] (7/8) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_1_v2_1::large_2_true
+        FAIL [   0.085s] (8/8) lance-file writer::writer_tests::tests::test_wide_list_nullable_rows::case_2_v2_3
+error: test run failed

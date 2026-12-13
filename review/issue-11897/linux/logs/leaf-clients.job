@@ -1,0 +1,54 @@
+2026-12-13T07:19:59Z
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  /data/workspaces/wide/leaf/read.patch
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+4f62f0d32f6deed8ea4507bcbd3ce7e29cdcdd82321b6cf87f1fdbb0434a12e0  rust/lance-file/examples/many_lists.rs
+7ab8c53fe95881b16d4672e9602fbd95f439c28447457cda2759ce15cecfc789  rust/lance-file/examples/nested_fsl.rs
+6c95c503a79a2ff58f36b1b7e38699d04dea395a7ff1c43b3ce08206f685d02d  rust/lance-file/examples/failure_probe.rs
+432b1c57f3afc4ae89696195b6c5aacb08f5eff85e93e3e4037508d8caa5cbae  rust/lance-file/examples/pressure_probe.rs
+15b021dd45db868bfebefb3b9cd6d070d5f5250f40410d7ab9a2fad71010650f  rust/lance-file/examples/wire_probe.rs
+5671f8129dd541c4c99c633bfe4825248693b616e40f6b022444d07164a0f391  rust/lance-file/examples/quick_consumer.rs
+f492190d6c67f6e34bec1b97ff79fc4f4f52d4bbb7bf076e2d563e726818073b  bin/wire-read-safe
+d133102f89b0878bf49c1134bfbd0dbe6b46e1a7e6ce1520a06ff9ca484b42cf  bin/quick-read-safe
+c1c16ac615faca13d1792bf8010cd607f74fabd03420d80852dd6ae152d1f4b0  bin/many-read-safe
+dc882b18a8fdfe2c8a79fb6a51a9676e5b9e849fabefcea29300f8e6fb217112  bin/nested-read-safe
+0f2204eb1bcde09a24b613f7bee9faa680bedc2fb7ba71dbc82c4a12da3797ec  bin/fault-read-safe
+leaf/tmp/trace-2.2-list.lance: OK
+leaf/tmp/trace-2.2-mixed.lance: OK
+leaf/tmp/trace-2.3-list.lance: OK
+leaf/tmp/trace-2.3-mixed.lance: OK
+leaf/tmp/trace-new-2.2-list.lance: OK
+leaf/tmp/trace-new-2.2-mixed.lance: OK
+leaf/tmp/trace-new-2.3-list.lance: OK
+leaf/tmp/trace-new-2.3-mixed.lance: OK
+PRESSURE queue=standard limit=8388608 sentinel=blocked seen=96 stalled=false elapsed_ms=174 resumed=4
+PRESSURE queue=lite limit=8388608 sentinel=blocked seen=96 stalled=false elapsed_ms=170 resumed=4
+PRESSURE queue=standard limit=8388608 sentinel=blocked seen=96 stalled=false elapsed_ms=139 resumed=4
+PRESSURE queue=lite limit=8388608 sentinel=blocked seen=96 stalled=false elapsed_ms=147 resumed=4
+PRESSURE queue=standard limit=8388608 sentinel=blocked seen=96 stalled=false elapsed_ms=143 resumed=4
+PRESSURE queue=lite limit=8388608 sentinel=blocked seen=96 stalled=false elapsed_ms=166 resumed=4
+PRESSURE queue=standard limit=8388608 sentinel=blocked seen=96 stalled=false elapsed_ms=141 resumed=4
+PRESSURE queue=lite limit=8388608 sentinel=blocked seen=96 stalled=false elapsed_ms=146 resumed=4
+bin/nested-read-safe: OK
+2.3 5 4096 3 read-safe 0 True
+/data/workspaces/wide/leaf/bin/fault-base: OK
+FAULT queue=standard version=base delivered=0 retry=1000 injected=1
+bin/fault-read-safe: OK
+FAULT queue=standard version=read-safe delivered=120 retry=1000 injected=1
+/data/workspaces/wide/leaf/bin/fault-base: OK
+FAULT queue=lite version=base delivered=0 retry=1000 injected=1
+bin/fault-read-safe: OK
+FAULT queue=lite version=read-safe delivered=120 retry=1000 injected=1
+/data/workspaces/wide/leaf/bin/fault-base: OK
+FAULT queue=standard version=base delivered=0 retry=1000 injected=1
+bin/fault-read-safe: OK
+FAULT queue=standard version=read-safe delivered=120 retry=1000 injected=1
+/data/workspaces/wide/leaf/bin/fault-base: OK
+FAULT queue=lite version=base delivered=0 retry=1000 injected=1
+bin/fault-read-safe: OK
+FAULT queue=lite version=read-safe delivered=120 retry=1000 injected=1
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  /data/workspaces/wide/leaf/read.patch
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+1e834af544e58c4eaaf6a78a2dd6c8c628692ac8ee6cfdae7a407d22e9590b4d  bin/encoding-opt
+encodings::logical::list::tests::test_jumbo_list: test
+encodings::physical::binary::tests::test_jumbo_string: test
+2026-12-13T07:27:00Z

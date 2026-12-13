@@ -1,0 +1,33 @@
+2026-12-13T07:44:13Z
+59c55c45f160f9265f239994e9697703c074fbfa85e61345f535c796469965fb  /private/tmp/lance-wide.KGL4jzxk/bench/decoder_fault.rs
+9a4fde7c98be180ac8d85e3934a12957e38775235a0d8fcddaced51c2ca322f6  /private/tmp/lance-wide.KGL4jzxk/bench/decoder_fault.sh
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  $HOME/.t3/scratch/2026-12-12-issue-a-s-2024-vllm-34a9dc8f/lance-11897-implementation/patches/read.patch
+ rust/lance-file/src/reader.rs | 80 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 80 insertions(+)
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+790c0c1e86763876bf73dc04766e3bbec6e9cd9d6913545f08a7f335cdd0d83e  rust/lance-file/src/reader.rs
+3da7a6d05b615e55ffaf137109492d93d08239afbf25e25afffaed5ef9aaacc5  rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+cargo nextest run --cargo-profile ci --locked -p lance-file --lib --test-threads 1 --no-fail-fast --success-output final -E test\(test_injected_miniblock_decode_fault_and_retry\) 
+    FAULT_CHUNK 9000
+    DECODE_FAULT V2_1 84049920 9175040 1 20971520
+    FAULT_CHUNK 9000
+    DECODE_FAULT V2_2 84049920 9175040 1 20971520
+    FAULT_CHUNK 9000
+    DECODE_FAULT V2_3 84049920 9175040 1 20971520
+2026-12-13T07:44:58Z
+ .../src/encodings/logical/primitive.rs             | 18 ++---
+ .../src/encodings/logical/primitive/field.rs       |  3 +
+ .../encodings/logical/primitive/fullzip_decode.rs  |  3 +-
+ rust/lance-file/src/reader.rs                      | 80 ++++++++++++++++++++++
+ 4 files changed, 88 insertions(+), 16 deletions(-)
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+790c0c1e86763876bf73dc04766e3bbec6e9cd9d6913545f08a7f335cdd0d83e  rust/lance-file/src/reader.rs
+2b4b8e0a53eecf8f21684b477d59deadd26dc1f6be37d84b3bf92a430ffb442c  rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+cargo nextest run --cargo-profile ci --locked -p lance-file --lib --test-threads 1 --no-fail-fast --success-output final -E test\(test_injected_miniblock_decode_fault_and_retry\) 
+    FAULT_CHUNK 9000
+    DECODE_FAULT V2_1 84049920 9175040 1 20971520
+    FAULT_CHUNK 9000
+    DECODE_FAULT V2_2 84049920 9175040 1 20971520
+    FAULT_CHUNK 9000
+    DECODE_FAULT V2_3 84049920 9175040 1 20971520
+2026-12-13T07:45:47Z

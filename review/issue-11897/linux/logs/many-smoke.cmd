@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( python3 -u many_run.py --tag smoke --seeds 11 --writers base --readers base --reps 0 2>&1 |tee logs/many/smoke.log ); date -u +%FT%TZ

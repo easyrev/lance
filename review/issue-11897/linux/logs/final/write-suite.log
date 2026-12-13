@@ -1,0 +1,1233 @@
+   Compiling lance-jsonb v16.0.0-beta.15 (/data/workspaces/wide/final-checks/write/rust/lance-jsonb)
+   Compiling lance-derive v16.0.0-beta.15 (/data/workspaces/wide/final-checks/write/rust/lance-derive)
+   Compiling lance-bitpacking v16.0.0-beta.15 (/data/workspaces/wide/final-checks/write/rust/compression/bitpacking)
+   Compiling fsst v16.0.0-beta.15 (/data/workspaces/wide/final-checks/write/rust/compression/fsst)
+   Compiling lance-datagen v16.0.0-beta.15 (/data/workspaces/wide/final-checks/write/rust/lance-datagen)
+   Compiling lance-arrow v16.0.0-beta.15 (/data/workspaces/wide/final-checks/write/rust/lance-arrow)
+   Compiling lance-core v16.0.0-beta.15 (/data/workspaces/wide/final-checks/write/rust/lance-core)
+   Compiling lance-testing v16.0.0-beta.15 (/data/workspaces/wide/final-checks/write/rust/lance-testing)
+   Compiling lance-namespace v16.0.0-beta.15 (/data/workspaces/wide/final-checks/write/rust/lance-namespace)
+   Compiling lance-io v16.0.0-beta.15 (/data/workspaces/wide/final-checks/write/rust/lance-io)
+   Compiling lance-encoding v16.0.0-beta.15 (/data/workspaces/wide/final-checks/write/rust/lance-encoding)
+   Compiling lance-file v16.0.0-beta.15 (/data/workspaces/wide/final-checks/write/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 1m 39s
+────────────
+ Nextest run ID a6c1dcfb-a5a5-4bab-9f75-e25a4197c487 with nextest profile: default
+    Starting 1211 tests across 1 binary (1 test skipped)
+        PASS [   0.014s] (   1/1211) lance-file compatibility_tests::fsl::all_null_fsl_children_keep_valid_rows::case_3_stable_v2_1
+        PASS [   0.014s] (   2/1211) lance-file compatibility_tests::fsl::all_null_fsl_children_keep_valid_rows::case_1_planar_dense
+        PASS [   0.014s] (   3/1211) lance-file compatibility_tests::fsl::chunked_fsl_leaf_roundtrip::case_01_flat
+        PASS [   0.015s] (   4/1211) lance-file compatibility_tests::fsl::chunked_fsl_leaf_roundtrip::case_02_out_of_line
+        PASS [   0.015s] (   5/1211) lance-file compatibility_tests::fsl::all_null_fsl_children_keep_valid_rows::case_4_stable_v2_2
+        PASS [   0.016s] (   6/1211) lance-file compatibility_tests::fsl::all_null_fsl_children_keep_valid_rows::case_2_planar_sparse
+        PASS [   0.012s] (   7/1211) lance-file compatibility_tests::fsl::chunked_fsl_leaf_roundtrip::case_07_rle_range
+        PASS [   0.012s] (   8/1211) lance-file compatibility_tests::fsl::chunked_fsl_leaf_roundtrip::case_06_rle
+        PASS [   0.013s] (   9/1211) lance-file compatibility_tests::fsl::chunked_fsl_leaf_roundtrip::case_03_out_of_line_range
+        PASS [   0.013s] (  10/1211) lance-file compatibility_tests::fsl::chunked_fsl_leaf_roundtrip::case_05_inline_range
+        PASS [   0.012s] (  11/1211) lance-file compatibility_tests::fsl::chunked_fsl_leaf_roundtrip::case_08_byte_stream_split
+        PASS [   0.014s] (  12/1211) lance-file compatibility_tests::fsl::chunked_fsl_leaf_roundtrip::case_04_inline
+        PASS [   0.011s] (  13/1211) lance-file compatibility_tests::fsl::chunked_shifted_fsl_fixture_roundtrip::case_1_single
+        PASS [   0.012s] (  14/1211) lance-file compatibility_tests::fsl::chunked_fsl_leaf_roundtrip::case_10_general_rle
+        PASS [   0.013s] (  15/1211) lance-file compatibility_tests::fsl::chunked_fsl_leaf_roundtrip::case_11_general_inline_range
+        PASS [   0.014s] (  16/1211) lance-file compatibility_tests::fsl::chunked_fsl_leaf_roundtrip::case_12_general_inline
+        PASS [   0.013s] (  17/1211) lance-file compatibility_tests::fsl::chunked_shifted_fsl_fixture_roundtrip::case_2_nested_validity
+        PASS [   0.016s] (  18/1211) lance-file compatibility_tests::fsl::chunked_fsl_leaf_roundtrip::case_09_alp
+        PASS [   0.009s] (  19/1211) lance-file compatibility_tests::fsl::dense_fixed_fsl_zipped_buffer_size::case_2_truncated
+        PASS [   0.015s] (  20/1211) lance-file compatibility_tests::fsl::chunked_shifted_fsl_fixture_roundtrip::case_4_blocks_and_remainder
+        PASS [   0.015s] (  21/1211) lance-file compatibility_tests::fsl::chunked_shifted_fsl_fixture_roundtrip::case_3_sparse
+        PASS [   0.013s] (  22/1211) lance-file compatibility_tests::fsl::dense_chunked_fsl_inside_variable_list_counts_values
+        PASS [   0.012s] (  23/1211) lance-file compatibility_tests::fsl::dense_fixed_fsl_zipped_buffer_size::case_1_padded
+        PASS [   0.012s] (  24/1211) lance-file compatibility_tests::fsl::dense_zipped_fsl_with_visible_null_rows::case_1_fixed
+        PASS [   0.015s] (  25/1211) lance-file compatibility_tests::fsl::dense_zipped_fsl_with_visible_null_rows::case_2_variable
+        PASS [   0.017s] (  26/1211) lance-file compatibility_tests::fsl::fsl_miniblock_writer_codecs::case_5_alp_multi_segment
+        PASS [   0.029s] (  27/1211) lance-file compatibility_tests::fsl::fsl_miniblock_writer_codecs::case_1_rle_dense
+        PASS [   0.011s] (  28/1211) lance-file compatibility_tests::fsl::fsl_miniblock_writer_flat_fallback::case_1_rle_framing
+        PASS [   0.032s] (  29/1211) lance-file compatibility_tests::fsl::fsl_miniblock_writer_codecs::case_2_rle_sparse
+        PASS [   0.038s] (  30/1211) lance-file compatibility_tests::fsl::fsl_miniblock_writer_codecs::case_3_rle_nullable_items
+        PASS [   0.041s] (  31/1211) lance-file compatibility_tests::fsl::fsl_miniblock_writer_codecs::case_4_alp
+        PASS [   0.014s] (  32/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_explicit_codec::case_1_none
+        PASS [   0.017s] (  33/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_explicit_codec::case_2_lz4
+        PASS [   0.037s] (  34/1211) lance-file compatibility_tests::fsl::fsl_miniblock_writer_codecs::case_6_general_byte_stream_split
+        PASS [   0.026s] (  35/1211) lance-file compatibility_tests::fsl::fsl_miniblock_writer_flat_fallback::case_2_alp_unsupported_chunk
+        PASS [   0.016s] (  36/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_explicit_codec::case_4_axis_delta
+        PASS [   0.022s] (  37/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_explicit_codec::case_3_zstd
+        PASS [   0.015s] (  38/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_inline_inside_variable_list::case_1_dense
+        PASS [   0.014s] (  39/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_inline_inside_variable_list::case_2_sparse_without_omitted_vectors
+        PASS [   0.022s] (  40/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_inside_variable_list
+        PASS [   0.022s] (  41/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_keeps_dictionary_precedence
+        PASS [   0.025s] (  42/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_layouts::case_1_u8_narrow
+        PASS [   0.015s] (  43/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_layouts::case_2_i8_padded
+        PASS [   0.016s] (  44/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_layouts::case_3_u16_nested
+        PASS [   0.018s] (  45/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_layouts::case_5_u32_raw_tail
+        PASS [   0.018s] (  46/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_layouts::case_4_i16_chunked
+        PASS [   0.018s] (  47/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_layouts::case_6_i32_padded_tail
+        PASS [   0.018s] (  48/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_layouts::case_7_u64_raw_tail_on_tie
+        PASS [   0.026s] (  49/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_layouts::case_8_i64_wide
+        PASS [   0.018s] (  50/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_nulls::case_1_dense_zipped
+        PASS [   0.020s] (  51/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_nulls::case_2_dense_chunked
+        PASS [   0.028s] (  52/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_nulls::case_3_sparse_compact
+        PASS [   0.025s] (  53/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_nulls::case_4_sparse_nested_compact
+        PASS [   0.025s] (  54/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_nulls::case_5_sparse_nested_valid_high_bit
+        PASS [   0.017s] (  55/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_preserves_pcodec_type_error
+        PASS [   0.015s] (  56/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_sparse_wide_pixels::case_1_u8_auto
+        PASS [   0.032s] (  57/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_nulls::case_6_sparse_narrow
+        PASS [   0.018s] (  58/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_sparse_wide_pixels::case_3_u8_forced_chunked
+        PASS [   0.016s] (  59/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_wide_chunks::case_1_zero_rle
+        PASS [   0.041s] (  60/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_sparse_wide_pixels::case_2_u16_auto
+        PASS [   0.011s] (  61/1211) lance-file compatibility_tests::fsl::rejects_damaged_fsl_inline_segment::case_1_ill_formed_width
+        PASS [   0.021s] (  62/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_wide_chunks::case_2_negative_outlier_inline
+        PASS [   0.012s] (  63/1211) lance-file compatibility_tests::fsl::rejects_damaged_fsl_inline_segment::case_2_truncated
+        PASS [   0.011s] (  64/1211) lance-file compatibility_tests::fsl::rejects_damaged_fsl_inline_segment::case_3_extra
+        PASS [   0.011s] (  65/1211) lance-file compatibility_tests::fsl::rejects_damaged_shifted_fsl_chunk::case_1_truncated
+        PASS [   0.012s] (  66/1211) lance-file compatibility_tests::fsl::rejects_damaged_shifted_fsl_chunk::case_3_padding
+        PASS [   0.012s] (  67/1211) lance-file compatibility_tests::fsl::rejects_damaged_shifted_fsl_chunk::case_2_extra
+        PASS [   0.009s] (  68/1211) lance-file compatibility_tests::fsl::rejects_damaged_shifted_fsl_row::case_1_wrong_width
+        PASS [   0.010s] (  69/1211) lance-file compatibility_tests::fsl::rejects_fixed_addressing_with_outer_general
+        PASS [   0.010s] (  70/1211) lance-file compatibility_tests::fsl::rejects_fsl_dimensions_that_disagree_with_field
+        PASS [   0.012s] (  71/1211) lance-file compatibility_tests::fsl::rejects_damaged_shifted_fsl_row::case_2_padding
+        PASS [   0.010s] (  72/1211) lance-file compatibility_tests::fsl::rejects_invalid_shifted_fsl_chunk_descriptor::case_3_bare
+        PASS [   0.011s] (  73/1211) lance-file compatibility_tests::fsl::rejects_invalid_shifted_fsl_chunk_descriptor::case_1_general_leaf
+        PASS [   0.011s] (  74/1211) lance-file compatibility_tests::fsl::rejects_invalid_shifted_fsl_chunk_descriptor::case_2_outer_general
+        PASS [   0.010s] (  75/1211) lance-file compatibility_tests::fsl::rejects_invalid_shifted_fsl_chunk_descriptor::case_6_window_past_word
+        PASS [   0.010s] (  76/1211) lance-file compatibility_tests::fsl::rejects_invalid_shifted_fsl_chunk_descriptor::case_5_zero_width
+        PASS [   0.010s] (  77/1211) lance-file compatibility_tests::fsl::rejects_invalid_shifted_fsl_chunk_descriptor::case_4_zero_shift
+        PASS [   0.243s] (  78/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_file_size::case_2_sparse_vocabulary_128k
+        PASS [   0.010s] (  79/1211) lance-file compatibility_tests::fsl::rejects_non_leaf_codec_inside_chunked_fsl::case_1_dictionary
+        PASS [   0.011s] (  80/1211) lance-file compatibility_tests::fsl::rejects_invalid_shifted_fsl_chunk_descriptor::case_8_invalid_width
+        PASS [   0.011s] (  81/1211) lance-file compatibility_tests::fsl::rejects_invalid_shifted_fsl_chunk_descriptor::case_7_overflowing_widths
+        PASS [   0.009s] (  82/1211) lance-file compatibility_tests::fsl::rejects_non_leaf_codec_inside_chunked_fsl::case_3_fsst
+        PASS [   0.010s] (  83/1211) lance-file compatibility_tests::fsl::rejects_non_leaf_codec_inside_chunked_fsl::case_2_variable
+        PASS [   0.009s] (  84/1211) lance-file compatibility_tests::fsl::rejects_non_leaf_codec_inside_chunked_fsl::case_4_packed_struct
+        PASS [   0.009s] (  85/1211) lance-file compatibility_tests::fsl::rejects_non_leaf_codec_inside_chunked_fsl::case_5_variable_packed_struct
+        PASS [   0.009s] (  86/1211) lance-file compatibility_tests::fsl::rejects_non_leaf_codec_inside_chunked_fsl::case_9_pcodec
+        PASS [   0.009s] (  87/1211) lance-file compatibility_tests::fsl::rejects_non_leaf_codec_inside_chunked_fsl::case_8_axis_delta
+        PASS [   0.011s] (  88/1211) lance-file compatibility_tests::fsl::rejects_non_leaf_codec_inside_chunked_fsl::case_7_delta
+        PASS [   0.011s] (  89/1211) lance-file compatibility_tests::fsl::rejects_non_leaf_codec_inside_chunked_fsl::case_6_range
+        PASS [   0.010s] (  90/1211) lance-file compatibility_tests::fsl::rejects_overflowing_fsl_zip_descriptor::case_1_dimension_overflow
+        PASS [   0.009s] (  91/1211) lance-file compatibility_tests::fsl::rejects_shifted_fsl_inside_outer_general_row_frame
+        PASS [   0.010s] (  92/1211) lance-file compatibility_tests::fsl::rejects_overflowing_fsl_zip_descriptor::case_2_packed_bytes_overflow
+        PASS [   0.010s] (  93/1211) lance-file compatibility_tests::fsl::rejects_overflowing_fsl_zip_descriptor::case_3_row_width_overflow
+        PASS [   0.011s] (  94/1211) lance-file compatibility_tests::fsl::rejects_wrong_fsl_zipped_address_width::case_1_zero
+        PASS [   0.012s] (  95/1211) lance-file compatibility_tests::fsl::rejects_wrong_fsl_zipped_address_width::case_2_unaligned
+        PASS [   0.012s] (  96/1211) lance-file compatibility_tests::fsl::rejects_wrong_fsl_zipped_address_width::case_3_wrong
+        PASS [   0.304s] (  97/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_file_size::case_1_vocabulary_128k
+        PASS [   0.023s] (  98/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_clears_dirty_nulls::case_3_zipped_leaf_nulls
+        PASS [   0.025s] (  99/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_clears_dirty_nulls::case_4_zipped_nested_nulls
+        PASS [   0.043s] ( 100/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_clears_dirty_nulls::case_1_chunked_leaf_nulls
+        PASS [   0.032s] ( 101/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_clears_dirty_nulls::case_7_sparse_narrow
+        PASS [   0.049s] ( 102/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_clears_dirty_nulls::case_5_sparse_rows
+        PASS [   0.034s] ( 103/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_clears_dirty_nulls::case_8_dense_row_nulls
+        PASS [   0.044s] ( 104/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_clears_dirty_nulls::case_6_sparse_nested
+        PASS [   0.023s] ( 105/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_01_u16
+        PASS [   0.032s] ( 106/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_compares_alp::case_2_half_precision_prefers_shifted
+        PASS [   0.028s] ( 107/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_02_u32_bf16_window
+        PASS [   0.041s] ( 108/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_compares_alp::case_1_decimal_values_prefer_alp
+        PASS [   0.118s] ( 109/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_clears_dirty_nulls::case_2_chunked_nested_nulls
+        PASS [   0.023s] ( 110/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_06_dimension_512
+        PASS [   0.029s] ( 111/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_05_dimension_1
+        PASS [   0.041s] ( 112/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_03_u32_fp16_window
+        PASS [   0.036s] ( 113/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_04_u64
+        PASS [   0.022s] ( 114/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_07_dimension_768
+        PASS [   0.426s] ( 115/1211) lance-file compatibility_tests::fsl::integer_fsl_writer_file_size::case_3_high_entropy
+        PASS [   0.022s] ( 116/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_08_dimension_1024
+        PASS [   0.022s] ( 117/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_09_dimension_1025
+        PASS [   0.021s] ( 118/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_11_dimension_2048
+        PASS [   0.022s] ( 119/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_10_dimension_1536
+        PASS [   0.021s] ( 120/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_14_forced_chunked
+        PASS [   0.025s] ( 121/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_12_dimension_3072
+        PASS [   0.025s] ( 122/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_13_nested
+        PASS [   0.017s] ( 123/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_preserves_float_bits::case_1_chunked
+        PASS [   0.032s] ( 124/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_15_forced_zipped
+        PASS [   0.013s] ( 125/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_selection::case_1_three_bits_saved
+        PASS [   0.015s] ( 126/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_preserves_float_bits::case_3_auto_nested
+        PASS [   0.013s] ( 127/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_selection::case_2_no_trailing_zeros
+        PASS [   0.021s] ( 128/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_preserves_float_bits::case_2_zipped
+        PASS [   0.036s] ( 129/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_layouts::case_16_forced_zipped_nested
+        PASS [   0.013s] ( 130/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_selection::case_4_explicit_none
+        PASS [   0.015s] ( 131/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_selection::case_3_explicit_zstd
+        PASS [   0.014s] ( 132/1211) lance-file compatibility_tests::fsl::shifted_fsl_writer_selection::case_5_default
+        PASS [   0.012s] ( 133/1211) lance-file compatibility_tests::fsl::sparse_chunked_fsl_with_all_null_leaf
+        PASS [   0.013s] ( 134/1211) lance-file compatibility_tests::fsl::sparse_structural_fsl_ancestor_of_fsl_value::case_1_schema_ancestor
+        PASS [   0.011s] ( 135/1211) lance-file compatibility_tests::fsl::sparse_structural_fsl_ancestor_of_fsl_value::case_2_extra_structural_dimension
+        PASS [   0.009s] ( 136/1211) lance-file compatibility_tests::fsl::stable_files_reject_shifted_bitpacking::case_1_v2_1
+        PASS [   0.009s] ( 137/1211) lance-file compatibility_tests::fsl::stable_files_reject_shifted_bitpacking::case_2_v2_2
+        PASS [   0.012s] ( 138/1211) lance-file compatibility_tests::fsl::stable_files_reject_16_bit_byte_stream_split::case_1_v2_1
+        PASS [   0.012s] ( 139/1211) lance-file compatibility_tests::fsl::stable_files_reject_16_bit_byte_stream_split::case_2_v2_2
+        PASS [   0.009s] ( 140/1211) lance-file compatibility_tests::fsl::stable_wire_fixed_size_lists::case_1_v2_1::compressed_2_true
+        PASS [   0.009s] ( 141/1211) lance-file compatibility_tests::fsl::stable_wire_fixed_size_lists::case_2_v2_2::compressed_2_true
+        PASS [   0.012s] ( 142/1211) lance-file compatibility_tests::fsl::stable_wire_fixed_size_lists::case_1_v2_1::compressed_1_false
+        PASS [   0.011s] ( 143/1211) lance-file compatibility_tests::fsl::stable_wire_fixed_size_lists::case_2_v2_2::compressed_1_false
+        PASS [   0.021s] ( 144/1211) lance-file compatibility_tests::fsl::stable_integer_fsl_writer_bytes::case_2_v2_2
+        PASS [   0.023s] ( 145/1211) lance-file compatibility_tests::fsl::stable_integer_fsl_writer_bytes::case_1_v2_1
+        PASS [   0.013s] ( 146/1211) lance-file compatibility_tests::fsl::zipped_fsl_leaf_roundtrip::case_2_raw_tie
+        PASS [   0.015s] ( 147/1211) lance-file compatibility_tests::fsl::zipped_fsl_leaf_roundtrip::case_1_sparse_nested_padded
+        PASS [   0.013s] ( 148/1211) lance-file compatibility_tests::fsl::zipped_fsl_leaf_roundtrip::case_4_two_full_blocks
+        PASS [   0.014s] ( 149/1211) lance-file compatibility_tests::fsl::zipped_fsl_leaf_roundtrip::case_3_multiple_padded_rows
+        PASS [   0.018s] ( 150/1211) lance-file compatibility_tests::fsl::zipped_fsl_leaf_roundtrip::case_5_general_dense
+        PASS [   0.019s] ( 151/1211) lance-file compatibility_tests::fsl::zipped_fsl_leaf_roundtrip::case_6_general_sparse
+        PASS [   0.011s] ( 152/1211) lance-file compatibility_tests::fsl::zipped_shifted_fsl_fixture_roundtrip::case_1_single
+        PASS [   0.014s] ( 153/1211) lance-file compatibility_tests::fsl::zipped_fsl_values_inside_variable_lists::case_1_dense_fixed
+        PASS [   0.015s] ( 154/1211) lance-file compatibility_tests::fsl::zipped_fsl_values_inside_variable_lists::case_3_sparse_fixed
+        PASS [   0.015s] ( 155/1211) lance-file compatibility_tests::fsl::zipped_fsl_values_inside_variable_lists::case_2_dense_variable
+        PASS [   0.016s] ( 156/1211) lance-file compatibility_tests::fsl::zipped_shifted_fsl_fixture_roundtrip::case_2_nested_validity
+        PASS [   0.015s] ( 157/1211) lance-file compatibility_tests::fsl::zipped_shifted_fsl_fixture_roundtrip::case_4_full_blocks
+        PASS [   0.019s] ( 158/1211) lance-file compatibility_tests::fsl::zipped_shifted_fsl_fixture_roundtrip::case_3_blocks_and_remainder
+        PASS [   0.017s] ( 159/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_1_v2_1::data_type_1_DataType__Utf8::variable_lengths_1_false
+        PASS [   0.015s] ( 160/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_1_v2_1::data_type_2_DataType__LargeUtf8::variable_lengths_1_false
+        PASS [   0.015s] ( 161/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_1_v2_1::data_type_1_DataType__Utf8::variable_lengths_2_true
+        PASS [   0.017s] ( 162/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_1_v2_1::data_type_3_DataType__Binary::variable_lengths_1_false
+        PASS [   0.018s] ( 163/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_1_v2_1::data_type_2_DataType__LargeUtf8::variable_lengths_2_true
+        PASS [   0.017s] ( 164/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_1_v2_1::data_type_4_DataType__LargeBinary::variable_lengths_1_false
+        PASS [   0.017s] ( 165/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_2_v2_2::data_type_1_DataType__Utf8::variable_lengths_1_false
+        PASS [   0.017s] ( 166/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_1_v2_1::data_type_4_DataType__LargeBinary::variable_lengths_2_true
+        PASS [   0.020s] ( 167/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_1_v2_1::data_type_3_DataType__Binary::variable_lengths_2_true
+        PASS [   0.017s] ( 168/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_2_v2_2::data_type_1_DataType__Utf8::variable_lengths_2_true
+        PASS [   0.017s] ( 169/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_2_v2_2::data_type_2_DataType__LargeUtf8::variable_lengths_1_false
+        PASS [   0.016s] ( 170/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_2_v2_2::data_type_3_DataType__Binary::variable_lengths_2_true
+        PASS [   0.015s] ( 171/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_2_v2_2::data_type_4_DataType__LargeBinary::variable_lengths_1_false
+        PASS [   0.018s] ( 172/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_2_v2_2::data_type_3_DataType__Binary::variable_lengths_1_false
+        PASS [   0.018s] ( 173/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_2_v2_2::data_type_2_DataType__LargeUtf8::variable_lengths_2_true
+        PASS [   0.018s] ( 174/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_2_v2_2::data_type_4_DataType__LargeBinary::variable_lengths_2_true
+        PASS [   0.018s] ( 175/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_3_v2_3::data_type_1_DataType__Utf8::variable_lengths_1_false
+        PASS [   0.017s] ( 176/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_3_v2_3::data_type_2_DataType__LargeUtf8::variable_lengths_1_false
+        PASS [   0.016s] ( 177/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_3_v2_3::data_type_3_DataType__Binary::variable_lengths_1_false
+        PASS [   0.019s] ( 178/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_3_v2_3::data_type_1_DataType__Utf8::variable_lengths_2_true
+        PASS [   0.018s] ( 179/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_3_v2_3::data_type_2_DataType__LargeUtf8::variable_lengths_2_true
+        PASS [   0.011s] ( 180/1211) lance-file compatibility_tests::planar_writer_rejects_blob_v1
+        PASS [   0.020s] ( 181/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_3_v2_3::data_type_4_DataType__LargeBinary::variable_lengths_1_false
+        PASS [   0.022s] ( 182/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_3_v2_3::data_type_3_DataType__Binary::variable_lengths_2_true
+        PASS [   0.019s] ( 183/1211) lance-file compatibility_tests::generic_offsets_are_gated_by_file_version::case_3_v2_3::data_type_4_DataType__LargeBinary::variable_lengths_2_true
+        PASS [   0.025s] ( 184/1211) lance-file compatibility_tests::planar_planes_roundtrip_across_pages_and_reject_stable_envelopes
+        PASS [   0.029s] ( 185/1211) lance-file compatibility_tests::v2_0_embedded_writer_and_reader_are_wire_compatible
+        PASS [   0.029s] ( 186/1211) lance-file compatibility_tests::v1_writer_and_reader_are_wire_compatible
+        PASS [   0.047s] ( 187/1211) lance-file compatibility_tests::stable_current_writer_and_reader_are_wire_compatible::case_2_v2_1
+        PASS [   0.014s] ( 188/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_1::read_batch_bytes_1_1::batches_per_file_1_1
+        PASS [   0.045s] ( 189/1211) lance-file compatibility_tests::stable_current_writer_and_reader_are_wire_compatible::case_3_v2_2
+        PASS [   0.016s] ( 190/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_1::read_batch_bytes_1_1::batches_per_file_2_2
+        PASS [   0.045s] ( 191/1211) lance-file compatibility_tests::v2_3_output_is_deterministic_within_the_current_revision
+        PASS [   0.013s] ( 192/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_1::read_batch_bytes_2_16_1024_1024::batches_per_file_1_1
+        PASS [   0.012s] ( 193/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_2::read_batch_bytes_1_1::batches_per_file_1_1
+        PASS [   0.013s] ( 194/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_1::read_batch_bytes_2_16_1024_1024::batches_per_file_2_2
+        PASS [   0.014s] ( 195/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_2::read_batch_bytes_1_1::batches_per_file_2_2
+        PASS [   0.013s] ( 196/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_2::read_batch_bytes_2_16_1024_1024::batches_per_file_1_1
+        PASS [   0.013s] ( 197/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_2::read_batch_bytes_2_16_1024_1024::batches_per_file_2_2
+        PASS [   0.012s] ( 198/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_3::read_batch_bytes_1_1::batches_per_file_1_1
+        PASS [   0.013s] ( 199/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_3::read_batch_bytes_1_1::batches_per_file_2_2
+        PASS [   0.012s] ( 200/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_3::read_batch_bytes_2_16_1024_1024::batches_per_file_1_1
+        PASS [   0.014s] ( 201/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_3::read_batch_bytes_2_16_1024_1024::batches_per_file_2_2
+        PASS [   0.014s] ( 202/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_4::read_batch_bytes_1_1::batches_per_file_1_1
+        PASS [   0.014s] ( 203/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_4::read_batch_bytes_2_16_1024_1024::batches_per_file_1_1
+        PASS [   0.016s] ( 204/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_4::read_batch_bytes_1_1::batches_per_file_2_2
+        PASS [   0.015s] ( 205/1211) lance-file concat::tests::concat_preserves_values_and_schema_with_bounded_reads::case_4::read_batch_bytes_2_16_1024_1024::batches_per_file_2_2
+        PASS [   0.011s] ( 206/1211) lance-file concat::tests::concat_writes_relocated_metadata_and_reuses_single_input
+        PASS [   0.015s] ( 207/1211) lance-file concat::tests::concat_streams_non_monotonic_page_buffers
+        PASS [   0.010s] ( 208/1211) lance-file concat::tests::data_file_parts_overlap_payload_reads_and_keep_input_order
+        PASS [   0.010s] ( 209/1211) lance-file concat::tests::data_file_parts_reject_overlapping_blob_leases_before_output
+        PASS [   0.009s] ( 210/1211) lance-file concat::tests::incompatible_column_buffers_and_incomplete_metadata_are_rejected
+        PASS [   0.010s] ( 211/1211) lance-file concat::tests::legacy_input_is_unsupported_without_creating_output
+        PASS [   0.008s] ( 212/1211) lance-file datatypes::tests::test_clustering_key_roundtrip
+        PASS [   0.011s] ( 213/1211) lance-file concat::tests::unsupported_does_not_create_output
+        PASS [   0.010s] ( 214/1211) lance-file datatypes::tests::test_reconstruct_deep_nested_schema
+        PASS [   0.012s] ( 215/1211) lance-file concat::tests::missing_and_corrupt_inputs_are_errors_without_output
+        PASS [   0.006s] ( 216/1211) lance-file datatypes::tests::test_reconstruct_schema_reports_missing_parent
+        PASS [   0.007s] ( 217/1211) lance-file datatypes::tests::test_reconstruct_schema_preserves_legacy_duplicate_id_match
+        PASS [   0.006s] ( 218/1211) lance-file datatypes::tests::test_schema_rejects_container_without_child
+        PASS [   0.006s] ( 219/1211) lance-file datatypes::tests::test_schema_metadata
+        PASS [   0.007s] ( 220/1211) lance-file datatypes::tests::test_schema_rejects_fixed_size_list_without_size
+        PASS [   0.007s] ( 221/1211) lance-file datatypes::tests::test_schema_rejects_unsupported_logical_type
+        PASS [   0.007s] ( 222/1211) lance-file datatypes::tests::test_schema_set_ids
+        PASS [   0.139s] ( 223/1211) lance-file compatibility_tests::stable_current_writer_and_reader_are_wire_compatible::case_1_v2_0
+        PASS [   0.034s] ( 224/1211) lance-file datatypes::tests::test_reconstruct_wide_nested_schema
+        PASS [   0.008s] ( 225/1211) lance-file io::tests::test_submit_request_or_sync_mixed_empty_range_at_eof
+        PASS [   0.038s] ( 226/1211) lance-file io::tests::test_lance_encodings_io_enables_cloud_burst_coalescing
+        PASS [   0.033s] ( 227/1211) lance-file io::tests::test_submit_request_or_sync_enforces_backpressure_when_consumer_paused
+        PASS [   0.010s] ( 228/1211) lance-file raw_section::covering_metadata_tests::test_cmo_alignment_padding_and_truncated_cmo_rejection
+        PASS [   0.017s] ( 229/1211) lance-file raw_section::covering_metadata_tests::test_covering_fullzip_zero_duplicate_metadata_gets
+        PASS [   0.012s] ( 230/1211) lance-file raw_section::covering_metadata_tests::test_default_no_retain_and_clear_retained_column_metadata
+        PASS [   0.016s] ( 231/1211) lance-file raw_section::covering_metadata_tests::test_short_probe_partial_column_metadata_suffix_and_budget_fallback
+        PASS [   0.008s] ( 232/1211) lance-file raw_section::covering_metadata_tests::test_zero_column_metadata_bridge_across_versions_and_padding
+        PASS [   0.010s] ( 233/1211) lance-file raw_section::tests::test_active_gbo_stream_rejects_writes_without_mutating_state
+        PASS [   0.009s] ( 234/1211) lance-file raw_section::tests::test_advisory_hint_guards_and_single_lease_fallback
+        PASS [   0.009s] ( 235/1211) lance-file raw_section::tests::test_corrupt_footer_gbo_descriptor_and_unbudgeted_cap_boundaries
+        PASS [   0.007s] ( 236/1211) lance-file raw_section::tests::test_crc32c_standard_vector_and_lengths
+        PASS [   0.008s] ( 237/1211) lance-file raw_section::tests::test_public_file_writer_versions_and_stream_transitions
+        PASS [   0.013s] ( 238/1211) lance-file raw_section::tests::test_mixed_raw_gbo_and_arrow_covering_columns_single_file
+        PASS [   0.012s] ( 239/1211) lance-file raw_section::tests::test_public_file_writer_unusable_rejects_tail_and_stream
+        PASS [   0.007s] ( 240/1211) lance-file raw_section::tests::test_stream_write_failure_and_abandoned_stream_reject_finish
+        PASS [   0.008s] ( 241/1211) lance-file raw_section::tests::test_unknown_size_and_empty_or_truncated_files
+        PASS [   0.011s] ( 242/1211) lance-file raw_section::tests::test_zero_column_streamed_slab_and_tail_root_v2_2_compat
+        PASS [   0.026s] ( 243/1211) lance-file raw_section::tests::test_short_hint_fallback_never_reads_column_metadata
+        PASS [   0.016s] ( 244/1211) lance-file reader::binary_slices::tests::binary_slices_cached_location_rebinds_scope_and_separates_files_columns_rows
+        PASS [   0.016s] ( 245/1211) lance-file reader::blocking_list_tests::test_blocking_read_v2_0_list_items_across_pages::batch_size_2_7::strings_1_false
+        PASS [   0.040s] ( 246/1211) lance-file reader::blocking_list_tests::test_blocking_read_v2_0_list_items_across_pages::batch_size_1_1::strings_1_false
+        PASS [   0.025s] ( 247/1211) lance-file reader::blocking_list_tests::test_blocking_read_v2_0_list_items_across_pages::batch_size_2_7::strings_2_true
+        PASS [   0.013s] ( 248/1211) lance-file reader::blocking_list_tests::test_blocking_read_v2_0_list_items_across_pages::batch_size_3_100::strings_1_false
+        PASS [   0.050s] ( 249/1211) lance-file reader::blocking_list_tests::test_blocking_read_v2_0_list_items_across_pages::batch_size_1_1::strings_2_true
+        PASS [   0.020s] ( 250/1211) lance-file reader::blocking_list_tests::test_blocking_read_v2_0_list_items_across_pages::batch_size_3_100::strings_2_true
+        PASS [   0.192s] ( 251/1211) lance-file io::tests::test_split_range_reassembles
+        PASS [   0.007s] ( 252/1211) lance-file reader::chunked_read::tests::test_chunked_rejects_invalid_and_oversized_ranges_before_io
+        PASS [   0.052s] ( 253/1211) lance-file reader::chunked_read::tests::test_chunked_io_small_range_and_kill_switch
+        PASS [   0.017s] ( 254/1211) lance-file reader::observed_tail::tests::observed_width_agrees_with_decoded_strings::case_1_short::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.045s] ( 255/1211) lance-file reader::chunked_read::tests::test_chunked_scheduler_with_small_max_iop_size_physical_split
+        PASS [   0.017s] ( 256/1211) lance-file reader::observed_tail::tests::observed_width_agrees_with_decoded_strings::case_1_short::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.104s] ( 257/1211) lance-file reader::chunked_read::tests::test_chunked_io_propagates_error_and_rejects_short_read
+        PASS [   0.017s] ( 258/1211) lance-file reader::observed_tail::tests::observed_width_agrees_with_decoded_strings::case_2_one_long::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.016s] ( 259/1211) lance-file reader::observed_tail::tests::observed_width_agrees_with_decoded_strings::case_2_one_long::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.016s] ( 260/1211) lance-file reader::observed_tail::tests::observed_width_agrees_with_decoded_strings::case_3_unsupported::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.008s] ( 261/1211) lance-file reader::read_estimate::tests::total_bytes_counts_the_read_and_its_decoded_copy
+        PASS [   0.017s] ( 262/1211) lance-file reader::observed_tail::tests::observed_width_agrees_with_decoded_strings::case_3_unsupported::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.012s] ( 263/1211) lance-file reader::single_get::tests::test_fixed_size_list_struct_two_pages_falls_back_cleanly
+        PASS [   0.020s] ( 264/1211) lance-file reader::single_get::tests::test_fullzip_cache_does_not_pin_single_get_allocation
+        PASS [   0.015s] ( 265/1211) lance-file reader::single_get::tests::test_non_first_column_projection_full_and_indexed_metadata
+        PASS [   0.008s] ( 266/1211) lance-file reader::single_get::tests::test_single_get_index_exact_colocated
+        PASS [   0.007s] ( 267/1211) lance-file reader::single_get::tests::test_single_get_index_rejects_blob_column_buffer_and_struct
+        PASS [   0.008s] ( 268/1211) lance-file reader::single_get::tests::test_single_get_index_multi_page_wide_column_and_fast_reject
+        PASS [   0.008s] ( 269/1211) lance-file reader::single_get::tests::test_single_get_index_rejects_multi_partition_page
+        PASS [   0.009s] ( 270/1211) lance-file reader::single_get::tests::test_single_get_index_respects_max_span_and_gap
+        PASS [   0.008s] ( 271/1211) lance-file reader::single_get::tests::test_slice_encodings_io_detaches_subranges_and_bounds
+        PASS [   0.007s] ( 272/1211) lance-file reader::structural::any_envelope_tests::test_decode_any_envelope_matches_prost
+        PASS [   0.007s] ( 273/1211) lance-file reader::structural::any_envelope_tests::test_fetch_encoding_accepts_googleapis_and_short_type_urls
+        PASS [   0.013s] ( 274/1211) lance-file reader::tests::binary_slices_file_reader_crosses_pages_and_preserves_fallback::version_1_ConcreteFileVersion__V2_0::encoding_1_STRUCTURAL_ENCODING_MINIBLOCK
+        PASS [   0.365s] ( 275/1211) lance-file io::tests::test_large_read_iops::case_1_buffered
+        PASS [   0.013s] ( 276/1211) lance-file reader::tests::binary_slices_file_reader_crosses_pages_and_preserves_fallback::version_1_ConcreteFileVersion__V2_0::encoding_2_STRUCTURAL_ENCODING_FULLZIP
+        PASS [   0.013s] ( 277/1211) lance-file reader::tests::binary_slices_file_reader_crosses_pages_and_preserves_fallback::version_2_ConcreteFileVersion__V2_1::encoding_2_STRUCTURAL_ENCODING_FULLZIP
+        PASS [   0.014s] ( 278/1211) lance-file reader::tests::binary_slices_file_reader_crosses_pages_and_preserves_fallback::version_2_ConcreteFileVersion__V2_1::encoding_1_STRUCTURAL_ENCODING_MINIBLOCK
+        PASS [   0.014s] ( 279/1211) lance-file reader::tests::binary_slices_file_reader_crosses_pages_and_preserves_fallback::version_3_ConcreteFileVersion__V2_2::encoding_2_STRUCTURAL_ENCODING_FULLZIP
+        PASS [   0.014s] ( 280/1211) lance-file reader::tests::binary_slices_file_reader_crosses_pages_and_preserves_fallback::version_3_ConcreteFileVersion__V2_2::encoding_1_STRUCTURAL_ENCODING_MINIBLOCK
+        PASS [   0.245s] ( 281/1211) lance-file reader::chunked_read::tests::test_chunked_io_bounds_logical_concurrency_at_16
+        PASS [   0.011s] ( 282/1211) lance-file reader::tests::binary_slices_file_reader_uses_physical_column_row_domain
+        PASS [   0.014s] ( 283/1211) lance-file reader::tests::binary_slices_file_reader_crosses_pages_and_preserves_fallback::version_4_ConcreteFileVersion__V2_3::encoding_2_STRUCTURAL_ENCODING_FULLZIP
+        PASS [   0.015s] ( 284/1211) lance-file reader::tests::binary_slices_file_reader_crosses_pages_and_preserves_fallback::version_4_ConcreteFileVersion__V2_3::encoding_1_STRUCTURAL_ENCODING_MINIBLOCK
+        PASS [   0.011s] ( 285/1211) lance-file reader::tests::constant_list_leaves_across_pages
+        PASS [   0.010s] ( 286/1211) lance-file reader::tests::full_int8_dictionary_v2_2_roundtrip
+        PASS [   0.014s] ( 287/1211) lance-file reader::tests::repeated_variable_values_across_pages::data_type_2_DataType__LargeUtf8
+        PASS [   0.014s] ( 288/1211) lance-file reader::tests::repeated_variable_values_across_pages::data_type_1_DataType__Utf8
+        PASS [   0.014s] ( 289/1211) lance-file reader::tests::repeated_variable_values_across_pages::data_type_4_DataType__LargeBinary
+        PASS [   0.014s] ( 290/1211) lance-file reader::tests::repeated_variable_values_across_pages::data_type_3_DataType__Binary
+        PASS [   0.014s] ( 291/1211) lance-file reader::tests::sparse_file_writer_reader_scan_range_and_take_roundtrip::case_01
+        PASS [   0.017s] ( 292/1211) lance-file reader::tests::sparse_file_writer_reader_scan_range_and_take_roundtrip::case_02
+        PASS [   0.477s] ( 293/1211) lance-file io::tests::test_large_read_iops::case_2_direct_io
+        PASS [   0.014s] ( 294/1211) lance-file reader::tests::sparse_file_writer_reader_scan_range_and_take_roundtrip::case_04
+        PASS [   0.026s] ( 295/1211) lance-file reader::tests::sparse_file_writer_reader_scan_range_and_take_roundtrip::case_03
+        PASS [   0.016s] ( 296/1211) lance-file reader::tests::sparse_file_writer_reader_scan_range_and_take_roundtrip::case_05
+        PASS [   0.015s] ( 297/1211) lance-file reader::tests::sparse_file_writer_reader_scan_range_and_take_roundtrip::case_07
+        PASS [   0.031s] ( 298/1211) lance-file reader::tests::sparse_file_writer_reader_scan_range_and_take_roundtrip::case_06
+        PASS [   0.024s] ( 299/1211) lance-file reader::tests::sparse_file_writer_reader_scan_range_and_take_roundtrip::case_08
+        PASS [   0.018s] ( 300/1211) lance-file reader::tests::sparse_file_writer_reader_scan_range_and_take_roundtrip::case_09
+        PASS [   0.019s] ( 301/1211) lance-file reader::tests::sparse_file_writer_reader_scan_range_and_take_roundtrip::case_10
+        PASS [   0.016s] ( 302/1211) lance-file reader::tests::sparse_file_writer_reader_scan_range_and_take_roundtrip::case_11
+        PASS [   0.016s] ( 303/1211) lance-file reader::tests::sparse_file_writer_reader_scan_range_and_take_roundtrip::case_12
+        PASS [   0.016s] ( 304/1211) lance-file reader::tests::sparse_file_writer_reader_scan_range_and_take_roundtrip::case_13
+        PASS [   0.191s] ( 305/1211) lance-file reader::tests::drop_while_scheduling
+        PASS [   0.304s] ( 306/1211) lance-file reader::single_get::tests::test_v22_and_v23_multipage_wide_vector_single_get_and_9mib_default_fallback
+        PASS [   0.051s] ( 307/1211) lance-file reader::tests::test_byte_sized_read_plans_sparse_utf8_ranges::case_1_small_budget
+        PASS [   0.084s] ( 308/1211) lance-file reader::tests::test_byte_sized_read_plans_sparse_utf8_ranges::case_2_medium_budget
+        PASS [   0.061s] ( 309/1211) lance-file reader::tests::test_byte_sized_read_plans_sparse_utf8_ranges::case_3_large_budget
+        PASS [   0.011s] ( 310/1211) lance-file reader::tests::test_clear_retained_global_buffers_releases_tail_copy_and_falls_back
+        PASS [   0.188s] ( 311/1211) lance-file reader::tests::test_blocking_take::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.022s] ( 312/1211) lance-file reader::tests::test_coalesce_gap_keeps_ranges_reads::case_1_v2_0
+        PASS [   0.007s] ( 313/1211) lance-file reader::tests::test_decode_cmo_table_rejects_out_of_range_offsets::case_1_before_metadata_region
+        PASS [   0.026s] ( 314/1211) lance-file reader::tests::test_coalesce_gap_keeps_ranges_reads::case_2_v2_2
+        PASS [   0.007s] ( 315/1211) lance-file reader::tests::test_decode_cmo_table_rejects_out_of_range_offsets::case_2_after_metadata_region
+        PASS [   0.007s] ( 316/1211) lance-file reader::tests::test_decode_footer_reports_actual_magic_bytes_on_mismatch
+        PASS [   0.007s] ( 317/1211) lance-file reader::tests::test_decode_gbo_table_rejects_impossible_buffer_count
+        PASS [   0.008s] ( 318/1211) lance-file reader::tests::test_decode_schema_rejects_decimal32_and_decimal64_below_v2_3::case_1_v2_0
+        PASS [   0.007s] ( 319/1211) lance-file reader::tests::test_decode_schema_rejects_decimal32_and_decimal64_below_v2_3::case_2_v2_2
+        PASS [   0.008s] ( 320/1211) lance-file reader::tests::test_decode_schema_rejects_decimal32_and_decimal64_below_v2_3::case_3_v2_3
+        PASS [   0.007s] ( 321/1211) lance-file reader::tests::test_decode_schema_rejects_invalid_decimal32_logical_type::case_1_precision_beyond_width
+        PASS [   0.007s] ( 322/1211) lance-file reader::tests::test_decode_schema_rejects_invalid_decimal32_logical_type::case_2_signed_width
+        PASS [   0.007s] ( 323/1211) lance-file reader::tests::test_decode_schema_rejects_missing_schema
+        PASS [   0.327s] ( 324/1211) lance-file reader::tests::test_blocking_take::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.344s] ( 325/1211) lance-file reader::tests::test_blocking_take::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.187s] ( 326/1211) lance-file reader::tests::test_compressing_buffer
+        PASS [   0.012s] ( 327/1211) lance-file reader::tests::test_default_reader_rejects_non_monotonic_storage_dictionary_offsets::version_1_LanceFileVersion__V2_1
+        PASS [   0.012s] ( 328/1211) lance-file reader::tests::test_default_reader_rejects_non_monotonic_storage_dictionary_offsets::version_2_LanceFileVersion__V2_2
+        PASS [   0.012s] ( 329/1211) lance-file reader::tests::test_default_reader_rejects_non_monotonic_storage_dictionary_offsets::version_3_LanceFileVersion__V2_3
+        PASS [   0.183s] ( 330/1211) lance-file reader::tests::test_deep_size_of_includes_column_metadata::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.012s] ( 331/1211) lance-file reader::tests::test_default_reader_rejects_out_of_bounds_miniblock_offsets::version_1_LanceFileVersion__V2_1
+        PASS [   0.012s] ( 332/1211) lance-file reader::tests::test_default_reader_rejects_out_of_bounds_miniblock_offsets::version_2_LanceFileVersion__V2_2
+        PASS [   0.011s] ( 333/1211) lance-file reader::tests::test_default_reader_rejects_out_of_bounds_miniblock_offsets::version_3_LanceFileVersion__V2_3
+        PASS [   0.011s] ( 334/1211) lance-file reader::tests::test_default_reader_rejects_out_of_bounds_variable_width_offsets::version_2_LanceFileVersion__V2_2
+        PASS [   0.012s] ( 335/1211) lance-file reader::tests::test_default_reader_rejects_out_of_bounds_variable_width_offsets::version_1_LanceFileVersion__V2_1
+        PASS [   0.013s] ( 336/1211) lance-file reader::tests::test_default_reader_rejects_out_of_bounds_variable_width_offsets::version_3_LanceFileVersion__V2_3
+        PASS [   0.016s] ( 337/1211) lance-file reader::tests::test_dense_repetition_index_metadata_only::case_1_dictionary
+        PASS [   0.016s] ( 338/1211) lance-file reader::tests::test_dense_repetition_index_nested_file_reads::case_1_flat_fallback
+        PASS [   0.026s] ( 339/1211) lance-file reader::tests::test_dense_repetition_index_metadata_only::case_2_max_levels_with_empty_lists
+        PASS [   0.023s] ( 340/1211) lance-file reader::tests::test_dense_repetition_index_nested_file_reads::case_2_packed
+        PASS [   0.022s] ( 341/1211) lance-file reader::tests::test_dense_repetition_index_nested_file_reads::case_3_stable_v2_1
+        PASS [   0.014s] ( 342/1211) lance-file reader::tests::test_dense_repetition_index_rejects_corrupt_flat_index::case_1_zero_row_chunk
+        PASS [   0.026s] ( 343/1211) lance-file reader::tests::test_dense_repetition_index_nested_file_reads::case_4_stable_v2_2
+        PASS [   0.014s] ( 344/1211) lance-file reader::tests::test_dense_repetition_index_rejects_corrupt_flat_index::case_2_row_end_overflow
+        PASS [   0.014s] ( 345/1211) lance-file reader::tests::test_dense_repetition_index_rejects_corrupt_flat_index::case_3_prefix_overflow
+        PASS [   0.013s] ( 346/1211) lance-file reader::tests::test_dense_repetition_index_rejects_corrupt_flat_index::case_4_preamble_underflow
+        PASS [   0.013s] ( 347/1211) lance-file reader::tests::test_dense_repetition_index_rejects_corrupt_flat_index::case_5_final_trailer
+        PASS [   0.326s] ( 348/1211) lance-file reader::tests::test_deep_size_of_includes_column_metadata::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.016s] ( 349/1211) lance-file reader::tests::test_encoded_batch_round_trip::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.321s] ( 350/1211) lance-file reader::tests::test_deep_size_of_includes_column_metadata::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.224s] ( 351/1211) lance-file reader::tests::test_drop_in_progress
+        PASS [   0.567s] ( 352/1211) lance-file reader::tests::test_deep_size_of_includes_column_metadata::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.015s] ( 353/1211) lance-file reader::tests::test_estimate_read_knows_fixed_width_decoded_size::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.045s] ( 354/1211) lance-file reader::tests::test_estimate_read_knows_fixed_width_decoded_size::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.045s] ( 355/1211) lance-file reader::tests::test_estimate_read_knows_fixed_width_decoded_size::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.045s] ( 356/1211) lance-file reader::tests::test_estimate_read_knows_fixed_width_decoded_size::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.041s] ( 357/1211) lance-file reader::tests::test_estimate_read_leaves_dictionary_pages_unknown::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.555s] ( 358/1211) lance-file reader::tests::test_estimate_read::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.011s] ( 359/1211) lance-file reader::tests::test_file_version_from_footer_rejects_decimal32_below_v2_3::case_1_read_all_metadata
+        PASS [   0.040s] ( 360/1211) lance-file reader::tests::test_estimate_read_leaves_dictionary_pages_unknown::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.011s] ( 361/1211) lance-file reader::tests::test_file_version_from_footer_rejects_decimal32_below_v2_3::case_2_read_schema
+        PASS [   0.010s] ( 362/1211) lance-file reader::tests::test_file_version_from_footer_rejects_decimal32_below_v2_3::case_4_self_described_lance
+        PASS [   0.011s] ( 363/1211) lance-file reader::tests::test_file_version_from_footer_rejects_decimal32_below_v2_3::case_3_read_metadata_index
+        PASS [   0.012s] ( 364/1211) lance-file reader::tests::test_fsl_struct_with_list_first_roundtrip::version_1_ConcreteFileVersion__V2_2::structural_encoding_2_STRUCTURAL_ENCODING_FULLZIP
+        PASS [   0.013s] ( 365/1211) lance-file reader::tests::test_fsl_struct_with_list_first_roundtrip::version_1_ConcreteFileVersion__V2_2::structural_encoding_1_STRUCTURAL_ENCODING_MINIBLOCK
+        PASS [   0.011s] ( 366/1211) lance-file reader::tests::test_fsl_struct_with_list_first_roundtrip::version_2_ConcreteFileVersion__V2_3::structural_encoding_2_STRUCTURAL_ENCODING_FULLZIP
+        PASS [   0.012s] ( 367/1211) lance-file reader::tests::test_fsl_struct_with_list_first_roundtrip::version_2_ConcreteFileVersion__V2_3::structural_encoding_1_STRUCTURAL_ENCODING_MINIBLOCK
+        PASS [   0.011s] ( 368/1211) lance-file reader::tests::test_inline_projected_read_preserves_decode_batch_size
+        PASS [   0.011s] ( 369/1211) lance-file reader::tests::test_integer_bitpacking_file_fallback::case_1_full_width
+        PASS [   0.012s] ( 370/1211) lance-file reader::tests::test_integer_bitpacking_file_fallback::case_3_explicit_none
+        PASS [   0.012s] ( 371/1211) lance-file reader::tests::test_integer_bitpacking_file_fallback::case_2_existing_bitpacking
+        PASS [   0.011s] ( 372/1211) lance-file reader::tests::test_integer_bitpacking_file_fallback::case_5_v2_0
+        PASS [   0.014s] ( 373/1211) lance-file reader::tests::test_integer_bitpacking_file_fallback::case_4_explicit_zstd
+        PASS [   0.013s] ( 374/1211) lance-file reader::tests::test_integer_bitpacking_file_fallback::case_6_v2_1
+        PASS [   0.012s] ( 375/1211) lance-file reader::tests::test_integer_bitpacking_file_fallback::case_7_v2_2
+        PASS [   0.016s] ( 376/1211) lance-file reader::tests::test_integer_bitpacking_file_physical_types
+        PASS [   0.019s] ( 377/1211) lance-file reader::tests::test_integer_bitpacking_file_scan_range_take::case_1_dense
+        PASS [   0.011s] ( 378/1211) lance-file reader::tests::test_integer_bitpacking_file_selection_accounts_for_levels
+        PASS [   0.020s] ( 379/1211) lance-file reader::tests::test_integer_bitpacking_file_scan_range_take::case_2_sparse
+        PASS [   0.009s] ( 380/1211) lance-file reader::tests::test_known_schema_rejects_decimal32_and_decimal64_below_v2_3::case_1_v2_2
+        PASS [   0.703s] ( 381/1211) lance-file reader::tests::test_estimate_read::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.010s] ( 382/1211) lance-file reader::tests::test_known_schema_rejects_decimal32_and_decimal64_below_v2_3::case_2_v2_3
+        PASS [   0.107s] ( 383/1211) lance-file reader::tests::test_lazy_reader_direct_projection_matches_eager_reader
+        PASS [   0.146s] ( 384/1211) lance-file reader::tests::test_lazy_reader_fixed_size_list_projection_matches_eager_reader
+        PASS [   0.017s] ( 385/1211) lance-file reader::tests::test_lazy_reader_loads_only_selected_opaque_column_metadata::case_1_legacy_blob
+        PASS [   0.018s] ( 386/1211) lance-file reader::tests::test_lazy_reader_loads_only_selected_opaque_column_metadata::case_2_blob_v2_2
+        PASS [   0.022s] ( 387/1211) lance-file reader::tests::test_lazy_reader_loads_only_selected_opaque_column_metadata::case_3_blob_v2_3
+        PASS [   0.022s] ( 388/1211) lance-file reader::tests::test_lazy_reader_loads_only_selected_opaque_column_metadata::case_4_packed_struct
+        PASS [   0.141s] ( 389/1211) lance-file reader::tests::test_lazy_reader_nested_projection_compacts_physical_columns
+        PASS [   0.452s] ( 390/1211) lance-file reader::tests::test_lazy_reader_fetches_only_columns_outside_the_tail
+        PASS [   1.072s] ( 391/1211) lance-file reader::tests::test_estimate_read::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.019s] ( 392/1211) lance-file reader::tests::test_lazy_reader_serves_column_metadata_from_tail
+        PASS [   0.012s] ( 393/1211) lance-file reader::tests::test_lazy_reader_validates_unequal_length_projection
+        PASS [   0.027s] ( 394/1211) lance-file reader::tests::test_list_structure_long_rows::version_1_ConcreteFileVersion__V2_2::nested_struct_1_false::structural_encoding_1_STRUCTURAL_ENCODING_MINIBLOCK
+        PASS [   0.019s] ( 395/1211) lance-file reader::tests::test_list_structure_long_rows::version_1_ConcreteFileVersion__V2_2::nested_struct_1_false::structural_encoding_2_STRUCTURAL_ENCODING_FULLZIP
+        PASS [   0.026s] ( 396/1211) lance-file reader::tests::test_list_structure_long_rows::version_1_ConcreteFileVersion__V2_2::nested_struct_2_true::structural_encoding_1_STRUCTURAL_ENCODING_MINIBLOCK
+        PASS [   1.183s] ( 397/1211) lance-file reader::tests::test_estimate_read::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.336s] ( 398/1211) lance-file reader::tests::test_lazy_reader_rejects_opaque_projection::case_1_blob
+        PASS [   0.026s] ( 399/1211) lance-file reader::tests::test_list_structure_long_rows::version_2_ConcreteFileVersion__V2_3::nested_struct_1_false::structural_encoding_1_STRUCTURAL_ENCODING_MINIBLOCK
+        PASS [   0.018s] ( 400/1211) lance-file reader::tests::test_list_structure_long_rows::version_2_ConcreteFileVersion__V2_3::nested_struct_1_false::structural_encoding_2_STRUCTURAL_ENCODING_FULLZIP
+        PASS [   0.025s] ( 401/1211) lance-file reader::tests::test_list_structure_long_rows::version_2_ConcreteFileVersion__V2_3::nested_struct_2_true::structural_encoding_1_STRUCTURAL_ENCODING_MINIBLOCK
+        PASS [   0.012s] ( 402/1211) lance-file reader::tests::test_list_structure_multiple_pages_omit_payload::version_1_ConcreteFileVersion__V2_2::mode_1_lance_encoding__decoder__ListReadMode__Length
+        PASS [   0.013s] ( 403/1211) lance-file reader::tests::test_list_structure_multiple_pages_omit_payload::version_1_ConcreteFileVersion__V2_2::mode_2_lance_encoding__decoder__ListReadMode__NonEmpty
+        PASS [   0.015s] ( 404/1211) lance-file reader::tests::test_list_structure_multiple_pages_omit_payload::version_2_ConcreteFileVersion__V2_3::mode_1_lance_encoding__decoder__ListReadMode__Length
+        PASS [   0.335s] ( 405/1211) lance-file reader::tests::test_lazy_reader_rejects_opaque_projection::case_2_packed_struct
+        PASS [   0.014s] ( 406/1211) lance-file reader::tests::test_list_structure_multiple_pages_omit_payload::version_2_ConcreteFileVersion__V2_3::mode_2_lance_encoding__decoder__ListReadMode__NonEmpty
+        PASS [   0.010s] ( 407/1211) lance-file reader::tests::test_metadata_rejects_invalid_gbo_descriptor::case_1_schema_past_eof
+        PASS [   0.008s] ( 408/1211) lance-file reader::tests::test_metadata_rejects_invalid_gbo_descriptor::case_2_full_unaligned
+        PASS [   0.009s] ( 409/1211) lance-file reader::tests::test_metadata_rejects_invalid_gbo_descriptor::case_4_full_overflowing
+        PASS [   0.009s] ( 410/1211) lance-file reader::tests::test_metadata_rejects_invalid_gbo_descriptor::case_3_full_past_eof
+        PASS [   0.010s] ( 411/1211) lance-file reader::tests::test_metadata_rejects_invalid_gbo_descriptor::case_5_indexed_unaligned
+        PASS [   0.010s] ( 412/1211) lance-file reader::tests::test_metadata_rejects_invalid_gbo_descriptor::case_6_indexed_past_eof
+        PASS [   0.008s] ( 413/1211) lance-file reader::tests::test_mini_lance_rejects_decimal32_and_decimal64_below_v2_3
+        PASS [   0.009s] ( 414/1211) lance-file reader::tests::test_metadata_rejects_invalid_gbo_descriptor::case_7_indexed_overflowing
+        PASS [   0.430s] ( 415/1211) lance-file reader::tests::test_list_structure_long_rows::version_1_ConcreteFileVersion__V2_2::nested_struct_2_true::structural_encoding_2_STRUCTURAL_ENCODING_FULLZIP
+        PASS [   0.437s] ( 416/1211) lance-file reader::tests::test_list_structure_long_rows::version_2_ConcreteFileVersion__V2_3::nested_struct_2_true::structural_encoding_2_STRUCTURAL_ENCODING_FULLZIP
+        PASS [   0.011s] ( 417/1211) lance-file reader::tests::test_projection_cache_distinguishes_schema_metadata
+        PASS [   0.013s] ( 418/1211) lance-file reader::tests::test_raw_reader_projects_blob_descriptor_subfields::case_1_non_contiguous::read_mode_1___eager__
+        PASS [   0.014s] ( 419/1211) lance-file reader::tests::test_raw_reader_projects_blob_descriptor_subfields::case_1_non_contiguous::read_mode_2___blocking__
+        PASS [   0.014s] ( 420/1211) lance-file reader::tests::test_raw_reader_projects_blob_descriptor_subfields::case_1_non_contiguous::read_mode_3___indexed__
+        PASS [   0.014s] ( 421/1211) lance-file reader::tests::test_raw_reader_projects_blob_descriptor_subfields::case_2_nested_reordered::read_mode_1___eager__
+        PASS [   0.013s] ( 422/1211) lance-file reader::tests::test_raw_reader_projects_blob_descriptor_subfields::case_2_nested_reordered::read_mode_2___blocking__
+        PASS [   0.013s] ( 423/1211) lance-file reader::tests::test_raw_reader_projects_blob_descriptor_subfields::case_2_nested_reordered::read_mode_3___indexed__
+        PASS [   0.013s] ( 424/1211) lance-file reader::tests::test_raw_reader_projects_blob_descriptor_subfields::case_3_size_only::read_mode_1___eager__
+        PASS [   0.014s] ( 425/1211) lance-file reader::tests::test_raw_reader_projects_blob_descriptor_subfields::case_3_size_only::read_mode_2___blocking__
+        PASS [   0.014s] ( 426/1211) lance-file reader::tests::test_raw_reader_projects_blob_descriptor_subfields::case_3_size_only::read_mode_3___indexed__
+        PASS [   0.014s] ( 427/1211) lance-file reader::tests::test_raw_reader_reads_blob_v2_descriptor_children::case_1_blob_only
+        PASS [   0.014s] ( 428/1211) lance-file reader::tests::test_raw_reader_reads_blob_v2_descriptor_children::case_2_with_ordinary_column
+        PASS [   0.020s] ( 429/1211) lance-file reader::tests::test_raw_reader_reads_blob_v2_descriptor_children::case_3_with_legacy_blob
+        PASS [   1.454s] ( 430/1211) lance-file reader::tests::test_lazy_reader_loads_only_requested_column_metadata
+        PASS [   0.021s] ( 431/1211) lance-file reader::tests::test_read_batches_page_reads_into_one_request
+        PASS [   0.287s] ( 432/1211) lance-file reader::tests::test_read_all
+        PASS [   0.010s] ( 433/1211) lance-file reader::tests::test_read_global_buffer::case_1_within_tail_window
+        PASS [   0.009s] ( 434/1211) lance-file reader::tests::test_read_global_buffer::case_2_outside_tail_window
+        PASS [   0.875s] ( 435/1211) lance-file reader::tests::test_projection::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.009s] ( 436/1211) lance-file reader::tests::test_read_global_buffer_out_of_range
+        PASS [   0.185s] ( 437/1211) lance-file reader::tests::test_read_empty_range
+        PASS [   0.182s] ( 438/1211) lance-file reader::tests::test_read_reversed_range::case_1_v2_0
+        PASS [   0.312s] ( 439/1211) lance-file reader::tests::test_read_global_buffer_no_user_buffers
+        PASS [   0.312s] ( 440/1211) lance-file reader::tests::test_read_reversed_range::case_2_v2_1
+        PASS [   0.310s] ( 441/1211) lance-file reader::tests::test_read_reversed_range::case_3_v2_2
+        PASS [   0.012s] ( 442/1211) lance-file reader::tests::test_reader_rejects_excess_miniblock_row_counts
+        PASS [   0.021s] ( 443/1211) lance-file reader::tests::test_reusable_scheduler_rich_types_and_rotating_projections::case_1_v2_2
+        PASS [   0.023s] ( 444/1211) lance-file reader::tests::test_reusable_scheduler_rich_types_and_rotating_projections::case_2_v2_3
+        PASS [   0.021s] ( 445/1211) lance-file reader::tests::test_reused_reader_keeps_decoded_byte_budget_for_zstd_miniblocks
+        PASS [   0.013s] ( 446/1211) lance-file reader::tests::test_single_get_index_built_lazily
+        PASS [   0.012s] ( 447/1211) lance-file reader::tests::test_take_batches_column_reads_into_one_request::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.014s] ( 448/1211) lance-file reader::tests::test_take_batches_column_reads_into_one_request::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.698s] ( 449/1211) lance-file reader::tests::test_read_legacy_wrapped_bitpacked_levels
+        PASS [   0.007s] ( 450/1211) lance-file reader::tests::test_validate_fixed_size_list_struct_row_scale
+        PASS [   0.007s] ( 451/1211) lance-file reader::tests::test_validate_footer_rejects_offset_past_end
+        PASS [   0.007s] ( 452/1211) lance-file reader::tests::test_validate_footer_rejects_out_of_order_offsets
+        PASS [   0.007s] ( 453/1211) lance-file reader::tests::test_validate_length_list_and_empty_struct
+        PASS [   0.007s] ( 454/1211) lance-file reader::tests::test_validate_struct_child_lengths::is_structural_1_false
+        PASS [   0.007s] ( 455/1211) lance-file reader::tests::test_validate_struct_child_lengths::is_structural_2_true
+        PASS [   0.007s] ( 456/1211) lance-file reader::tests::test_validate_v2_0_unloaded_blob_projection_is_opaque
+        PASS [   0.007s] ( 457/1211) lance-file version::tests::data_file_codec_preserves_wire_numbers
+        PASS [   0.008s] ( 458/1211) lance-file version::tests::file_version_detection_accepts_all_legacy_footer_aliases
+        PASS [   0.007s] ( 459/1211) lance-file version::tests::footer_codec_preserves_both_v2_0_writer_representations
+        PASS [   0.007s] ( 460/1211) lance-file version::tests::manifest_codec_only_accepts_canonical_exact_versions
+        PASS [   0.006s] ( 461/1211) lance-file version::tests::only_legacy_creation_warns
+        PASS [   0.007s] ( 462/1211) lance-file version::tests::public_selector_aliases_remain_unchanged
+        PASS [   0.006s] ( 463/1211) lance-file version::tests::selector_resolution_is_exact
+        PASS [   0.007s] ( 464/1211) lance-file versions::tests::v1_rejects_current_format_embedded_batches
+        PASS [   0.009s] ( 465/1211) lance-file versions::v1::encoding::binary::tests::test_range_query
+        PASS [   0.008s] ( 466/1211) lance-file versions::v1::encoding::binary::tests::test_take
+        PASS [   0.179s] ( 467/1211) lance-file reader::tests::test_v2_0_rejects_indexed_metadata_reader
+        PASS [   4.143s] ( 468/1211) lance-file reader::single_get::tests::test_near_cap_65536_colocated_footer_and_page_count
+        PASS [   0.011s] ( 469/1211) lance-file versions::v1::encoding::binary::tests::test_write_binary_data
+        PASS [   0.009s] ( 470/1211) lance-file versions::v1::encoding::binary::tests::test_write_binary_data_with_offset
+        PASS [   0.017s] ( 471/1211) lance-file versions::v1::encoding::binary::tests::test_write_binary_with_nulls
+        PASS [   0.010s] ( 472/1211) lance-file versions::v1::encoding::binary::tests::test_write_slice
+        PASS [   0.150s] ( 473/1211) lance-file versions::v1::encoding::binary::tests::test_take_dense_indices
+        PASS [   0.014s] ( 474/1211) lance-file versions::v1::encoding::dictionary::tests::test_dict_decoder
+        PASS [   0.007s] ( 475/1211) lance-file versions::v1::encoding::plain::tests::test_bytes_to_array_padding
+        PASS [   0.101s] ( 476/1211) lance-file versions::v1::encoding::plain::tests::test_encode_decode_bool_array
+        PASS [   0.103s] ( 477/1211) lance-file versions::v1::encoding::plain::tests::test_decode_by_range
+        PASS [   0.258s] ( 478/1211) lance-file versions::v1::encoding::binary::tests::test_take_sparse_indices
+        PASS [   0.009s] ( 479/1211) lance-file versions::v1::encoding::plain::tests::test_encode_decode_fixed_size_binary_array
+        PASS [   0.008s] ( 480/1211) lance-file versions::v1::encoding::plain::tests::test_encode_decode_nested_fixed_size_list
+        PASS [   0.014s] ( 481/1211) lance-file versions::v1::encoding::plain::tests::test_encode_decode_fixed_size_list_array
+        PASS [   0.007s] ( 482/1211) lance-file versions::v1::encoding::plain::tests::test_encode_rejects_mixed_widths::case_1_narrower_after_wider
+        PASS [   0.007s] ( 483/1211) lance-file versions::v1::encoding::plain::tests::test_encode_rejects_mixed_widths::case_2_wider_after_narrower
+        PASS [   0.006s] ( 484/1211) lance-file versions::v1::encoding::plain::tests::test_make_chunked_request
+        PASS [   0.014s] ( 485/1211) lance-file versions::v1::encoding::plain::tests::test_encode_decode_primitive_array
+        PASS [   0.008s] ( 486/1211) lance-file versions::v1::encoding::plain::tests::test_take
+        PASS [   0.006s] ( 487/1211) lance-file versions::v1::format::metadata::tests::test_group_indices_to_batch
+        PASS [   0.006s] ( 488/1211) lance-file versions::v1::format::metadata::tests::test_range_to_batches
+        PASS [   0.006s] ( 489/1211) lance-file versions::v1::format::metadata::tests::test_range_to_batches_empty_and_invalid_inputs
+        PASS [   0.008s] ( 490/1211) lance-file versions::v1::page_table::tests::test_error_handling
+        PASS [   0.008s] ( 491/1211) lance-file versions::v1::page_table::tests::test_roundtrip_page_info
+        PASS [   0.006s] ( 492/1211) lance-file versions::v1::page_table::tests::test_set_page_info
+        PASS [   0.007s] ( 493/1211) lance-file versions::v1::reader::tests::accepts_legacy_schemas_without_narrow_decimals
+        PASS [   0.010s] ( 494/1211) lance-file versions::v1::reader::tests::read_nullable_string_in_struct
+        PASS [   0.007s] ( 495/1211) lance-file versions::v1::reader::tests::rejects_decimal32_and_decimal64_schemas
+        PASS [   0.007s] ( 496/1211) lance-file versions::v1::reader::tests::string_cache_key_discriminators_are_stable_and_type_scoped
+        PASS [   0.009s] ( 497/1211) lance-file versions::v1::reader::tests::test_batches_stream
+        PASS [   0.008s] ( 498/1211) lance-file versions::v1::reader::tests::test_list_array_with_offsets
+        PASS [   0.008s] ( 499/1211) lance-file versions::v1::reader::tests::test_read_nullable_arrays
+        PASS [   0.008s] ( 500/1211) lance-file versions::v1::reader::tests::test_read_ranges
+        PASS [   0.008s] ( 501/1211) lance-file versions::v1::reader::tests::test_read_projection
+        PASS [   0.009s] ( 502/1211) lance-file versions::v1::reader::tests::test_read_struct_of_list_arrays
+        PASS [   0.008s] ( 503/1211) lance-file versions::v1::reader::tests::test_scan_struct_of_list_arrays
+        PASS [   0.011s] ( 504/1211) lance-file versions::v1::reader::tests::test_take
+        PASS [   0.009s] ( 505/1211) lance-file versions::v1::reader::tests::test_take_boolean_beyond_chunk
+        PASS [   0.008s] ( 506/1211) lance-file versions::v1::reader::tests::test_take_lists
+        PASS [   0.007s] ( 507/1211) lance-file versions::v1::writer::statistics::tests::test_boolean_statistics_multi_array
+        PASS [   0.007s] ( 508/1211) lance-file versions::v1::writer::statistics::tests::test_collect_binary_stats
+        PASS [   0.007s] ( 509/1211) lance-file versions::v1::writer::statistics::tests::test_collect_dictionary_stats
+        PASS [   0.007s] ( 510/1211) lance-file versions::v1::writer::statistics::tests::test_collect_float_stats
+        PASS [   0.006s] ( 511/1211) lance-file versions::v1::writer::statistics::tests::test_collect_primitive_stats
+        PASS [   0.007s] ( 512/1211) lance-file versions::v1::writer::statistics::tests::test_edge_cases
+        PASS [   0.007s] ( 513/1211) lance-file versions::v1::writer::statistics::tests::test_min_max_constant_property
+        PASS [   0.012s] ( 514/1211) lance-file versions::v1::writer::statistics::tests::test_min_max_constant_property_timestamp
+        PASS [   0.014s] ( 515/1211) lance-file versions::v1::writer::statistics::tests::test_min_max_ordering_float
+        PASS [   0.033s] ( 516/1211) lance-file versions::v1::writer::statistics::tests::test_min_max_ordering_binary
+        PASS [   0.007s] ( 517/1211) lance-file versions::v1::writer::statistics::tests::test_no_arrays
+        PASS [   0.008s] ( 518/1211) lance-file versions::v1::writer::statistics::tests::test_stats_collector
+        PASS [   0.010s] ( 519/1211) lance-file versions::v1::writer::tests::test_collect_stats
+        PASS [   0.052s] ( 520/1211) lance-file versions::v1::writer::statistics::tests::test_min_max_ordering_fsb
+        PASS [   0.009s] ( 521/1211) lance-file versions::v1::writer::tests::test_dictionary_first_element_file
+        PASS [   0.010s] ( 522/1211) lance-file versions::v1::writer::tests::test_collect_stats_bounds
+        PASS [   0.008s] ( 523/1211) lance-file versions::v1::writer::tests::test_rejects_decimal32_and_decimal64::case_1_decimal32
+        PASS [   0.007s] ( 524/1211) lance-file versions::v1::writer::tests::test_rejects_decimal32_and_decimal64::case_2_decimal64
+        PASS [   0.018s] ( 525/1211) lance-file versions::v1::writer::tests::test_encode_slice
+        PASS [   0.007s] ( 526/1211) lance-file versions::v1::writer::tests::test_rejects_decimal32_and_decimal64::case_3_fixed_size_list
+        PASS [   0.008s] ( 527/1211) lance-file versions::v1::writer::tests::test_write_empty_non_nullable_string
+        PASS [   0.084s] ( 528/1211) lance-file versions::v1::writer::statistics::tests::test_min_max_ordering_string
+        PASS [   0.008s] ( 529/1211) lance-file versions::v1::writer::tests::test_write_schema_with_holes
+        PASS [   0.012s] ( 530/1211) lance-file versions::v1::writer::tests::test_write_file
+        PASS [   0.009s] ( 531/1211) lance-file versions::v1::writer::tests::test_write_temporal_types
+        PASS [   0.007s] ( 532/1211) lance-file versions::v2_0::tests::struct_headers_do_not_consume_cache_owners
+        PASS [   0.007s] ( 533/1211) lance-file versions::v2_0::writer::tests::page_encoder_failure_drains_remaining_work
+        PASS [   0.007s] ( 534/1211) lance-file versions::v2_1::reader::grammar_tests::accepts_64_bit_bitpacking::case_1_inline
+        PASS [   0.007s] ( 535/1211) lance-file versions::v2_1::reader::grammar_tests::rejects_128_bit_bitpacking::case_1_inline
+        PASS [   0.008s] ( 536/1211) lance-file versions::v2_1::reader::grammar_tests::accepts_64_bit_bitpacking::case_2_out_of_line
+        PASS [   0.007s] ( 537/1211) lance-file versions::v2_1::reader::grammar_tests::rejects_128_bit_bitpacking::case_2_out_of_line
+        PASS [   0.007s] ( 538/1211) lance-file versions::v2_1::reader::grammar_tests::rejects_generic_offsets_using_existing_codec_tags::case_2_bitpacking
+        PASS [   0.007s] ( 539/1211) lance-file versions::v2_1::reader::grammar_tests::rejects_generic_offsets_using_existing_codec_tags::case_1_constant
+        PASS [   0.007s] ( 540/1211) lance-file versions::v2_1::reader::grammar_tests::rejects_nested_variable_packed_struct
+        PASS [   0.007s] ( 541/1211) lance-file versions::v2_1::reader::grammar_tests::rejects_unknown_compression::case_2_unknown_15
+        PASS [   0.007s] ( 542/1211) lance-file versions::v2_1::reader::grammar_tests::rejects_unknown_compression::case_1_unknown_14
+        PASS [   0.007s] ( 543/1211) lance-file versions::v2_2::compression::tests::u128_values_are_not_bitpacked
+        PASS [   0.007s] ( 544/1211) lance-file versions::v2_2::reader::grammar_tests::accepts_64_bit_bitpacking::case_1_inline
+        PASS [   0.008s] ( 545/1211) lance-file versions::v2_2::compression::tests::variable_packed_struct_does_not_enable_v2_3_adaptive_encoding_in_v2_2
+        PASS [   0.006s] ( 546/1211) lance-file versions::v2_2::reader::grammar_tests::accepts_64_bit_bitpacking::case_2_out_of_line
+        PASS [   0.006s] ( 547/1211) lance-file versions::v2_2::reader::grammar_tests::rejects_128_bit_bitpacking::case_1_inline
+        PASS [   0.006s] ( 548/1211) lance-file versions::v2_2::reader::grammar_tests::rejects_128_bit_bitpacking::case_2_out_of_line
+        PASS [   0.006s] ( 549/1211) lance-file versions::v2_2::reader::grammar_tests::rejects_generic_offsets_using_existing_codec_tags::case_1_constant
+        PASS [   0.006s] ( 550/1211) lance-file versions::v2_2::reader::grammar_tests::rejects_generic_offsets_using_existing_codec_tags::case_2_bitpacking
+        PASS [   0.006s] ( 551/1211) lance-file versions::v2_2::reader::grammar_tests::rejects_nested_variable_width_rle
+        PASS [   0.007s] ( 552/1211) lance-file versions::v2_2::reader::grammar_tests::rejects_unknown_compression::case_1_unknown_14
+        PASS [   0.007s] ( 553/1211) lance-file versions::v2_2::reader::grammar_tests::rejects_unknown_compression::case_2_unknown_15
+        PASS [   0.010s] ( 554/1211) lance-file versions::v2_3::compression::tests::byte_stream_split_mode_by_type::case_1_int32_auto
+        PASS [   0.748s] ( 555/1211) lance-file reader::tests::test_round_trip
+        PASS [   0.008s] ( 556/1211) lance-file versions::v2_3::compression::tests::byte_stream_split_mode_by_type::case_3_int32_on
+        PASS [   0.011s] ( 557/1211) lance-file versions::v2_3::compression::tests::byte_stream_split_mode_by_type::case_2_int64_auto
+        PASS [   0.008s] ( 558/1211) lance-file versions::v2_3::compression::tests::byte_stream_split_mode_by_type::case_4_int64_on
+        PASS [   0.008s] ( 559/1211) lance-file versions::v2_3::compression::tests::byte_stream_split_mode_by_type::case_5_float64_auto
+        PASS [   0.008s] ( 560/1211) lance-file versions::v2_3::compression::tests::dictionary_indices_honor_explicit_byte_stream_split
+        PASS [   0.007s] ( 561/1211) lance-file versions::v2_3::compression::tests::dictionary_indices_skip_automatic_byte_stream_split::case_1_float_values_zstd
+        PASS [   0.008s] ( 562/1211) lance-file versions::v2_3::compression::tests::dictionary_indices_skip_automatic_byte_stream_split::case_3_int_values_zstd
+        PASS [   0.008s] ( 563/1211) lance-file versions::v2_3::compression::tests::dictionary_indices_skip_automatic_byte_stream_split::case_2_float_values_lz4
+        PASS [   0.022s] ( 564/1211) lance-file versions::v2_3::compression::tests::explicit_general_compression_keeps_integer_bitpacking::case_2_sequential_u64_lz4
+        PASS [   0.029s] ( 565/1211) lance-file versions::v2_3::compression::tests::explicit_general_compression_keeps_integer_bitpacking::case_3_tabular_i64_lz4
+        PASS [   0.033s] ( 566/1211) lance-file versions::v2_3::compression::tests::explicit_general_compression_keeps_integer_bitpacking::case_4_tabular_i32_lz4
+        PASS [   0.023s] ( 567/1211) lance-file versions::v2_3::compression::tests::explicit_general_compression_wins_when_smaller
+        PASS [   0.011s] ( 568/1211) lance-file versions::v2_3::compression::tests::long_text_keeps_requested_per_value_compression
+        PASS [   0.074s] ( 569/1211) lance-file versions::v2_3::compression::tests::explicit_general_compression_keeps_integer_bitpacking::case_1_sequential_u64_zstd
+        PASS [   0.045s] ( 570/1211) lance-file versions::v2_3::compression::tests::explicit_general_compression_keeps_integer_bitpacking::case_6_timestamps_lz4
+        PASS [   0.061s] ( 571/1211) lance-file versions::v2_3::compression::tests::explicit_general_compression_keeps_integer_bitpacking::case_5_tabular_i32_zstd
+        PASS [   0.034s] ( 572/1211) lance-file versions::v2_3::compression::tests::measured_integer_bitpacking_async_matches_sync::case_2_general_wins
+        PASS [   0.007s] ( 573/1211) lance-file versions::v2_3::compression::tests::u128_bitpacking_honors_explicit_chunk_target::case_1_conflicting_target
+        PASS [   0.041s] ( 574/1211) lance-file versions::v2_3::compression::tests::short_text_keeps_fsst_over_per_value_compression::case_1_lz4
+        PASS [   0.008s] ( 575/1211) lance-file versions::v2_3::compression::tests::u128_bitpacking_honors_explicit_chunk_target::case_2_matching_target
+        PASS [   0.007s] ( 576/1211) lance-file versions::v2_3::compression::tests::u128_values_are_bitpacked
+        PASS [   0.007s] ( 577/1211) lance-file versions::v2_3::compression::tests::variable_packed_struct_enables_adaptive_encoding_in_v2_3
+        PASS [   0.006s] ( 578/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_01_flat::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.006s] ( 579/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_01_flat::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 580/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_01_flat::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 581/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_01_flat::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.006s] ( 582/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_01_flat::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.078s] ( 583/1211) lance-file versions::v2_3::compression::tests::measured_integer_bitpacking_async_matches_sync::case_1_integer_wins
+        PASS [   0.007s] ( 584/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_02_constant::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 585/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_02_constant::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 586/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_02_constant::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 587/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_02_constant::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 588/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_02_constant::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 589/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_03_constant_none::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.006s] ( 590/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_03_constant_none::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 591/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_03_constant_none::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 592/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_03_constant_none::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.006s] ( 593/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_04_variable::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 594/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_03_constant_none::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 595/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_04_variable::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 596/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_04_variable::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 597/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_04_variable::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.006s] ( 598/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_04_variable::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 599/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_05_variable_range::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 600/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_05_variable_range::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.101s] ( 601/1211) lance-file versions::v2_3::compression::tests::short_text_keeps_fsst_over_per_value_compression::case_2_zstd
+        PASS [   0.006s] ( 602/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_05_variable_range::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 603/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_05_variable_range::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.006s] ( 604/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_05_variable_range::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 605/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_06_inline::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.006s] ( 606/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_06_inline::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 607/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_06_inline::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 608/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_06_inline::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 609/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_06_inline::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 610/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_07_out_of_line::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.006s] ( 611/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_07_out_of_line::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 612/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_07_out_of_line::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 613/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_07_out_of_line::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 614/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_07_out_of_line::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 615/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_08_fsst::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 616/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_08_fsst::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 617/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_08_fsst::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 618/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_08_fsst::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.006s] ( 619/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_09_dictionary::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 620/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_08_fsst::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 621/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_09_dictionary::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 622/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_09_dictionary::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 623/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_10_rle::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.006s] ( 624/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_09_dictionary::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 625/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_09_dictionary::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.006s] ( 626/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_10_rle::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 627/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_10_rle::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 628/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_10_rle::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.006s] ( 629/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_10_rle::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 630/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_11_byte_stream_split::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 631/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_11_byte_stream_split::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 632/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_11_byte_stream_split::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 633/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_11_byte_stream_split::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.006s] ( 634/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_11_byte_stream_split::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 635/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_12_byte_stream_split_16::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 636/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_12_byte_stream_split_16::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 637/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_12_byte_stream_split_16::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 638/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_12_byte_stream_split_16::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.006s] ( 639/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_13_alp::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 640/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_13_alp::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 641/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_12_byte_stream_split_16::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 642/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_13_alp::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 643/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_14_pcodec::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 644/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_14_pcodec::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 645/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_13_alp::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 646/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_13_alp::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 647/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_14_pcodec::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 648/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_15_general_flat::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 649/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_14_pcodec::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 650/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_14_pcodec::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 651/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_15_general_flat::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 652/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_15_general_flat::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 653/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_15_general_flat::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 654/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_15_general_flat::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 655/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_16_general_variable::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.006s] ( 656/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_16_general_variable::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.006s] ( 657/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_16_general_variable::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 658/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_16_general_variable::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 659/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_17_fixed_size_list::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 660/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_17_fixed_size_list::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 661/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_16_general_variable::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 662/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_17_fixed_size_list::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 663/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_17_fixed_size_list::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 664/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_18_fsl_rle::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 665/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_17_fixed_size_list::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 666/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_18_fsl_rle::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 667/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_18_fsl_rle::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 668/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_19_fsl_bitpacking::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 669/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_18_fsl_rle::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 670/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_18_fsl_rle::position_3_EncodingPosition__MiniBlock
+        PASS [   2.529s] ( 671/1211) lance-file reader::tests::test_projection::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.007s] ( 672/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_19_fsl_bitpacking::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 673/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_19_fsl_bitpacking::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 674/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_19_fsl_bitpacking::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 675/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_19_fsl_bitpacking::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 676/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_20_general_fsl_bitpacking::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.006s] ( 677/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_20_general_fsl_bitpacking::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.006s] ( 678/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_20_general_fsl_bitpacking::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 679/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_20_general_fsl_bitpacking::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 680/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_20_general_fsl_bitpacking::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 681/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_21_shifted_bitpacking::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 682/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_21_shifted_bitpacking::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 683/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_21_shifted_bitpacking::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 684/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_21_shifted_bitpacking::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 685/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_22_general_shifted_bitpacking::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 686/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_21_shifted_bitpacking::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 687/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_22_general_shifted_bitpacking::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 688/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_22_general_shifted_bitpacking::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 689/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_22_general_shifted_bitpacking::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 690/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_23_fsl_shifted_bitpacking::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.008s] ( 691/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_22_general_shifted_bitpacking::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 692/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_23_fsl_shifted_bitpacking::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 693/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_23_fsl_shifted_bitpacking::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 694/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_24_nested_fsl_shifted_bitpacking::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.006s] ( 695/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_23_fsl_shifted_bitpacking::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.006s] ( 696/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_23_fsl_shifted_bitpacking::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 697/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_24_nested_fsl_shifted_bitpacking::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 698/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_25_fsl_general_shifted_bitpacking::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 699/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_24_nested_fsl_shifted_bitpacking::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 700/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_24_nested_fsl_shifted_bitpacking::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.008s] ( 701/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_24_nested_fsl_shifted_bitpacking::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 702/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_25_fsl_general_shifted_bitpacking::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 703/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_25_fsl_general_shifted_bitpacking::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 704/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_26_general_fsl_shifted_bitpacking::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 705/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_25_fsl_general_shifted_bitpacking::position_3_EncodingPosition__MiniBlock
+        PASS [   0.008s] ( 706/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_25_fsl_general_shifted_bitpacking::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 707/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_26_general_fsl_shifted_bitpacking::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 708/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_26_general_fsl_shifted_bitpacking::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.008s] ( 709/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_26_general_fsl_shifted_bitpacking::position_3_EncodingPosition__MiniBlock
+        PASS [   0.008s] ( 710/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_27_packed_struct::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.009s] ( 711/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_26_general_fsl_shifted_bitpacking::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 712/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_27_packed_struct::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 713/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_27_packed_struct::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 714/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_27_packed_struct::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 715/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_28_variable_packed_struct::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 716/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_27_packed_struct::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 717/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_28_variable_packed_struct::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 718/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_28_variable_packed_struct::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 719/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_28_variable_packed_struct::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.006s] ( 720/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_29_variable_packed_struct_fixed::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.006s] ( 721/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_28_variable_packed_struct::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 722/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_29_variable_packed_struct_fixed::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 723/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_29_variable_packed_struct_fixed::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.008s] ( 724/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_29_variable_packed_struct_fixed::position_3_EncodingPosition__MiniBlock
+        PASS [   0.008s] ( 725/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_29_variable_packed_struct_fixed::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 726/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_30_range::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 727/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_30_range::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 728/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_30_range::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 729/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_31_monotonic_delta::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 730/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_30_range::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 731/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_30_range::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 732/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_31_monotonic_delta::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 733/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_32_monotonic_delta_range::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 734/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_31_monotonic_delta::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 735/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_31_monotonic_delta::position_3_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 736/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_31_monotonic_delta::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 737/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_32_monotonic_delta_range::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.007s] ( 738/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_33_axis_delta::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 739/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_32_monotonic_delta_range::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.007s] ( 740/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_32_monotonic_delta_range::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 741/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_32_monotonic_delta_range::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 742/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_33_axis_delta::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 743/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_33_axis_delta::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 744/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_33_axis_delta::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.006s] ( 745/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_34_missing::position_1_EncodingPosition__OptionalPayloadBlock
+        PASS [   0.007s] ( 746/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_33_axis_delta::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 747/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_34_missing::position_2_EncodingPosition__BufferBackedBlock
+        PASS [   0.006s] ( 748/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_34_missing::position_4_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 749/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_34_missing::position_3_EncodingPosition__MiniBlock
+        PASS [   0.006s] ( 750/1211) lance-file versions::v2_3::reader::grammar_tests::integer_bitpacking_requires_direct_chunked_values
+        PASS [   0.007s] ( 751/1211) lance-file versions::v2_3::reader::grammar_tests::codec_roots_match_decoder_contracts::case_34_missing::position_5_EncodingPosition__VariablePerValue
+        PASS [   0.006s] ( 752/1211) lance-file versions::v2_3::reader::grammar_tests::planar_indexed_values_use_typed_indices_and_variable_items::case_3_dictionary
+        PASS [   0.007s] ( 753/1211) lance-file versions::v2_3::reader::grammar_tests::packed_repetition_index_rejects_non_u32_block
+        PASS [   0.007s] ( 754/1211) lance-file versions::v2_3::reader::grammar_tests::planar_indexed_values_use_typed_indices_and_variable_items::case_1_flat
+        PASS [   0.007s] ( 755/1211) lance-file versions::v2_3::reader::grammar_tests::planar_indexed_values_use_typed_indices_and_variable_items::case_2_range
+        PASS [   0.006s] ( 756/1211) lance-file versions::v2_3::reader::grammar_tests::planar_indexed_values_use_typed_indices_and_variable_items::case_4_nested_dictionary
+        PASS [   0.006s] ( 757/1211) lance-file versions::v2_3::reader::grammar_tests::planar_indexed_values_use_typed_indices_and_variable_items::case_5_wrong_index_width
+        PASS [   0.006s] ( 758/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_1_flat_fixed::is_sparse_2_true
+        PASS [   0.007s] ( 759/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_1_flat_fixed::is_sparse_1_false
+        PASS [   0.007s] ( 760/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_2_flat_variable::is_sparse_1_false
+        PASS [   0.007s] ( 761/1211) lance-file versions::v2_3::reader::grammar_tests::planar_indexed_values_use_typed_indices_and_variable_items::case_6_invalid_items
+        PASS [   0.007s] ( 762/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_2_flat_variable::is_sparse_2_true
+        PASS [   0.006s] ( 763/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_4_variable_variable::is_sparse_2_true
+        PASS [   0.007s] ( 764/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_3_variable_fixed::is_sparse_2_true
+        PASS [   0.006s] ( 765/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_4_variable_variable::is_sparse_1_false
+        PASS [   0.009s] ( 766/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_3_variable_fixed::is_sparse_1_false
+        PASS [   0.006s] ( 767/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_5_general_tensor::is_sparse_2_true
+        PASS [   0.007s] ( 768/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_5_general_tensor::is_sparse_1_false
+        PASS [   0.006s] ( 769/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_6_general_axis_delta::is_sparse_2_true
+        PASS [   0.006s] ( 770/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_6_general_axis_delta::is_sparse_1_false
+        PASS [   0.006s] ( 771/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_7_rle::is_sparse_1_false
+        PASS [   0.007s] ( 772/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_128_bit_out_of_line_fsl_leaf::position_2_EncodingPosition__FixedPerValue
+        PASS [   0.007s] ( 773/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_fullzip_dictionary_rle::case_1_fixed
+        PASS [   0.007s] ( 774/1211) lance-file versions::v2_3::reader::grammar_tests::planar_zipped_values_match_addressing::case_7_rle::is_sparse_2_true
+        PASS [   0.007s] ( 775/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_128_bit_out_of_line_fsl_leaf::position_1_EncodingPosition__MiniBlock
+        PASS [   0.007s] ( 776/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_fullzip_dictionary_rle::case_2_variable
+        PASS [   0.006s] ( 777/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_01_monotonic_delta_of_monotonic_delta
+        PASS [   0.006s] ( 778/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_03_invalid_packed_width
+        PASS [   0.007s] ( 779/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_inline_bitpacking_with_invalid_width
+        PASS [   0.006s] ( 780/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_02_dictionary_of_rle
+        PASS [   0.006s] ( 781/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_04_buffer_range
+        PASS [   0.006s] ( 782/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_07_miniblock_fsst
+        PASS [   0.006s] ( 783/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_08_miniblock_split
+        PASS [   0.007s] ( 784/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_06_buffer_fsl_range
+        PASS [   0.007s] ( 785/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_05_buffer_monotonic_delta
+        PASS [   0.006s] ( 786/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_09_miniblock_fsl_shifted_zero_shift
+        PASS [   2.524s] ( 787/1211) lance-file reader::tests::test_projection::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.007s] ( 788/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_10_miniblock_fsl_shifted_zero_width
+        PASS [   0.007s] ( 789/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_11_miniblock_fsl_shifted_past_word
+        PASS [   0.007s] ( 790/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_12_miniblock_fsl_shifted_overflow
+        PASS [   0.006s] ( 791/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_13_miniblock_fsl_shifted_width_8
+        PASS [   0.006s] ( 792/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_14_per_value_fsl_shifted_zero_shift
+        PASS [   0.006s] ( 793/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_15_per_value_fsl_shifted_past_word
+        PASS [   0.006s] ( 794/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_16_miniblock_rle
+        PASS [   0.006s] ( 795/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_20_per_value_offsets
+        PASS [   0.007s] ( 796/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_19_per_value_fsl
+        PASS [   0.007s] ( 797/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_17_miniblock_fsl_invalid_rle_width
+        PASS [   0.007s] ( 798/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_18_miniblock_wrapped_fsl
+        PASS [   0.006s] ( 799/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_21_per_value_fsst
+        PASS [   0.006s] ( 800/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_23_packed_fixed_field
+        PASS [   0.006s] ( 801/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_24_packed_variable_field
+        PASS [   0.006s] ( 802/1211) lance-file versions::v2_3::reader::grammar_tests::variable_miniblocks_use_typed_offset_grammar::case_1_dictionary_offsets
+        PASS [   0.007s] ( 803/1211) lance-file versions::v2_3::reader::grammar_tests::rejects_invalid_codec_nesting::case_22_per_value_general
+        PASS [   0.006s] ( 804/1211) lance-file versions::v2_3::reader::grammar_tests::variable_miniblocks_use_typed_offset_grammar::case_2_rle_offsets
+        PASS [   0.006s] ( 805/1211) lance-file versions::v2_3::reader::grammar_tests::variable_miniblocks_use_typed_offset_grammar::case_3_monotonic_delta_offsets
+        PASS [   0.006s] ( 806/1211) lance-file versions::v2_3::reader::grammar_tests::zipped_fixed_width_per_value_grammar_validation::case_02_top_level_constant
+        PASS [   0.006s] ( 807/1211) lance-file versions::v2_3::reader::grammar_tests::zipped_fixed_width_per_value_grammar_validation::case_04_flat_zero_rejected
+        PASS [   0.007s] ( 808/1211) lance-file versions::v2_3::reader::grammar_tests::variable_miniblocks_use_typed_offset_grammar::case_4_dictionary_rle_offsets
+        PASS [   0.007s] ( 809/1211) lance-file versions::v2_3::reader::grammar_tests::zipped_fixed_width_per_value_grammar_validation::case_01_all_constant_packed_struct
+        PASS [   0.007s] ( 810/1211) lance-file versions::v2_3::reader::grammar_tests::zipped_fixed_width_per_value_grammar_validation::case_03_promoted_fixed_packed_struct
+        PASS [   0.006s] ( 811/1211) lance-file versions::v2_3::reader::grammar_tests::zipped_fixed_width_per_value_grammar_validation::case_05_constant_none_rejected
+        PASS [   0.006s] ( 812/1211) lance-file versions::v2_3::reader::grammar_tests::zipped_fixed_width_per_value_grammar_validation::case_07_range_nonzero_start_rejected
+        PASS [   0.006s] ( 813/1211) lance-file versions::v2_3::reader::grammar_tests::zipped_fixed_width_per_value_grammar_validation::case_06_width_mismatch_rejected
+        PASS [   0.006s] ( 814/1211) lance-file versions::v2_3::reader::grammar_tests::zipped_fixed_width_per_value_grammar_validation::case_09_range_wrapped_values_rejected
+        PASS [   0.006s] ( 815/1211) lance-file versions::v2_3::reader::grammar_tests::zipped_fixed_width_per_value_grammar_validation::case_08_range_zero_step_rejected
+        PASS [   0.006s] ( 816/1211) lance-file versions::v2_3::reader::grammar_tests::zipped_fixed_width_per_value_grammar_validation::case_10_variable_child_in_fixed_packed_rejected
+        PASS [   0.006s] ( 817/1211) lance-file versions::v2_3::reader::grammar_tests::zipped_fixed_width_per_value_grammar_validation::case_11_empty_packed_struct_rejected
+        PASS [   0.009s] ( 818/1211) lance-file versions::v2_3::writer::tests::deferred_tail_flush_failure_drains_head_pending_batch
+        PASS [   0.011s] ( 819/1211) lance-file versions::v2_3::writer::tests::prepare_for_flush_colocates_page_buffer_tail::case_1_sync_resident
+        PASS [   0.010s] ( 820/1211) lance-file versions::v2_3::writer::tests::prepare_for_flush_colocates_page_buffer_tail::case_2_deferred_spilled
+        PASS [   0.009s] ( 821/1211) lance-file versions::v2_3::writer::tests::prepare_for_flush_final_batch_keeps_seeded_tail_at_finish
+        PASS [   0.028s] ( 822/1211) lance-file versions::v2_3::writer::tests::clusters_page_initialization_buffers::case_3_budget_exhausted
+        PASS [   0.028s] ( 823/1211) lance-file versions::v2_3::writer::tests::clusters_page_initialization_buffers::case_2_spilled_deferred
+        PASS [   0.034s] ( 824/1211) lance-file versions::v2_3::writer::tests::clusters_page_initialization_buffers::case_1_resident
+        PASS [   0.018s] ( 825/1211) lance-file versions::v2_3::writer::tests::zipped_takes::zipped_index_prefetch_retries_and_shares_reads_across_reopens::case_1_bad_prefetch_only
+        PASS [   0.018s] ( 826/1211) lance-file versions::v2_3::writer::tests::zipped_takes::zipped_index_prefetch_retries_and_shares_reads_across_reopens::case_2_bad_stored_index
+        PASS [   0.015s] ( 827/1211) lance-file versions::v2_3::writer::tests::zipped_takes::zipped_takes_read_only_index_and_value_ranges::case_2_dispersed
+        PASS [   0.017s] ( 828/1211) lance-file versions::v2_3::writer::tests::zipped_takes::zipped_takes_read_only_index_and_value_ranges::case_3_oversized_index
+        PASS [   0.016s] ( 829/1211) lance-file versions::v2_3::writer::tests::zipped_takes::zipped_takes_read_only_index_and_value_ranges::case_4_disabled
+        PASS [   0.015s] ( 830/1211) lance-file versions::v2_3::writer::tests::zipped_takes::zipped_takes_read_only_index_and_value_ranges::case_5_no_cache
+        PASS [   0.016s] ( 831/1211) lance-file versions::v2_3::writer::tests::zipped_takes::zipped_takes_read_only_index_and_value_ranges::case_6_tiny_cache
+        PASS [   0.016s] ( 832/1211) lance-file versions::v2_3::writer::tests::zipped_takes::zipped_takes_read_only_index_and_value_ranges::case_7_low_read_budget
+        PASS [   0.015s] ( 833/1211) lance-file versions::v2_3::writer::tests::zipped_takes::zipped_takes_read_only_index_and_value_ranges::case_8_small_read_chunks
+        PASS [   0.006s] ( 834/1211) lance-file writer::field_types::tests::blob_extension_metadata::case_2_rust_to_python
+        PASS [   0.007s] ( 835/1211) lance-file writer::field_types::tests::blob_extension_metadata::case_1_python_to_rust
+        PASS [   0.017s] ( 836/1211) lance-file versions::v2_3::writer::tests::zipped_takes::zipped_takes_read_only_index_and_value_ranges::case_9_full_scan
+        PASS [   0.008s] ( 837/1211) lance-file writer::field_types::tests::blob_extension_metadata::case_3_nonempty_expected
+        PASS [   0.007s] ( 838/1211) lance-file writer::field_types::tests::blob_extension_metadata::case_5_different_name
+        PASS [   0.008s] ( 839/1211) lance-file writer::field_types::tests::blob_extension_metadata::case_4_nonempty_actual
+        PASS [   0.088s] ( 840/1211) lance-file versions::v2_3::writer::tests::zipped_takes::test_blob_v2_mixed_direct_and_tile_take_through_chunked_io::case_1_quick
+        PASS [   0.007s] ( 841/1211) lance-file writer::field_types::tests::blob_extension_metadata::case_6_other_extension
+        PASS [   0.007s] ( 842/1211) lance-file writer::structural::eager_tests::test_cancelled_write_pages_and_failed_flush_poison_sink
+        PASS [   0.008s] ( 843/1211) lance-file writer::structural::eager_tests::test_cancelled_write_pending_rejects_retry
+        PASS [   0.089s] ( 844/1211) lance-file versions::v2_3::writer::tests::zipped_takes::test_blob_v2_mixed_direct_and_tile_take_through_chunked_io::case_2_moka
+        PASS [   0.007s] ( 845/1211) lance-file writer::structural::eager_tests::test_drain_pending_encodes_runs_all_tasks
+        PASS [   0.007s] ( 846/1211) lance-file writer::structural::eager_tests::test_spawn_eagerly_starts_before_the_task_is_awaited
+        PASS [   0.008s] ( 847/1211) lance-file writer::structural::eager_tests::test_metadata_spill_failure_poisons_sink_against_retry
+        PASS [   0.010s] ( 848/1211) lance-file writer::structural::eager_tests::test_structural_writer_with_prefixed_writer_preserves_offsets::case_1_v2_2
+        PASS [   0.010s] ( 849/1211) lance-file writer::structural::eager_tests::test_structural_writer_with_prefixed_writer_preserves_offsets::case_2_v2_3
+        PASS [   0.008s] ( 850/1211) lance-file writer::structural::eager_tests::test_v2_3_finish_failure_during_tail_flush_poisons_retry
+        PASS [   0.007s] ( 851/1211) lance-file writer::structural::tests::a_logical_null_in_a_dictionary_child_is_rejected
+        PASS [   0.006s] ( 852/1211) lance-file writer::structural::tests::a_sliced_parent_lines_up_with_its_children
+        PASS [   0.006s] ( 853/1211) lance-file writer::structural::tests::child_nulls_under_a_null_parent_are_writable
+        PASS [   0.007s] ( 854/1211) lance-file writer::structural::tests::child_nulls_under_a_valid_parent_are_still_rejected
+        PASS [   0.007s] ( 855/1211) lance-file writer::structural::tests::explicit_cache_budget_is_aggregate_across_nested_physical_columns
+        PASS [   0.007s] ( 856/1211) lance-file writer::structural::tests::fixed_size_list_child_nulls_follow_reachability::case_1_list_mask
+        PASS [   0.006s] ( 857/1211) lance-file writer::structural::tests::fixed_size_list_child_nulls_follow_reachability::case_2_ancestor_mask
+        PASS [   0.007s] ( 858/1211) lance-file writer::structural::tests::fixed_size_list_child_nulls_follow_reachability::case_3_visible_null
+        PASS [   0.007s] ( 859/1211) lance-file writer::structural::tests::fixed_size_list_child_nulls_follow_reachability::case_4_different_ancestor_slot
+        PASS [   0.007s] ( 860/1211) lance-file writer::structural::tests::flushed_page_buffers_are_no_longer_pending
+        PASS [   0.007s] ( 861/1211) lance-file writer::structural::tests::page_encoder_failure_drains_remaining_work
+        PASS [   0.007s] ( 862/1211) lance-file writer::structural::wide_list::tests::wide_list_charges_only_visible_values
+        PASS [   0.007s] ( 863/1211) lance-file writer::structural::wide_list::tests::wide_list_limits_parallelism_and_isolates_oversized_rows
+        PASS [   0.016s] ( 864/1211) lance-file writer::writer_tests::tests::metadata_size_opens_current_file_in_one_read::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.018s] ( 865/1211) lance-file writer::writer_tests::tests::metadata_size_opens_current_file_in_one_read::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.019s] ( 866/1211) lance-file writer::writer_tests::tests::metadata_size_opens_current_file_in_one_read::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.010s] ( 867/1211) lance-file writer::writer_tests::tests::test_basic_write
+        PASS [   0.010s] ( 868/1211) lance-file writer::writer_tests::tests::test_blocking_read_unequal_length::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.025s] ( 869/1211) lance-file writer::writer_tests::tests::metadata_size_opens_current_file_in_one_read::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.011s] ( 870/1211) lance-file writer::writer_tests::tests::test_blocking_read_unequal_length::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.007s] ( 871/1211) lance-file writer::writer_tests::tests::test_decimal32_and_decimal64_files_require_v2_3::case_1_v2_0
+        PASS [   0.007s] ( 872/1211) lance-file writer::writer_tests::tests::test_decimal32_and_decimal64_files_require_v2_3::case_2_v2_1
+        PASS [   0.046s] ( 873/1211) lance-file writer::structural::tests::sparse_columns_share_the_metadata_spill_budget
+        PASS [   0.008s] ( 874/1211) lance-file writer::writer_tests::tests::test_decimal32_and_decimal64_files_require_v2_3::case_3_v2_2
+        PASS [   0.017s] ( 875/1211) lance-file writer::writer_tests::tests::test_compression_overrides_end_to_end
+        PASS [   0.011s] ( 876/1211) lance-file writer::writer_tests::tests::test_decimal32_and_decimal64_files_round_trip_on_v2_3
+        PASS [   0.009s] ( 877/1211) lance-file writer::writer_tests::tests::test_deferred_batch_rejected_by_validation_keeps_accepted_rows::case_1_v2_0
+        PASS [   0.009s] ( 878/1211) lance-file writer::writer_tests::tests::test_deferred_batch_rejected_by_validation_keeps_accepted_rows::case_2_v2_1
+        PASS [   0.009s] ( 879/1211) lance-file writer::writer_tests::tests::test_deferred_batch_rejected_by_validation_keeps_accepted_rows::case_3_v2_2
+        PASS [   0.009s] ( 880/1211) lance-file writer::writer_tests::tests::test_deferred_batch_rejected_by_validation_keeps_accepted_rows::case_4_v2_3
+        PASS [   0.008s] ( 881/1211) lance-file writer::writer_tests::tests::test_deferred_batch_with_out_of_line_buffers_is_rejected::wide_list_1_false
+        PASS [   0.008s] ( 882/1211) lance-file writer::writer_tests::tests::test_deferred_batch_with_out_of_line_buffers_is_rejected::wide_list_2_true
+        PASS [   0.019s] ( 883/1211) lance-file writer::writer_tests::tests::test_deferred_batch_write_failure_drains_pending::case_2_v2_1
+        PASS [   0.022s] ( 884/1211) lance-file writer::writer_tests::tests::test_deferred_batch_write_failure_drains_pending::case_1_v2_0
+        PASS [   0.019s] ( 885/1211) lance-file writer::writer_tests::tests::test_deferred_batch_write_failure_drains_pending::case_3_v2_2
+        PASS [   0.037s] ( 886/1211) lance-file writer::writer_tests::tests::test_deferred_batch_write_failure_drains_pending::case_4_v2_3
+        PASS [   0.026s] ( 887/1211) lance-file writer::writer_tests::tests::test_deferred_batch_writes_match_inline::case_2_v2_1
+        PASS [   0.039s] ( 888/1211) lance-file writer::writer_tests::tests::test_deferred_batch_writes_match_inline::case_1_v2_0
+        PASS [   0.024s] ( 889/1211) lance-file writer::writer_tests::tests::test_deferred_batch_writes_match_inline::case_4_v2_3
+        PASS [   0.026s] ( 890/1211) lance-file writer::writer_tests::tests::test_deferred_batch_writes_match_inline::case_3_v2_2
+        PASS [   0.012s] ( 891/1211) lance-file writer::writer_tests::tests::test_deferred_batch_writes_mixed_with_other_operations
+        PASS [   0.012s] ( 892/1211) lance-file writer::writer_tests::tests::test_field_metadata_compression
+        PASS [   0.014s] ( 893/1211) lance-file writer::writer_tests::tests::test_field_metadata_alp_round_trip
+        PASS [   0.011s] ( 894/1211) lance-file writer::writer_tests::tests::test_field_metadata_rle_threshold
+        PASS [   0.013s] ( 895/1211) lance-file writer::writer_tests::tests::test_fixed_size_list_minichunk_size_in_file::version_1_ConcreteFileVersion__V2_2
+        PASS [   0.014s] ( 896/1211) lance-file writer::writer_tests::tests::test_fixed_size_list_minichunk_size_in_file::version_2_ConcreteFileVersion__V2_3
+        PASS [   0.011s] ( 897/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_1_default_flat::version_1_ConcreteFileVersion__V2_2
+        PASS [   0.011s] ( 898/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_1_default_flat::version_2_ConcreteFileVersion__V2_3
+        PASS [   0.043s] ( 899/1211) lance-file writer::writer_tests::tests::test_explicit_general_compression_unchanged_before_v2_3::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.043s] ( 900/1211) lance-file writer::writer_tests::tests::test_explicit_general_compression_unchanged_before_v2_3::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.014s] ( 901/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_2_default_inline::version_2_ConcreteFileVersion__V2_3
+        PASS [   0.014s] ( 902/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_2_default_inline::version_1_ConcreteFileVersion__V2_2
+        PASS [   0.242s] ( 903/1211) lance-file versions::v2_3::writer::tests::zipped_takes::zipped_takes_read_only_index_and_value_ranges::case_1_clustered
+        PASS [   0.014s] ( 904/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_3_target_4k::version_1_ConcreteFileVersion__V2_2
+        PASS [   0.014s] ( 905/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_3_target_4k::version_2_ConcreteFileVersion__V2_3
+        PASS [   0.015s] ( 906/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_4_target_8k_inline::version_1_ConcreteFileVersion__V2_2
+        PASS [   0.014s] ( 907/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_4_target_8k_inline::version_2_ConcreteFileVersion__V2_3
+        PASS [   0.015s] ( 908/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_5_target_32k::version_1_ConcreteFileVersion__V2_2
+        PASS [   0.015s] ( 909/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_5_target_32k::version_2_ConcreteFileVersion__V2_3
+        PASS [   0.014s] ( 910/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_6_target_64k::version_1_ConcreteFileVersion__V2_2
+        PASS [   0.011s] ( 911/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_8_target_32k_uncompressed::version_1_ConcreteFileVersion__V2_2
+        PASS [   0.014s] ( 912/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_6_target_64k::version_2_ConcreteFileVersion__V2_3
+        PASS [   0.011s] ( 913/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_8_target_32k_uncompressed::version_2_ConcreteFileVersion__V2_3
+        PASS [   0.015s] ( 914/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_9_above_count_limit::version_1_ConcreteFileVersion__V2_2
+        PASS [   0.011s] ( 915/1211) lance-file writer::writer_tests::tests::test_half_float_byte_stream_split::case_01_float16
+        PASS [   0.015s] ( 916/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_9_above_count_limit::version_2_ConcreteFileVersion__V2_3
+        PASS [   0.013s] ( 917/1211) lance-file writer::writer_tests::tests::test_half_float_byte_stream_split::case_02_float16_nullable
+        PASS [   0.014s] ( 918/1211) lance-file writer::writer_tests::tests::test_half_float_byte_stream_split::case_03_float16_fsl
+        PASS [   0.011s] ( 919/1211) lance-file writer::writer_tests::tests::test_half_float_byte_stream_split::case_05_bfloat16
+        PASS [   0.016s] ( 920/1211) lance-file writer::writer_tests::tests::test_half_float_byte_stream_split::case_04_float16_fsl_nullable
+        PASS [   0.013s] ( 921/1211) lance-file writer::writer_tests::tests::test_half_float_byte_stream_split::case_06_bfloat16_fsl
+        PASS [   0.013s] ( 922/1211) lance-file writer::writer_tests::tests::test_half_float_byte_stream_split::case_07_plain_fixed_size_binary
+        PASS [   0.010s] ( 923/1211) lance-file writer::writer_tests::tests::test_half_float_byte_stream_split::case_09_stable_v2_1_float16
+        PASS [   0.012s] ( 924/1211) lance-file writer::writer_tests::tests::test_half_float_byte_stream_split::case_08_plain_fixed_size_binary_fsl
+        PASS [   0.010s] ( 925/1211) lance-file writer::writer_tests::tests::test_half_float_byte_stream_split::case_10_stable_v2_2_float16
+        PASS [   0.012s] ( 926/1211) lance-file writer::writer_tests::tests::test_half_float_byte_stream_split::case_11_stable_v2_2_bfloat16_fsl
+        PASS [   0.011s] ( 927/1211) lance-file writer::writer_tests::tests::test_integer_bitpacking_respects_explicit_minichunk_size
+        PASS [   0.013s] ( 928/1211) lance-file writer::writer_tests::tests::test_large_values_use_default_compression_only_when_compressible::case_1_random_binary::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.072s] ( 929/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_7_target_256k::version_1_ConcreteFileVersion__V2_2
+        PASS [   0.072s] ( 930/1211) lance-file writer::writer_tests::tests::test_fixed_width_minichunk_size_in_file::case_7_target_256k::version_2_ConcreteFileVersion__V2_3
+        PASS [   0.016s] ( 931/1211) lance-file writer::writer_tests::tests::test_large_values_use_default_compression_only_when_compressible::case_1_random_binary::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.015s] ( 932/1211) lance-file writer::writer_tests::tests::test_large_values_use_default_compression_only_when_compressible::case_1_random_binary::version_3_ConcreteFileVersion__V2_3
+        PASS [   0.015s] ( 933/1211) lance-file writer::writer_tests::tests::test_large_values_use_default_compression_only_when_compressible::case_2_random_large_binary::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.015s] ( 934/1211) lance-file writer::writer_tests::tests::test_large_values_use_default_compression_only_when_compressible::case_2_random_large_binary::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.015s] ( 935/1211) lance-file writer::writer_tests::tests::test_large_values_use_default_compression_only_when_compressible::case_2_random_large_binary::version_3_ConcreteFileVersion__V2_3
+        PASS [   0.020s] ( 936/1211) lance-file writer::writer_tests::tests::test_large_values_use_default_compression_only_when_compressible::case_3_text_utf8::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.020s] ( 937/1211) lance-file writer::writer_tests::tests::test_large_values_use_default_compression_only_when_compressible::case_3_text_utf8::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.020s] ( 938/1211) lance-file writer::writer_tests::tests::test_large_values_use_default_compression_only_when_compressible::case_3_text_utf8::version_3_ConcreteFileVersion__V2_3
+        PASS [   0.023s] ( 939/1211) lance-file writer::writer_tests::tests::test_large_values_use_default_compression_only_when_compressible::case_4_text_large_utf8::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.023s] ( 940/1211) lance-file writer::writer_tests::tests::test_large_values_use_default_compression_only_when_compressible::case_4_text_large_utf8::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.021s] ( 941/1211) lance-file writer::writer_tests::tests::test_large_values_use_default_compression_only_when_compressible::case_4_text_large_utf8::version_3_ConcreteFileVersion__V2_3
+        PASS [   0.027s] ( 942/1211) lance-file writer::writer_tests::tests::test_max_page_bytes_env_var
+        PASS [   0.020s] ( 943/1211) lance-file writer::writer_tests::tests::test_max_page_bytes_splits_wide_values::case_1_v2_1
+        PASS [   0.020s] ( 944/1211) lance-file writer::writer_tests::tests::test_max_page_bytes_splits_wide_values::case_2_v2_2
+        PASS [   0.035s] ( 945/1211) lance-file writer::writer_tests::tests::test_max_page_bytes_enforced
+        PASS [   0.017s] ( 946/1211) lance-file writer::writer_tests::tests::test_max_page_bytes_splits_wide_values::case_3_v2_3
+        PASS [   0.009s] ( 947/1211) lance-file writer::writer_tests::tests::test_minichunk_size_rejects_invalid_and_unsupported_settings::case_1_malformed_metadata
+        PASS [   0.009s] ( 948/1211) lance-file writer::writer_tests::tests::test_minichunk_size_rejects_invalid_and_unsupported_settings::case_3_negative_programmatic
+        PASS [   0.009s] ( 949/1211) lance-file writer::writer_tests::tests::test_minichunk_size_rejects_invalid_and_unsupported_settings::case_2_zero_metadata
+        PASS [   0.008s] ( 950/1211) lance-file writer::writer_tests::tests::test_minichunk_size_rejects_invalid_and_unsupported_settings::case_4_v2_1_metadata
+        PASS [   0.008s] ( 951/1211) lance-file writer::writer_tests::tests::test_minichunk_size_rejects_invalid_and_unsupported_settings::case_5_v2_1_shared_metadata
+        PASS [   0.008s] ( 952/1211) lance-file writer::writer_tests::tests::test_minichunk_size_rejects_invalid_and_unsupported_settings::case_6_v2_1_programmatic
+        PASS [   0.009s] ( 953/1211) lance-file writer::writer_tests::tests::test_minichunk_size_rejects_invalid_and_unsupported_settings::case_8_binary_negative_programmatic
+        PASS [   0.009s] ( 954/1211) lance-file writer::writer_tests::tests::test_minichunk_size_rejects_invalid_and_unsupported_settings::case_7_v2_1_binary_programmatic
+        PASS [   0.013s] ( 955/1211) lance-file writer::writer_tests::tests::test_negative_dictionary_values_with_runt_tail::case_1_v2_1
+        PASS [   0.016s] ( 956/1211) lance-file writer::writer_tests::tests::test_negative_dictionary_values_with_runt_tail::case_2_v2_2
+        PASS [   0.015s] ( 957/1211) lance-file writer::writer_tests::tests::test_negative_dictionary_values_with_runt_tail::case_3_v2_3
+        PASS [   0.013s] ( 958/1211) lance-file writer::writer_tests::tests::test_packed_key_on_non_struct_field_is_ignored::case_1_list_v2_1
+        PASS [   0.014s] ( 959/1211) lance-file writer::writer_tests::tests::test_packed_key_on_non_struct_field_is_ignored::case_2_list_v2_2
+        PASS [   0.015s] ( 960/1211) lance-file writer::writer_tests::tests::test_packed_key_on_non_struct_field_is_ignored::case_3_list_v2_3
+        PASS [   0.048s] ( 961/1211) lance-file writer::writer_tests::tests::test_nested_minichunk_size_at_leaf::case_4_v2_3_sparse_split
+        PASS [   0.060s] ( 962/1211) lance-file writer::writer_tests::tests::test_nested_minichunk_size_at_leaf::case_1_v2_2_dense
+        PASS [   0.062s] ( 963/1211) lance-file writer::writer_tests::tests::test_nested_minichunk_size_at_leaf::case_2_v2_3_dense
+        PASS [   0.014s] ( 964/1211) lance-file writer::writer_tests::tests::test_packed_key_on_non_struct_field_is_ignored::case_4_map_v2_2
+        PASS [   0.010s] ( 965/1211) lance-file writer::writer_tests::tests::test_packed_struct_with_value_children_round_trips::case_1_fixed_v2_0
+        PASS [   0.014s] ( 966/1211) lance-file writer::writer_tests::tests::test_packed_key_on_non_struct_field_is_ignored::case_5_map_v2_3
+        PASS [   0.011s] ( 967/1211) lance-file writer::writer_tests::tests::test_packed_struct_with_value_children_round_trips::case_2_fixed_v2_1
+        PASS [   0.011s] ( 968/1211) lance-file writer::writer_tests::tests::test_packed_struct_with_value_children_round_trips::case_3_fixed_v2_2
+        PASS [   0.011s] ( 969/1211) lance-file writer::writer_tests::tests::test_packed_struct_with_value_children_round_trips::case_4_fixed_v2_3
+        PASS [   0.078s] ( 970/1211) lance-file writer::writer_tests::tests::test_nested_minichunk_size_at_leaf::case_3_v2_3_sparse
+        PASS [   0.011s] ( 971/1211) lance-file writer::writer_tests::tests::test_packed_struct_with_value_children_round_trips::case_6_variable_v2_3
+        PASS [   0.012s] ( 972/1211) lance-file writer::writer_tests::tests::test_packed_struct_with_value_children_round_trips::case_5_variable_v2_2
+        PASS [   0.011s] ( 973/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_1_masked_values::version_1_ConcreteFileVersion__V2_1::is_column_write_2_true
+        PASS [   0.011s] ( 974/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_1_masked_values::version_1_ConcreteFileVersion__V2_1::is_column_write_1_false
+        PASS [   0.015s] ( 975/1211) lance-file writer::writer_tests::tests::test_page_metadata_spill_roundtrip::case_1_multi_col
+        PASS [   0.016s] ( 976/1211) lance-file writer::writer_tests::tests::test_page_metadata_spill_roundtrip::case_2_many_batches
+        PASS [   0.011s] ( 977/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_1_masked_values::version_3_ConcreteFileVersion__V2_3::is_column_write_1_false
+        PASS [   0.013s] ( 978/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_1_masked_values::version_2_ConcreteFileVersion__V2_2::is_column_write_2_true
+        PASS [   0.013s] ( 979/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_1_masked_values::version_2_ConcreteFileVersion__V2_2::is_column_write_1_false
+        PASS [   0.010s] ( 980/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_1_masked_values::version_3_ConcreteFileVersion__V2_3::is_column_write_2_true
+        PASS [   0.012s] ( 981/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_2_sliced_masked_values::version_1_ConcreteFileVersion__V2_1::is_column_write_1_false
+        PASS [   0.011s] ( 982/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_2_sliced_masked_values::version_1_ConcreteFileVersion__V2_1::is_column_write_2_true
+        PASS [   0.011s] ( 983/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_2_sliced_masked_values::version_2_ConcreteFileVersion__V2_2::is_column_write_1_false
+        PASS [   0.011s] ( 984/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_2_sliced_masked_values::version_2_ConcreteFileVersion__V2_2::is_column_write_2_true
+        PASS [   0.011s] ( 985/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_3_nullable_item::version_1_ConcreteFileVersion__V2_1::is_column_write_2_true
+        PASS [   0.011s] ( 986/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_3_nullable_item::version_1_ConcreteFileVersion__V2_1::is_column_write_1_false
+        PASS [   0.012s] ( 987/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_2_sliced_masked_values::version_3_ConcreteFileVersion__V2_3::is_column_write_2_true
+        PASS [   0.012s] ( 988/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_2_sliced_masked_values::version_3_ConcreteFileVersion__V2_3::is_column_write_1_false
+        PASS [   0.012s] ( 989/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_3_nullable_item::version_2_ConcreteFileVersion__V2_2::is_column_write_1_false
+        PASS [   0.011s] ( 990/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_3_nullable_item::version_3_ConcreteFileVersion__V2_3::is_column_write_1_false
+        PASS [   0.011s] ( 991/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_3_nullable_item::version_3_ConcreteFileVersion__V2_3::is_column_write_2_true
+        PASS [   0.012s] ( 992/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items::case_3_nullable_item::version_2_ConcreteFileVersion__V2_2::is_column_write_2_true
+        PASS [   0.242s] ( 993/1211) lance-file writer::writer_tests::tests::test_large_page_split_on_read
+        PASS [   0.011s] ( 994/1211) lance-file writer::writer_tests::tests::test_read_fixed_size_list_struct_with_scalar::case_2_v2_3_dense
+        PASS [   0.011s] ( 995/1211) lance-file writer::writer_tests::tests::test_read_fixed_size_list_struct_with_scalar::case_1_v2_2
+        PASS [   0.012s] ( 996/1211) lance-file writer::writer_tests::tests::test_read_fixed_size_list_struct_with_scalar::case_3_v2_3_sparse
+        PASS [   0.012s] ( 997/1211) lance-file writer::writer_tests::tests::test_primitive_fsl_masked_items_sparse_mixed_chunks
+        PASS [   0.011s] ( 998/1211) lance-file writer::writer_tests::tests::test_read_nested_columns_under_validation::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.012s] ( 999/1211) lance-file writer::writer_tests::tests::test_read_unequal_length_projection::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.012s] (1000/1211) lance-file writer::writer_tests::tests::test_read_nested_columns_under_validation::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.013s] (1001/1211) lance-file writer::writer_tests::tests::test_read_unequal_length_projection::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.012s] (1002/1211) lance-file writer::writer_tests::tests::test_spare_batch_capacity_preserves_page_accumulation
+        PASS [   0.015s] (1003/1211) lance-file writer::writer_tests::tests::test_sliced_batches_preserve_page_accumulation
+        PASS [   0.009s] (1004/1211) lance-file writer::writer_tests::tests::test_stable_miniblock_rejects_all_null_fixed_size_list_children::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.009s] (1005/1211) lance-file writer::writer_tests::tests::test_stable_miniblock_rejects_all_null_fixed_size_list_children::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.010s] (1006/1211) lance-file writer::writer_tests::tests::test_structural_writer_checks_first_duplicate_column_nullability::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.010s] (1007/1211) lance-file writer::writer_tests::tests::test_structural_writer_checks_first_duplicate_column_nullability::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.010s] (1008/1211) lance-file writer::writer_tests::tests::test_structural_writer_checks_first_duplicate_column_nullability::version_3_ConcreteFileVersion__V2_3
+        PASS [   0.009s] (1009/1211) lance-file writer::writer_tests::tests::test_structural_writer_rejects_batch_missing_column::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.009s] (1010/1211) lance-file writer::writer_tests::tests::test_structural_writer_rejects_batch_missing_column::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.008s] (1011/1211) lance-file writer::writer_tests::tests::test_structural_writer_rejects_batch_missing_column::version_3_ConcreteFileVersion__V2_3
+        PASS [   0.008s] (1012/1211) lance-file writer::writer_tests::tests::test_structural_writer_verifies_name_selected_nullability::case_1_null_in_nullable_field::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.009s] (1013/1211) lance-file writer::writer_tests::tests::test_structural_writer_verifies_name_selected_nullability::case_1_null_in_nullable_field::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.008s] (1014/1211) lance-file writer::writer_tests::tests::test_structural_writer_verifies_name_selected_nullability::case_2_null_in_non_nullable_field::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.007s] (1015/1211) lance-file writer::writer_tests::tests::test_structural_writer_verifies_name_selected_nullability::case_2_null_in_non_nullable_field::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.009s] (1016/1211) lance-file writer::writer_tests::tests::test_structural_writer_verifies_name_selected_nullability::case_1_null_in_nullable_field::version_3_ConcreteFileVersion__V2_3
+        PASS [   0.007s] (1017/1211) lance-file writer::writer_tests::tests::test_structural_writer_verifies_name_selected_nullability::case_2_null_in_non_nullable_field::version_3_ConcreteFileVersion__V2_3
+        PASS [   0.007s] (1018/1211) lance-file writer::writer_tests::tests::test_v2_0_encoding_strategy_rejects_null_structs::case_1_ordinary
+        PASS [   0.007s] (1019/1211) lance-file writer::writer_tests::tests::test_v2_0_primitive_fsl_preparation_reuses_array
+        PASS [   0.007s] (1020/1211) lance-file writer::writer_tests::tests::test_v2_0_encoding_strategy_rejects_null_structs::case_2_packed
+        PASS [   0.007s] (1021/1211) lance-file writer::writer_tests::tests::test_v2_0_writer_rejects_fixed_size_list_of_structs
+        PASS [   0.007s] (1022/1211) lance-file writer::writer_tests::tests::test_v2_0_writer_rejects_zero_max_page_bytes
+        PASS [   0.010s] (1023/1211) lance-file writer::writer_tests::tests::test_v2_0_writer_atomically_rejects_reordered_null_structs
+        PASS [   0.009s] (1024/1211) lance-file writer::writer_tests::tests::test_v2_0_writer_validates_logical_list_structs::case_3_garbage_under_null_list
+        PASS [   0.010s] (1025/1211) lance-file writer::writer_tests::tests::test_v2_0_writer_validates_logical_list_structs::case_2_empty_slice
+        PASS [   0.010s] (1026/1211) lance-file writer::writer_tests::tests::test_v2_0_writer_validates_logical_list_structs::case_1_non_empty_slice
+        PASS [   0.008s] (1027/1211) lance-file writer::writer_tests::tests::test_v2_0_writer_validates_logical_list_structs::case_4_selected_null_struct
+        PASS [   0.011s] (1028/1211) lance-file writer::writer_tests::tests::test_v2_1_fixed_width_minichunk_size_uses_stable_chunking
+        PASS [   0.007s] (1029/1211) lance-file writer::writer_tests::tests::test_v2_1_lazy_writer_rejects_zero_max_page_bytes
+        PASS [   0.014s] (1030/1211) lance-file writer::writer_tests::tests::test_v2_3_default_alp_auto_gate
+        PASS [   0.016s] (1031/1211) lance-file writer::writer_tests::tests::test_v2_2_float_fixed_size_list_default_unchanged
+        PASS [   0.034s] (1032/1211) lance-file writer::writer_tests::tests::test_v2_3_alp_rd_single_dictionary_default_compression
+        PASS [   0.023s] (1033/1211) lance-file writer::writer_tests::tests::test_v2_3_float_fixed_size_list_default_split::case_01_widened_f16
+        PASS [   0.028s] (1034/1211) lance-file writer::writer_tests::tests::test_v2_3_float_fixed_size_list_default_split::case_02_widened_bf16
+        PASS [   0.015s] (1035/1211) lance-file writer::writer_tests::tests::test_v2_3_float_fixed_size_list_default_split::case_04_full_precision
+        PASS [   0.019s] (1036/1211) lance-file writer::writer_tests::tests::test_v2_3_float_fixed_size_list_default_split::case_03_narrow_exponent_split
+        PASS [   0.023s] (1037/1211) lance-file writer::writer_tests::tests::test_v2_3_float_fixed_size_list_default_split::case_05_decimal_prefers_alp
+        PASS [   0.021s] (1038/1211) lance-file writer::writer_tests::tests::test_v2_3_float_fixed_size_list_default_split::case_06_decimal_first_component_nans_prefers_alp
+        PASS [   0.025s] (1039/1211) lance-file writer::writer_tests::tests::test_v2_3_float_fixed_size_list_default_split::case_07_wide_rows
+        PASS [   0.012s] (1040/1211) lance-file writer::writer_tests::tests::test_v2_3_float_fixed_size_list_default_split::case_08_small_page
+        PASS [   0.080s] (1041/1211) lance-file writer::writer_tests::tests::test_v2_3_explicit_general_compression_keeps_domain_codecs::case_1_lz4
+        PASS [   0.015s] (1042/1211) lance-file writer::writer_tests::tests::test_v2_3_float_fixed_size_list_default_split::case_09_compression_none
+        PASS [   0.016s] (1043/1211) lance-file writer::writer_tests::tests::test_v2_3_float_fixed_size_list_default_split::case_10_bss_off
+        PASS [   0.016s] (1044/1211) lance-file writer::writer_tests::tests::test_v2_3_float_fixed_size_list_default_split::case_11_fullzip
+        PASS [   0.016s] (1045/1211) lance-file writer::writer_tests::tests::test_v2_3_float_fixed_size_list_default_split::case_13_sparse_nulls
+        PASS [   0.029s] (1046/1211) lance-file writer::writer_tests::tests::test_v2_3_float_fixed_size_list_default_split::case_12_zstd
+        PASS [   0.012s] (1047/1211) lance-file writer::writer_tests::tests::test_v2_3_measured_rle_fallback_with_non_uniform_chunks_round_trips
+        PASS [   0.012s] (1048/1211) lance-file writer::writer_tests::tests::test_v2_3_pcodec_params_keep_dictionary_buffers_writable
+        PASS [   0.019s] (1049/1211) lance-file writer::writer_tests::tests::test_v2_3_minichunk_float_codec_precedence
+        PASS [   0.008s] (1050/1211) lance-file writer::writer_tests::tests::test_v2_3_pcodec_rejects_full_zip
+        PASS [   0.132s] (1051/1211) lance-file writer::writer_tests::tests::test_v2_3_explicit_general_compression_keeps_domain_codecs::case_2_zstd
+        PASS [   0.281s] (1052/1211) lance-file writer::writer_tests::tests::test_page_metadata_spill_many_columns
+        PASS [   0.027s] (1053/1211) lance-file writer::writer_tests::tests::test_v2_3_pcodec_round_trip::case_2_narrow_f32
+        PASS [   0.040s] (1054/1211) lance-file writer::writer_tests::tests::test_v2_3_pcodec_round_trip::case_1_narrow_f16
+        PASS [   0.028s] (1055/1211) lance-file writer::writer_tests::tests::test_v2_3_pcodec_round_trip::case_6_scalar_f64
+        PASS [   0.074s] (1056/1211) lance-file writer::writer_tests::tests::test_v2_3_pcodec_round_trip::case_3_nested_f64
+        PASS [   0.018s] (1057/1211) lance-file writer::writer_tests::tests::test_v2_3_pcodec_round_trip::case_7_few_levels_f64
+        PASS [   0.059s] (1058/1211) lance-file writer::writer_tests::tests::test_v2_3_pcodec_round_trip::case_5_very_wide_f64
+        PASS [   0.018s] (1059/1211) lance-file writer::writer_tests::tests::test_v2_3_pcodec_routing::case_1_wide_null_items
+        PASS [   0.029s] (1060/1211) lance-file writer::writer_tests::tests::test_v2_3_pcodec_round_trip::case_8_few_levels_vector_f64
+        PASS [   0.013s] (1061/1211) lance-file writer::writer_tests::tests::test_v2_3_rle_singleton_minichunk_size_respects_final_chunk
+        PASS [   0.012s] (1062/1211) lance-file writer::writer_tests::tests::test_variable_minichunk_size_retains_legacy_metadata::case_1_malformed_metadata
+        PASS [   0.012s] (1063/1211) lance-file writer::writer_tests::tests::test_variable_minichunk_size_retains_legacy_metadata::case_2_negative_metadata
+        PASS [   0.011s] (1064/1211) lance-file writer::writer_tests::tests::test_variable_minichunk_size_retains_legacy_metadata::case_3_oversized_v2_1_metadata
+        PASS [   0.056s] (1065/1211) lance-file writer::writer_tests::tests::test_v2_3_rejected_default_split_preserves_shifted_bitpacking
+        PASS [   0.047s] (1066/1211) lance-file writer::writer_tests::tests::test_wide_list_nullable_rows::case_1_v2_2::column_1_false
+        PASS [   0.046s] (1067/1211) lance-file writer::writer_tests::tests::test_wide_list_nullable_rows::case_1_v2_2::column_2_true
+        PASS [   0.051s] (1068/1211) lance-file writer::writer_tests::tests::test_wide_list_nullable_rows::case_2_v2_3::column_1_false
+        PASS [   0.049s] (1069/1211) lance-file writer::writer_tests::tests::test_wide_list_nullable_rows::case_2_v2_3::column_2_true
+        PASS [   0.013s] (1070/1211) lance-file writer::writer_tests::tests::test_wide_list_partial_write_cannot_finish::case_1_failure
+        PASS [   0.013s] (1071/1211) lance-file writer::writer_tests::tests::test_wide_list_partial_write_cannot_finish::case_2_cancellation
+        PASS [   0.034s] (1072/1211) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_1_v2_1::large_1_false
+        PASS [   0.035s] (1073/1211) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_1_v2_1::large_2_true
+        PASS [   0.036s] (1074/1211) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_2_v2_2::large_2_true
+        PASS [   0.037s] (1075/1211) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_2_v2_2::large_1_false
+        PASS [   0.049s] (1076/1211) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_3_v2_3::large_2_true
+        PASS [   0.050s] (1077/1211) lance-file writer::writer_tests::tests::test_wide_list_streaming::case_3_v2_3::large_1_false
+        PASS [   0.010s] (1078/1211) lance-file writer::writer_tests::tests::test_write_batch_keeps_equal_lengths
+        PASS [   0.010s] (1079/1211) lance-file writer::writer_tests::tests::test_write_batch_snapshots_foreign_values
+        PASS [   0.008s] (1080/1211) lance-file writer::writer_tests::tests::test_write_column_rejects_mismatched_type::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.007s] (1081/1211) lance-file writer::writer_tests::tests::test_write_column_rejects_mismatched_type::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.009s] (1082/1211) lance-file writer::writer_tests::tests::test_write_column_rejects_mismatched_type::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.008s] (1083/1211) lance-file writer::writer_tests::tests::test_write_column_rejects_mismatched_type::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.010s] (1084/1211) lance-file writer::writer_tests::tests::test_write_column_validation_errors
+        PASS [   0.012s] (1085/1211) lance-file writer::writer_tests::tests::test_write_columns_unequal_lengths::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.008s] (1086/1211) lance-file writer::writer_tests::tests::test_write_empty
+        PASS [   0.012s] (1087/1211) lance-file writer::writer_tests::tests::test_write_columns_unequal_lengths::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.012s] (1088/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_1_mixed::version_1_ConcreteFileVersion__V2_2::sliced_1_false::column_write_1_false
+        PASS [   0.011s] (1089/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_1_mixed::version_1_ConcreteFileVersion__V2_2::sliced_1_false::column_write_2_true
+        PASS [   0.012s] (1090/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_1_mixed::version_1_ConcreteFileVersion__V2_2::sliced_2_true::column_write_1_false
+        PASS [   0.012s] (1091/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_1_mixed::version_1_ConcreteFileVersion__V2_2::sliced_2_true::column_write_2_true
+        PASS [   0.014s] (1092/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_1_mixed::version_2_ConcreteFileVersion__V2_3::sliced_1_false::column_write_2_true
+        PASS [   0.014s] (1093/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_1_mixed::version_2_ConcreteFileVersion__V2_3::sliced_1_false::column_write_1_false
+        PASS [   0.013s] (1094/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_1_mixed::version_2_ConcreteFileVersion__V2_3::sliced_2_true::column_write_1_false
+        PASS [   0.013s] (1095/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_1_mixed::version_2_ConcreteFileVersion__V2_3::sliced_2_true::column_write_2_true
+        PASS [   0.011s] (1096/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_2_all_null::version_1_ConcreteFileVersion__V2_2::sliced_1_false::column_write_2_true
+        PASS [   0.011s] (1097/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_2_all_null::version_1_ConcreteFileVersion__V2_2::sliced_1_false::column_write_1_false
+        PASS [   0.493s] (1098/1211) lance-file writer::writer_tests::tests::test_v2_3_pcodec_round_trip::case_4_wide_f64
+        PASS [   0.012s] (1099/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_2_all_null::version_1_ConcreteFileVersion__V2_2::sliced_2_true::column_write_2_true
+        PASS [   0.012s] (1100/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_2_all_null::version_1_ConcreteFileVersion__V2_2::sliced_2_true::column_write_1_false
+        PASS [   0.012s] (1101/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_2_all_null::version_2_ConcreteFileVersion__V2_3::sliced_1_false::column_write_2_true
+        PASS [   0.012s] (1102/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_2_all_null::version_2_ConcreteFileVersion__V2_3::sliced_2_true::column_write_1_false
+        PASS [   0.012s] (1103/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_2_all_null::version_2_ConcreteFileVersion__V2_3::sliced_1_false::column_write_1_false
+        PASS [   0.011s] (1104/1211) lance-file writer::writer_tests::tests::test_writer_checks_first_duplicate_column_type::case_1_mismatched_first::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.011s] (1105/1211) lance-file writer::writer_tests::tests::test_write_fixed_size_list_masked_struct_nulls::case_2_all_null::version_2_ConcreteFileVersion__V2_3::sliced_2_true::column_write_2_true
+        PASS [   0.011s] (1106/1211) lance-file writer::writer_tests::tests::test_writer_checks_first_duplicate_column_type::case_1_mismatched_first::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.012s] (1107/1211) lance-file writer::writer_tests::tests::test_writer_checks_first_duplicate_column_type::case_1_mismatched_first::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.013s] (1108/1211) lance-file writer::writer_tests::tests::test_writer_checks_first_duplicate_column_type::case_1_mismatched_first::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.013s] (1109/1211) lance-file writer::writer_tests::tests::test_writer_checks_first_duplicate_column_type::case_2_mismatched_unused::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.011s] (1110/1211) lance-file writer::writer_tests::tests::test_writer_checks_first_duplicate_column_type::case_2_mismatched_unused::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.011s] (1111/1211) lance-file writer::writer_tests::tests::test_writer_checks_first_duplicate_column_type::case_2_mismatched_unused::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.011s] (1112/1211) lance-file writer::writer_tests::tests::test_writer_checks_first_duplicate_column_type::case_2_mismatched_unused::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.008s] (1113/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_dictionary_strings::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.008s] (1114/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_dictionary_strings::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.008s] (1115/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_dictionary_strings::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.009s] (1116/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_dictionary_strings::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.009s] (1117/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_1_false::item_len_1_2::target_1__ConcreteFileVersion__V2_0_None_
+        PASS [   0.009s] (1118/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_1_false::item_len_1_2::target_2__ConcreteFileVersion__V2_1_None_
+        PASS [   0.490s] (1119/1211) lance-file writer::writer_tests::tests::test_v2_3_pcodec_routing::case_2_mostly_null_wide_rows
+        PASS [   0.009s] (1120/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_1_false::item_len_1_2::target_4__ConcreteFileVersion__V2_3_None_
+        PASS [   0.009s] (1121/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_1_false::item_len_1_2::target_5__ConcreteFileVersion__V2_3_Some_STRUCTURAL_ENCODING_SPARSE__
+        PASS [   0.009s] (1122/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_1_false::item_len_1_2::target_3__ConcreteFileVersion__V2_2_None_
+        PASS [   0.008s] (1123/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_1_false::item_len_2_200::target_1__ConcreteFileVersion__V2_0_None_
+        PASS [   0.008s] (1124/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_1_false::item_len_2_200::target_4__ConcreteFileVersion__V2_3_None_
+        PASS [   0.008s] (1125/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_1_false::item_len_2_200::target_2__ConcreteFileVersion__V2_1_None_
+        PASS [   0.008s] (1126/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_1_false::item_len_2_200::target_3__ConcreteFileVersion__V2_2_None_
+        PASS [   0.008s] (1127/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_1_false::item_len_2_200::target_5__ConcreteFileVersion__V2_3_Some_STRUCTURAL_ENCODING_SPARSE__
+        PASS [   0.008s] (1128/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_2_true::item_len_1_2::target_1__ConcreteFileVersion__V2_0_None_
+        PASS [   0.008s] (1129/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_2_true::item_len_1_2::target_2__ConcreteFileVersion__V2_1_None_
+        PASS [   0.008s] (1130/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_2_true::item_len_1_2::target_3__ConcreteFileVersion__V2_2_None_
+        PASS [   0.009s] (1131/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_2_true::item_len_1_2::target_4__ConcreteFileVersion__V2_3_None_
+        PASS [   0.008s] (1132/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_2_true::item_len_2_200::target_1__ConcreteFileVersion__V2_0_None_
+        PASS [   0.008s] (1133/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_2_true::item_len_2_200::target_2__ConcreteFileVersion__V2_1_None_
+        PASS [   0.009s] (1134/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_2_true::item_len_1_2::target_5__ConcreteFileVersion__V2_3_Some_STRUCTURAL_ENCODING_SPARSE__
+        PASS [   0.009s] (1135/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_2_true::item_len_2_200::target_3__ConcreteFileVersion__V2_2_None_
+        PASS [   0.007s] (1136/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_1_false::item_len_1_2::target_1__ConcreteFileVersion__V2_0_None_
+        PASS [   0.008s] (1137/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_2_true::item_len_2_200::target_4__ConcreteFileVersion__V2_3_None_
+        PASS [   0.009s] (1138/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_1_utf8::null_lists_2_true::item_len_2_200::target_5__ConcreteFileVersion__V2_3_Some_STRUCTURAL_ENCODING_SPARSE__
+        PASS [   0.008s] (1139/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_1_false::item_len_1_2::target_4__ConcreteFileVersion__V2_3_None_
+        PASS [   0.009s] (1140/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_1_false::item_len_1_2::target_3__ConcreteFileVersion__V2_2_None_
+        PASS [   0.009s] (1141/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_1_false::item_len_1_2::target_2__ConcreteFileVersion__V2_1_None_
+        PASS [   0.008s] (1142/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_1_false::item_len_1_2::target_5__ConcreteFileVersion__V2_3_Some_STRUCTURAL_ENCODING_SPARSE__
+        PASS [   0.009s] (1143/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_1_false::item_len_2_200::target_1__ConcreteFileVersion__V2_0_None_
+        PASS [   0.009s] (1144/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_1_false::item_len_2_200::target_2__ConcreteFileVersion__V2_1_None_
+        PASS [   0.009s] (1145/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_1_false::item_len_2_200::target_4__ConcreteFileVersion__V2_3_None_
+        PASS [   0.009s] (1146/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_1_false::item_len_2_200::target_3__ConcreteFileVersion__V2_2_None_
+        PASS [   0.009s] (1147/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_2_true::item_len_1_2::target_1__ConcreteFileVersion__V2_0_None_
+        PASS [   0.009s] (1148/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_2_true::item_len_1_2::target_3__ConcreteFileVersion__V2_2_None_
+        PASS [   0.009s] (1149/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_2_true::item_len_1_2::target_2__ConcreteFileVersion__V2_1_None_
+        PASS [   0.010s] (1150/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_1_false::item_len_2_200::target_5__ConcreteFileVersion__V2_3_Some_STRUCTURAL_ENCODING_SPARSE__
+        PASS [   0.008s] (1151/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_2_true::item_len_2_200::target_1__ConcreteFileVersion__V2_0_None_
+        PASS [   0.009s] (1152/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_2_true::item_len_2_200::target_2__ConcreteFileVersion__V2_1_None_
+        PASS [   0.009s] (1153/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_2_true::item_len_1_2::target_4__ConcreteFileVersion__V2_3_None_
+        PASS [   0.010s] (1154/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_2_true::item_len_1_2::target_5__ConcreteFileVersion__V2_3_Some_STRUCTURAL_ENCODING_SPARSE__
+        PASS [   0.009s] (1155/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_2_true::item_len_2_200::target_3__ConcreteFileVersion__V2_2_None_
+        PASS [   0.008s] (1156/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_1_false::item_len_1_2::target_1__ConcreteFileVersion__V2_0_None_
+        PASS [   0.009s] (1157/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_2_true::item_len_2_200::target_4__ConcreteFileVersion__V2_3_None_
+        PASS [   0.010s] (1158/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_2_large_binary::null_lists_2_true::item_len_2_200::target_5__ConcreteFileVersion__V2_3_Some_STRUCTURAL_ENCODING_SPARSE__
+        PASS [   0.010s] (1159/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_1_false::item_len_1_2::target_2__ConcreteFileVersion__V2_1_None_
+        PASS [   0.008s] (1160/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_1_false::item_len_1_2::target_5__ConcreteFileVersion__V2_3_Some_STRUCTURAL_ENCODING_SPARSE__
+        PASS [   0.009s] (1161/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_1_false::item_len_1_2::target_4__ConcreteFileVersion__V2_3_None_
+        PASS [   0.010s] (1162/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_1_false::item_len_1_2::target_3__ConcreteFileVersion__V2_2_None_
+        PASS [   0.009s] (1163/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_1_false::item_len_2_200::target_1__ConcreteFileVersion__V2_0_None_
+        PASS [   0.009s] (1164/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_1_false::item_len_2_200::target_3__ConcreteFileVersion__V2_2_None_
+        PASS [   0.009s] (1165/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_1_false::item_len_2_200::target_2__ConcreteFileVersion__V2_1_None_
+        PASS [   0.010s] (1166/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_1_false::item_len_2_200::target_4__ConcreteFileVersion__V2_3_None_
+        PASS [   0.008s] (1167/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_2_true::item_len_1_2::target_1__ConcreteFileVersion__V2_0_None_
+        PASS [   0.009s] (1168/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_1_false::item_len_2_200::target_5__ConcreteFileVersion__V2_3_Some_STRUCTURAL_ENCODING_SPARSE__
+        PASS [   0.008s] (1169/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_2_true::item_len_1_2::target_2__ConcreteFileVersion__V2_1_None_
+        PASS [   0.008s] (1170/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_2_true::item_len_1_2::target_3__ConcreteFileVersion__V2_2_None_
+        PASS [   0.008s] (1171/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_2_true::item_len_2_200::target_1__ConcreteFileVersion__V2_0_None_
+        PASS [   0.009s] (1172/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_2_true::item_len_1_2::target_4__ConcreteFileVersion__V2_3_None_
+        PASS [   0.008s] (1173/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_2_true::item_len_2_200::target_2__ConcreteFileVersion__V2_1_None_
+        PASS [   0.009s] (1174/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_2_true::item_len_1_2::target_5__ConcreteFileVersion__V2_3_Some_STRUCTURAL_ENCODING_SPARSE__
+        PASS [   0.009s] (1175/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_2_true::item_len_2_200::target_3__ConcreteFileVersion__V2_2_None_
+        PASS [   0.008s] (1176/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_2_true::item_len_2_200::target_5__ConcreteFileVersion__V2_3_Some_STRUCTURAL_ENCODING_SPARSE__
+        PASS [   0.008s] (1177/1211) lance-file writer::writer_tests::tests::test_writer_rejects_fixed_size_list_of_variable_width_items::case_3_nested_utf8::null_lists_2_true::item_len_2_200::target_4__ConcreteFileVersion__V2_3_None_
+        PASS [   0.016s] (1178/1211) lance-file writer::writer_tests::tests::test_writer_rejects_large_row_of_fixed_size_lists_of_strings::version_1_ConcreteFileVersion__V2_1
+        PASS [   0.008s] (1179/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_1_list::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.009s] (1180/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_1_list::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.756s] (1181/1211) lance-file writer::writer_tests::tests::test_v2_3_large_nullable_page_keeps_integer_bitpacking
+        PASS [   0.008s] (1182/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_1_list::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.008s] (1183/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_1_list::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.008s] (1184/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_2_large_list::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.017s] (1185/1211) lance-file writer::writer_tests::tests::test_writer_rejects_large_row_of_fixed_size_lists_of_strings::version_2_ConcreteFileVersion__V2_2
+        PASS [   0.008s] (1186/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_2_large_list::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.008s] (1187/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_2_large_list::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.008s] (1188/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_3_map::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.008s] (1189/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_2_large_list::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.007s] (1190/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_3_map::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.009s] (1191/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_3_map::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.008s] (1192/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_4_nested_struct::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.008s] (1193/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_3_map::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.008s] (1194/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_4_nested_struct::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.008s] (1195/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_4_nested_struct::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.008s] (1196/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_4_nested_struct::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.008s] (1197/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_5_packed_struct_in_list::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.008s] (1198/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_5_packed_struct_in_list::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.008s] (1199/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_5_packed_struct_in_list::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.007s] (1200/1211) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_5_packed_struct_in_list::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.010s] (1201/1211) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_1_top_level::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.009s] (1202/1211) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_1_top_level::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.010s] (1203/1211) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_1_top_level::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.009s] (1204/1211) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_2_nested_in_struct::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.010s] (1205/1211) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_1_top_level::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.008s] (1206/1211) lance-file writer::writer_tests::tests::test_zero_max_page_bytes_rejected::case_1_schema_writer
+        PASS [   0.008s] (1207/1211) lance-file writer::writer_tests::tests::test_zero_max_page_bytes_rejected::case_2_lazy_writer
+        PASS [   0.009s] (1208/1211) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_2_nested_in_struct::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.009s] (1209/1211) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_2_nested_in_struct::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.009s] (1210/1211) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_2_nested_in_struct::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.906s] (1211/1211) lance-file writer::writer_tests::tests::test_v2_3_large_nullable_fsl_dirty_nulls_keep_shifted_bitpacking
+────────────
+     Summary [   7.822s] 1211 tests run: 1211 passed, 1 skipped
+
+real	1m47.986s
+user	3m25.211s
+sys	0m22.658s

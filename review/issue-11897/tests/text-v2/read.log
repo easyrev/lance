@@ -1,0 +1,62 @@
+   Compiling lance-jsonb v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text-v2/read/rust/lance-jsonb)
+   Compiling lance-derive v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text-v2/read/rust/lance-derive)
+   Compiling lance-bitpacking v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text-v2/read/rust/compression/bitpacking)
+   Compiling fsst v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text-v2/read/rust/compression/fsst)
+   Compiling lance-datagen v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text-v2/read/rust/lance-datagen)
+   Compiling lance-arrow v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text-v2/read/rust/lance-arrow)
+   Compiling lance-core v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text-v2/read/rust/lance-core)
+   Compiling lance-testing v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text-v2/read/rust/lance-testing)
+   Compiling lance-namespace v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text-v2/read/rust/lance-namespace)
+   Compiling lance-io v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text-v2/read/rust/lance-io)
+   Compiling lance-encoding v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text-v2/read/rust/lance-encoding)
+   Compiling lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text-v2/read/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 44.50s
+────────────
+ Nextest run ID 113abb96-f7b5-41f9-9942-946686a605cc with nextest profile: default
+    Starting 2 tests across 1 binary (1195 tests skipped)
+        PASS [   7.638s] (1/2) lance-file reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_1_v2_2
+        PASS [   7.660s] (2/2) lance-file reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_2_v2_3
+────────────
+     Summary [  15.300s] 2 tests run: 2 passed, 1195 skipped
+        PASS [   7.638s] (1/2) lance-file reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_1_v2_2
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_1_v2_2 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1196 filtered out; finished in 7.61s
+
+  stderr ───
+    SHAPE V2_2 pages=1 max_buffer=128476616
+    TEXT V2_2 1 1 16384 251 128 2008464 29 9 128509384 128476616
+    TEXT V2_2 1 2 8192 244 128 4015456 4 8 128476616 128476616
+    SHAPE V2_2 pages=1 max_buffer=128476616
+    TEXT V2_2 4 1 16384 62 128 5523696 30 9 128509384 128476616
+    TEXT V2_2 4 2 8192 60 128 6651504 3 8 128476616 128476616
+    SHAPE V2_2 pages=1 max_buffer=128476616
+    TEXT V2_2 16 1 16384 16 128 16790464 6 9 128509384 128476616
+    TEXT V2_2 16 2 8192 15 128 16755872 0 8 128476616 128476616
+
+        PASS [   7.660s] (2/2) lance-file reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_2_v2_3
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_2_v2_3 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1196 filtered out; finished in 7.64s
+
+  stderr ───
+    SHAPE V2_3 pages=1 max_buffer=128476616
+    TEXT V2_3 1 1 16384 251 128 2008464 29 9 128509384 128476616
+    TEXT V2_3 1 2 8192 244 128 4015456 4 8 128476616 128476616
+    SHAPE V2_3 pages=1 max_buffer=128476616
+    TEXT V2_3 4 1 16384 62 128 5523696 30 9 128509384 128476616
+    TEXT V2_3 4 2 8192 60 128 6651504 3 8 128476616 128476616
+    SHAPE V2_3 pages=1 max_buffer=128476616
+    TEXT V2_3 16 1 16384 16 128 16790464 6 9 128509384 128476616
+    TEXT V2_3 16 2 8192 15 128 16755872 0 8 128476616 128476616
+
+
+real	1m1.610s
+user	1m37.244s
+sys	0m4.252s

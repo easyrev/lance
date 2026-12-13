@@ -1,0 +1,14 @@
+    Checking lance-jsonb v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/guard/rust/lance-jsonb)
+   Compiling lance-derive v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/guard/rust/lance-derive)
+    Checking lance-bitpacking v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/guard/rust/compression/bitpacking)
+    Checking fsst v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/guard/rust/compression/fsst)
+    Checking lance-datagen v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/guard/rust/lance-datagen)
+    Checking lance-arrow v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/guard/rust/lance-arrow)
+    Checking lance-core v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/guard/rust/lance-core)
+    Checking lance-testing v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/guard/rust/lance-testing)
+    Checking lance-namespace v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/guard/rust/lance-namespace)
+    Checking lance-io v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/guard/rust/lance-io)
+    Checking lance-encoding v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/guard/rust/lance-encoding)
+    Checking lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/guard/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 46.19s
+nice -n 15 cargo clippy --profile ci --locked -p lance-file -p lance-encoding  66.28s user 3.28s system 150% cpu 46.314 total

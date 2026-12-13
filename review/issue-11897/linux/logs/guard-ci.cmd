@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( cd adaptive && (cd ci-sandbox && sha256sum read.patch write.patch linux.sh && nice -n 12 bash linux.sh test read) && bash shared-build.sh && sha256sum -c logs/shared.sha256 && python3 -u shared_run.py shared2 ); date -u +%FT%TZ

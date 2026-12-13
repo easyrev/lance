@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( cd adaptive && bash linux.sh trace-run && bash pressure-linux.sh ); date -u +%FT%TZ

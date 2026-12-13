@@ -1,0 +1,530 @@
+[
+  {
+    "name": "phase1",
+    "started": "2026-12-13T05:31:54Z",
+    "ended": "2026-12-13T05:56:46Z",
+    "exit_recorded": "2026-12-13T05:56:46Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash linux.sh prepare && bash linux.sh build base write read && bash linux.sh matrix pilot 0 pilot ); date -u +%FT%TZ"
+  },
+  {
+    "name": "nextests",
+    "started": "2026-12-13T05:40:32Z",
+    "ended": "2026-12-13T05:45:08Z",
+    "exit_recorded": "2026-12-13T05:45:08Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( set -e; mkdir -p ci-sandbox logs/ci\ncp write.patch read.patch ci-sandbox/\nsed -e 's/CARGO_BUILD_JOBS=24/CARGO_BUILD_JOBS=10/' -e 's/--test-threads 10/--test-threads 6/' linux.sh >ci-sandbox/linux.sh\nln -s ../logs/ci ci-sandbox/logs\ngit -C repo worktree add -q --detach \"$PWD/ci-sandbox/repo\" 4b90340970d88fe350d812c5fc41d05cad321a51\ncd ci-sandbox\nsha256sum read.patch write.patch linux.sh\nnice -n 14 bash linux.sh test write read ); date -u +%FT%TZ"
+  },
+  {
+    "name": "tune-build",
+    "started": "2026-12-13T05:43:14Z",
+    "ended": "2026-12-13T05:54:55Z",
+    "exit_recorded": "2026-12-13T05:54:55Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash build-tune.sh ); date -u +%FT%TZ"
+  },
+  {
+    "name": "large-tests",
+    "started": "2026-12-13T05:46:22Z",
+    "ended": null,
+    "exit_recorded": "2026-12-13T06:01:24Z",
+    "code": 1,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( b=$(find ci-sandbox/target/ci/deps -maxdepth 1 -type f -executable -name 'lance_encoding-*')\ntest -x \"$b\"\nsha256sum -c logs/ci/encoding-binary.sha256\nfor case in encodings::logical::list::tests::test_jumbo_list encodings::physical::binary::tests::test_jumbo_string;do\n  name=${case##*::}\n  test ! -e \"logs/ci/$name.log\"\n  date -u +%FT%TZ\n  echo \"$name\"\n  sudo -n systemd-run --quiet --pipe --wait --collect --uid=\"$(id -u)\" --gid=\"$(id -g)\" -p MemoryMax=64G -p MemorySwapMax=0 -p RuntimeMaxSec=900 -p Nice=17 \"$PWD/$b\" --ignored --exact \"$case\" > \"logs/ci/$name.log\" 2>&1 || { tail -5 \"logs/ci/$name.log\" |cut -c1-170; exit 1; }\n  tail -4 \"logs/ci/$name.log\"\ndone ); date -u +%FT%TZ"
+  },
+  {
+    "name": "shared-build",
+    "started": "2026-12-13T05:53:26Z",
+    "ended": "2026-12-13T06:01:07Z",
+    "exit_recorded": "2026-12-13T06:01:07Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash shared-build.sh ); date -u +%FT%TZ"
+  },
+  {
+    "name": "instrument",
+    "started": "2026-12-13T05:55:25Z",
+    "ended": "2026-12-13T06:02:29Z",
+    "exit_recorded": "2026-12-13T06:02:29Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( git -C repo diff --exit-code --stat && sha256sum -c logs/inputs.sha256 && nice -n 12 bash linux.sh trace-build base write read read-before ); date -u +%FT%TZ"
+  },
+  {
+    "name": "jumbo-build",
+    "started": "2026-12-13T05:58:26Z",
+    "ended": "2026-12-13T06:01:54Z",
+    "exit_recorded": "2026-12-13T06:01:54Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash jumbo-linux.sh build ); date -u +%FT%TZ"
+  },
+  {
+    "name": "edges",
+    "started": "2026-12-13T05:59:24Z",
+    "ended": "2026-12-13T06:01:26Z",
+    "exit_recorded": "2026-12-13T06:01:26Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash linux.sh matrix check 0 check ); date -u +%FT%TZ"
+  },
+  {
+    "name": "wire-build",
+    "started": "2026-12-13T06:00:44Z",
+    "ended": "2026-12-13T06:06:04Z",
+    "exit_recorded": "2026-12-13T06:06:04Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash wire-build.sh base read ); date -u +%FT%TZ"
+  },
+  {
+    "name": "lifecycle",
+    "started": "2026-12-13T06:01:24Z",
+    "ended": "2026-12-13T06:03:03Z",
+    "exit_recorded": "2026-12-13T06:03:03Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash linux.sh trace-run ); date -u +%FT%TZ"
+  },
+  {
+    "name": "shared-test",
+    "started": "2026-12-13T06:01:24Z",
+    "ended": null,
+    "exit_recorded": "2026-12-13T06:01:28Z",
+    "code": 101,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( sha256sum -c logs/shared.sha256 && python3 -u shared_run.py shared ); date -u +%FT%TZ"
+  },
+  {
+    "name": "jumbo-opt",
+    "started": "2026-12-13T06:02:12Z",
+    "ended": "2026-12-13T06:08:14Z",
+    "exit_recorded": "2026-12-13T06:08:14Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash jumbo-linux.sh run ); date -u +%FT%TZ"
+  },
+  {
+    "name": "shared2",
+    "started": "2026-12-13T06:02:12Z",
+    "ended": "2026-12-13T06:04:25Z",
+    "exit_recorded": "2026-12-13T06:04:25Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash shared-build.sh && sha256sum -c logs/shared.sha256 && python3 -u shared_run.py shared2 ); date -u +%FT%TZ"
+  },
+  {
+    "name": "pressure",
+    "started": "2026-12-13T06:02:54Z",
+    "ended": "2026-12-13T06:04:39Z",
+    "exit_recorded": "2026-12-13T06:04:39Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( test \"$(cat logs/instrument.exit)\" = 0 && test -s tmp/trace-2.2-list.lance && test -s tmp/trace-2.3-list.lance && bash pressure-linux.sh ); date -u +%FT%TZ"
+  },
+  {
+    "name": "grouped-build",
+    "started": "2026-12-13T06:05:17Z",
+    "ended": "2026-12-13T06:19:41Z",
+    "exit_recorded": "2026-12-13T06:19:41Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash grouped-setup.sh write-fast.patch && cd grouped && bash linux.sh build write && bash linux.sh trace-build write && bash linux.sh trace-run && bash linux.sh matrix check 0 check ); date -u +%FT%TZ"
+  },
+  {
+    "name": "grouped-ci",
+    "started": "2026-12-13T06:05:25Z",
+    "ended": "2026-12-13T06:07:39Z",
+    "exit_recorded": "2026-12-13T06:07:39Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd grouped/ci-sandbox && sha256sum read.patch write.patch linux.sh && nice -n 12 bash linux.sh test write ); date -u +%FT%TZ"
+  },
+  {
+    "name": "wire-pilot",
+    "started": "2026-12-13T06:06:32Z",
+    "ended": "2026-12-13T06:06:50Z",
+    "exit_recorded": "2026-12-13T06:06:50Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( python3 -u wire_run.py --tag pilot --reps 0 --formats 2.2 2>&1|tee logs/wire/pilot.log ); date -u +%FT%TZ"
+  },
+  {
+    "name": "wire-tuning",
+    "started": "2026-12-13T06:08:07Z",
+    "ended": "2026-12-13T06:10:04Z",
+    "exit_recorded": "2026-12-13T06:10:04Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash wire-build.sh simvar ); date -u +%FT%TZ"
+  },
+  {
+    "name": "tiny",
+    "started": "2026-12-13T06:09:20Z",
+    "ended": null,
+    "exit_recorded": "2026-12-13T06:12:42Z",
+    "code": 1,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash small-groups.sh tiny ); date -u +%FT%TZ"
+  },
+  {
+    "name": "follow-smoke",
+    "started": "2026-12-13T06:10:10Z",
+    "ended": "2026-12-13T06:10:43Z",
+    "exit_recorded": "2026-12-13T06:10:43Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( test \"$(cat logs/wire-tuning.exit)\" = 0 && python3 -u wire_screen.py --tag follow-smoke --reps 0 2>&1 |tee logs/wire/follow-smoke.log ); date -u +%FT%TZ"
+  },
+  {
+    "name": "wire-adaptive",
+    "started": "2026-12-13T06:11:59Z",
+    "ended": "2026-12-13T06:14:14Z",
+    "exit_recorded": "2026-12-13T06:14:14Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash wire-build.sh read-adapt ); date -u +%FT%TZ"
+  },
+  {
+    "name": "guard-init",
+    "started": "2026-12-13T06:14:27Z",
+    "ended": null,
+    "exit_recorded": "2026-12-13T06:17:36Z",
+    "code": 1,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash adapt-setup.sh prepare && cd adaptive && bash small-groups.sh tiny-safe ); date -u +%FT%TZ"
+  },
+  {
+    "name": "guard-build",
+    "started": "2026-12-13T06:14:41Z",
+    "ended": "2026-12-13T06:28:43Z",
+    "exit_recorded": "2026-12-13T06:28:43Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd adaptive && bash linux.sh build read && bash linux.sh trace-build read read-before ); date -u +%FT%TZ"
+  },
+  {
+    "name": "nested-build",
+    "started": "2026-12-13T06:16:12Z",
+    "ended": "2026-12-13T06:25:33Z",
+    "exit_recorded": "2026-12-13T06:25:33Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash nested-build.sh base read read-safe ); date -u +%FT%TZ"
+  },
+  {
+    "name": "guard-attach",
+    "started": "2026-12-13T06:16:32Z",
+    "ended": "2026-12-13T06:16:33Z",
+    "exit_recorded": "2026-12-13T06:16:33Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash adapt-setup.sh attach ); date -u +%FT%TZ"
+  },
+  {
+    "name": "guard-ci",
+    "started": "2026-12-13T06:17:55Z",
+    "ended": "2026-12-13T06:28:11Z",
+    "exit_recorded": "2026-12-13T06:28:11Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd adaptive && (cd ci-sandbox && sha256sum read.patch write.patch linux.sh && nice -n 12 bash linux.sh test read) && bash shared-build.sh && sha256sum -c logs/shared.sha256 && python3 -u shared_run.py shared2 ); date -u +%FT%TZ"
+  },
+  {
+    "name": "nested-pilot",
+    "started": "2026-12-13T06:18:52Z",
+    "ended": "2026-12-13T06:18:54Z",
+    "exit_recorded": "2026-12-13T06:18:54Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( python3 -u nested_run.py --tag small-pilot --policies base --dims 3 --batch 131072 --starts 0 ); date -u +%FT%TZ"
+  },
+  {
+    "name": "guard-jumbo",
+    "started": "2026-12-13T06:19:53Z",
+    "ended": "2026-12-13T06:28:55Z",
+    "exit_recorded": "2026-12-13T06:28:55Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( test ! -e adaptive/tune-target && cp jumbo-linux.sh adaptive/ && ln -s ../target adaptive/tune-target && cd adaptive && bash jumbo-linux.sh build && bash jumbo-linux.sh run ); date -u +%FT%TZ"
+  },
+  {
+    "name": "guard-extra",
+    "started": "2026-12-13T06:20:43Z",
+    "ended": "2026-12-13T06:20:43Z",
+    "exit_recorded": "2026-12-13T06:20:43Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd adaptive; b=$(find ci-sandbox/target/ci/deps -maxdepth 1 -type f -executable -name 'lance_encoding-*');test -x \"$b\"; sha256sum \"$b\" |tee logs/ci/encoding-binary.sha256; \"$b\" --list --ignored |tee logs/ci/ignored-encoding.log; \"$b\" --exact --ignored array_encoding::physical::fixed_size_list::tests::test_simple_wide_fsl >logs/ci/extra-fsl.log 2>&1; grep 'test result: ok. 1 passed' logs/ci/extra-fsl.log ); date -u +%FT%TZ"
+  },
+  {
+    "name": "nested-initial",
+    "started": "2026-12-13T06:20:43Z",
+    "ended": "2026-12-13T06:21:00Z",
+    "exit_recorded": "2026-12-13T06:21:00Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( python3 -u nested_run.py --tag initial --policies base,read ); date -u +%FT%TZ"
+  },
+  {
+    "name": "tiny-values",
+    "started": "2026-12-13T06:20:43Z",
+    "ended": "2026-12-13T06:27:09Z",
+    "exit_recorded": "2026-12-13T06:27:09Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd adaptive/tiny-safe-tree && export RUSTUP_TOOLCHAIN=1.98.1 CARGO_BUILD_JOBS=8 CARGO_TERM_COLOR=never CARGO_TERM_PROGRESS_WHEN=never CARGO_TARGET_DIR=\"$(cd ../../ci-sandbox/target && pwd -P)\" && python3 ../../tiny_values.py && git diff --check && sha256sum rust/lance-file/src/reader.rs rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs && nice -n 12 cargo nextest run --cargo-profile ci -p lance-file --lib --locked --test-threads 4 --success-output immediate -E 'test(tiny_group_values)' > ../logs/ci/tiny-values.log 2>&1 || { tail -20 ../logs/ci/tiny-values.log|cut -c1-165; exit 1; }; tail -7 ../logs/ci/tiny-values.log|cut -c1-145 ); date -u +%FT%TZ"
+  },
+  {
+    "name": "wire-safe",
+    "started": "2026-12-13T06:21:26Z",
+    "ended": "2026-12-13T06:25:05Z",
+    "exit_recorded": "2026-12-13T06:25:05Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash wire-build.sh read-safe ); date -u +%FT%TZ"
+  },
+  {
+    "name": "guard-contend",
+    "started": "2026-12-13T06:22:24Z",
+    "ended": "2026-12-13T06:27:36Z",
+    "exit_recorded": "2026-12-13T06:27:36Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cp contend.sh contend.py adaptive/ && cd adaptive && bash contend.sh ); date -u +%FT%TZ"
+  },
+  {
+    "name": "guard-matrix",
+    "started": "2026-12-13T06:23:16Z",
+    "ended": "2026-12-13T06:26:55Z",
+    "exit_recorded": "2026-12-13T06:26:55Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( test \"$(cat logs/guard-attach.exit)\" = 0 && cd adaptive && bash linux.sh matrix pilot 0 pilot && bash linux.sh matrix check 0 check ); date -u +%FT%TZ"
+  },
+  {
+    "name": "nested-final",
+    "started": "2026-12-13T06:25:50Z",
+    "ended": "2026-12-13T06:26:15Z",
+    "exit_recorded": "2026-12-13T06:26:15Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( python3 -u nested_run.py --tag final ); date -u +%FT%TZ"
+  },
+  {
+    "name": "fault-check",
+    "started": "2026-12-13T06:26:10Z",
+    "ended": "2026-12-13T06:30:00Z",
+    "exit_recorded": "2026-12-13T06:30:00Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash fault-build.sh base read-safe && for ver in 2.2 2.3; do for q in standard lite; do for v in base read-safe; do echo \"$ver $q $v\"; timeout -k 15 120 bin/fault-\"$v\" \"$PWD/tmp/trace-$ver-list.lance\" \"$q\" \"$v\" 2>&1 |tee \"logs/fault/$ver-$q-$v.log\"; done; done; done ); date -u +%FT%TZ"
+  },
+  {
+    "name": "guard-lifecycle",
+    "started": "2026-12-13T06:29:09Z",
+    "ended": "2026-12-13T06:31:53Z",
+    "exit_recorded": "2026-12-13T06:31:53Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd adaptive && bash linux.sh trace-run && bash pressure-linux.sh ); date -u +%FT%TZ"
+  },
+  {
+    "name": "many-build",
+    "started": "2026-12-13T06:29:21Z",
+    "ended": "2026-12-13T06:34:50Z",
+    "exit_recorded": "2026-12-13T06:34:50Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash many-build.sh base write-fast read-safe ); date -u +%FT%TZ"
+  },
+  {
+    "name": "many-smoke",
+    "started": "2026-12-13T06:31:36Z",
+    "ended": "2026-12-13T06:31:53Z",
+    "exit_recorded": "2026-12-13T06:31:53Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( python3 -u many_run.py --tag smoke --seeds 11 --writers base --readers base --reps 0 2>&1 |tee logs/many/smoke.log ); date -u +%FT%TZ"
+  },
+  {
+    "name": "many-writes",
+    "started": "2026-12-13T06:33:33Z",
+    "ended": "2026-12-13T06:33:49Z",
+    "exit_recorded": "2026-12-13T06:33:49Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( python3 -u many_run.py --tag smoke-written --seeds 11 --writers write-fast --readers base --reps 0 2>&1 |tee logs/many/smoke-written.log ); date -u +%FT%TZ"
+  },
+  {
+    "name": "time-main",
+    "started": "2026-12-13T06:35:02Z",
+    "ended": "2026-12-13T06:43:13Z",
+    "exit_recorded": "2026-12-13T06:43:13Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd adaptive && bash linux.sh matrix main 5 main  ); date -u +%FT%TZ"
+  },
+  {
+    "name": "time-sim",
+    "started": "2026-12-13T06:43:21Z",
+    "ended": "2026-12-13T06:46:39Z",
+    "exit_recorded": "2026-12-13T06:46:39Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( python3 -u wire_run.py --tag sim --reps 5 --policies base,read,read-safe 2>&1 |tee logs/wire/sim.log ); date -u +%FT%TZ"
+  },
+  {
+    "name": "time-layout",
+    "started": "2026-12-13T06:46:47Z",
+    "ended": "2026-12-13T06:49:56Z",
+    "exit_recorded": "2026-12-13T06:49:56Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( python3 -u wire_layout.py --tag layout --reps 5 2>&1 |tee logs/wire/layout.log ); date -u +%FT%TZ"
+  },
+  {
+    "name": "combined-check",
+    "started": "2026-12-13T06:50:03Z",
+    "ended": null,
+    "exit_recorded": "2026-12-13T06:53:59Z",
+    "code": 1,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash check_combined_linux.sh adaptive ); date -u +%FT%TZ"
+  },
+  {
+    "name": "defaults-build",
+    "started": "2026-12-13T06:50:03Z",
+    "ended": "2026-12-13T07:05:24Z",
+    "exit_recorded": "2026-12-13T07:05:24Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash default-build.sh adaptive ); date -u +%FT%TZ"
+  },
+  {
+    "name": "quick-build",
+    "started": "2026-12-13T06:50:03Z",
+    "ended": "2026-12-13T06:54:03Z",
+    "exit_recorded": "2026-12-13T06:54:03Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bash quick-build.sh base read-safe ); date -u +%FT%TZ"
+  },
+  {
+    "name": "repro-race",
+    "started": "2026-12-13T06:55:14Z",
+    "ended": "2026-12-13T06:55:16Z",
+    "exit_recorded": "2026-12-13T06:55:16Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( bin=ci-sandbox/target/ci/deps/lance_file-4ad24bcb0c51571c; sha256sum \"$bin\"; test -x \"$bin\"; mkdir -p logs/repro-race; for c in 1_failure 2_cancellation; do hits=0; for i in $(seq 1 64); do f=\"logs/repro-race/$c-$i.log\"; rc=0; timeout 6 \"$bin\" --exact \"writer::writer_tests::tests::test_wide_list_partial_write_cannot_finish::case_$c\" >\"$f\" 2>&1 || rc=$?; if [ \"$rc\" = 0 ]; then grep -q '1 passed' \"$f\";else test \"$c\" = 2_cancellation && test \"$rc\" = 101 && grep -q 'expected pending I/O.*injected write failure' \"$f\" || { cat \"$f\";exit 1; }; hits=$((hits+1)); fi;done;echo \"$c $hits/64 unexpected ready\";done ); date -u +%FT%TZ"
+  },
+  {
+    "name": "check-final",
+    "started": "2026-12-13T06:55:56Z",
+    "ended": "2026-12-13T07:05:27Z",
+    "exit_recorded": "2026-12-13T07:05:27Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( mkdir final && cp write-stable.patch final/write.patch && cp adaptive/read.patch final/read.patch && sha256sum check_final.sh final/*.patch cancellation-test.patch && export CARGO_BUILD_JOBS=14 CHECK_LOGS=\"$PWD/logs/final\" && bash check_final.sh repo final-checks final ci-sandbox/target all ); date -u +%FT%TZ"
+  },
+  {
+    "name": "time-defaults",
+    "started": "2026-12-13T07:05:40Z",
+    "ended": "2026-12-13T07:09:39Z",
+    "exit_recorded": "2026-12-13T07:09:39Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd defaults && python3 -u defaults_run.py --reps 5 --out results/default.jsonl >logs/default.log 2>&1 ); date -u +%FT%TZ"
+  },
+  {
+    "name": "time-tune",
+    "started": "2026-12-13T07:10:01Z",
+    "ended": "2026-12-13T07:17:53Z",
+    "exit_recorded": "2026-12-13T07:17:53Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( python3 -u sweep_writer.py --reps 3 >logs/tune.log 2>&1 ); date -u +%FT%TZ"
+  },
+  {
+    "name": "leaf-setup",
+    "started": "2026-12-13T07:19:12Z",
+    "ended": "2026-12-13T07:19:45Z",
+    "exit_recorded": "2026-12-13T07:19:45Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( sha256sum leaf-*.sh {write,read}-stable.patch && bash leaf-setup.sh ); date -u +%FT%TZ"
+  },
+  {
+    "name": "leaf-primary",
+    "started": "2026-12-13T07:19:52Z",
+    "ended": "2026-12-13T07:35:25Z",
+    "exit_recorded": "2026-12-13T07:35:25Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf && bash linux.sh build read && bash linux.sh matrix pilot 0 pilot && bash linux.sh matrix check 0 check && bash leaf-trace.sh ); date -u +%FT%TZ"
+  },
+  {
+    "name": "leaf-default-build",
+    "started": "2026-12-13T07:19:54Z",
+    "ended": "2026-12-13T07:29:48Z",
+    "exit_recorded": "2026-12-13T07:29:48Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf/defaults && bash linux.sh build read && sha256sum -c logs/base.sha256 && sha256sum -c logs/write.sha256 && sha256sum -c logs/read.sha256 ); date -u +%FT%TZ"
+  },
+  {
+    "name": "leaf-ci",
+    "started": "2026-12-13T07:19:57Z",
+    "ended": "2026-12-13T07:38:20Z",
+    "exit_recorded": "2026-12-13T07:38:20Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf && bash leaf-check.sh ); date -u +%FT%TZ"
+  },
+  {
+    "name": "leaf-clients",
+    "started": "2026-12-13T07:19:59Z",
+    "ended": "2026-12-13T07:27:00Z",
+    "exit_recorded": "2026-12-13T07:27:00Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf && bash leaf-probes.sh && bash jumbo-linux.sh build ); date -u +%FT%TZ"
+  },
+  {
+    "name": "leaf-jumbo",
+    "started": "2026-12-13T07:27:04Z",
+    "ended": "2026-12-13T07:32:25Z",
+    "exit_recorded": "2026-12-13T07:32:25Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf && bash jumbo-linux.sh run ); date -u +%FT%TZ"
+  },
+  {
+    "name": "leaf-tiny",
+    "started": "2026-12-13T07:38:24Z",
+    "ended": null,
+    "exit_recorded": "2026-12-13T07:41:15Z",
+    "code": 1,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf && bash small-groups.sh leaf-tiny ); date -u +%FT%TZ"
+  },
+  {
+    "name": "leaf-values",
+    "started": "2026-12-13T07:43:23Z",
+    "ended": "2026-12-13T07:43:47Z",
+    "exit_recorded": "2026-12-13T07:43:47Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf/leaf-tiny-tree && export RUSTUP_TOOLCHAIN=1.98.1 CARGO_BUILD_JOBS=8 CARGO_TERM_COLOR=never CARGO_TERM_PROGRESS_WHEN=never CARGO_TARGET_DIR=\"$(cd ../ci-sandbox/target && pwd -P)\" && python3 ../tiny_values.py && git diff --check && sha256sum rust/lance-file/src/reader.rs rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs && nice -n 12 cargo nextest run --cargo-profile ci -p lance-file --lib --locked --test-threads 4 --success-output immediate -E 'test(tiny_group_values)' > ../logs/ci/tiny-values.log 2>&1 || { tail -20 ../logs/ci/tiny-values.log|cut -c1-165; exit 1; }; tail -7 ../logs/ci/tiny-values.log|cut -c1-145 ); date -u +%FT%TZ"
+  },
+  {
+    "name": "time-main-leaf",
+    "started": "2026-12-13T07:43:54Z",
+    "ended": "2026-12-13T07:52:02Z",
+    "exit_recorded": "2026-12-13T07:52:02Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf && bash linux.sh matrix main 5 main-leaf  ); date -u +%FT%TZ"
+  },
+  {
+    "name": "time-leaf-defaults",
+    "started": "2026-12-13T07:52:10Z",
+    "ended": "2026-12-13T07:55:57Z",
+    "exit_recorded": "2026-12-13T07:55:57Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf/defaults && env -u LANCE_DEFAULT_IO_BUFFER_SIZE -u LANCE_DEFAULT_BATCH_SIZE -u LANCE_DEFAULT_FRAGMENT_READAHEAD -u LANCE_DEFAULT_BATCH_READAHEAD python3 -u defaults_run.py --reps 5 >logs/default.log 2>&1 ); date -u +%FT%TZ"
+  },
+  {
+    "name": "time-size",
+    "started": "2026-12-13T07:56:06Z",
+    "ended": "2026-12-13T07:59:25Z",
+    "exit_recorded": "2026-12-13T07:59:25Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf && bash linux.sh matrix size 5 size  ); date -u +%FT%TZ"
+  },
+  {
+    "name": "time-protect",
+    "started": "2026-12-13T07:59:33Z",
+    "ended": "2026-12-13T08:03:16Z",
+    "exit_recorded": "2026-12-13T08:03:16Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf && bash linux.sh matrix protect 5 protect  ); date -u +%FT%TZ"
+  },
+  {
+    "name": "time-cgroup",
+    "started": "2026-12-13T08:03:24Z",
+    "ended": "2026-12-13T08:06:14Z",
+    "exit_recorded": "2026-12-13T08:06:14Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf && bash linux.sh matrix cgroup 3 cgroup  ); date -u +%FT%TZ"
+  },
+  {
+    "name": "time-leaf-groups-320",
+    "started": "2026-12-13T08:06:25Z",
+    "ended": "2026-12-13T08:08:01Z",
+    "exit_recorded": "2026-12-13T08:08:01Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf && sha256sum -c ../logs/tune.sha256 && sha256sum -c logs/base.sha256 && sha256sum -c logs/write.sha256 && cmp matrix.py ../matrix.py && ln -s ../../bin/tune bin/tune && sha256sum bin/tune >logs/tune.sha256 && sha256sum ../sweep_writer.py >logs/sweep.sha256 && python3 -u ../sweep_writer.py --rows 320 --reps 5 --policies base,batch1,batch2,batch4,write --shapes list --out results/groups-320.jsonl >logs/groups-320.log 2>&1 ); date -u +%FT%TZ"
+  },
+  {
+    "name": "time-leaf-mixed-repeat",
+    "started": "2026-12-13T08:08:08Z",
+    "ended": "2026-12-13T08:10:46Z",
+    "exit_recorded": "2026-12-13T08:10:46Z",
+    "code": 0,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf && test ! -e mixed_repeat.py && cp ../mixed_repeat.py . && sha256sum mixed_repeat.py matrix.py > logs/repeat.sha256 && sha256sum -c logs/base.sha256 && sha256sum -c logs/write.sha256 && python3 -u mixed_repeat.py >logs/mixed-repeat.log 2>&1 ); date -u +%FT%TZ"
+  },
+  {
+    "name": "time-stress",
+    "started": "2026-12-13T08:11:35Z",
+    "ended": null,
+    "exit_recorded": "2026-12-13T08:11:53Z",
+    "code": 143,
+    "command": "set -euo pipefail; cd /data/workspaces/wide; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; date -u +%FT%TZ; ( cd leaf && bash linux.sh matrix stress 5 stress  ); date -u +%FT%TZ"
+  }
+]

@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( test "$(cat logs/instrument.exit)" = 0 && test -s tmp/trace-2.2-list.lance && test -s tmp/trace-2.3-list.lance && bash pressure-linux.sh ); date -u +%FT%TZ

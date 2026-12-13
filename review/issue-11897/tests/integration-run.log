@@ -1,0 +1,18 @@
+1ebc5bcfa4836661160a0861057a91f4597bbb9312bfb61d9a4c1c6444254b47  $HOME/.t3/scratch/2026-12-12-issue-a-s-2024-vllm-34a9dc8f/lance-11897-implementation/patches/write.patch
+b7ce528caec15062c252b56ff568a054efe358ea3c0d03687793fa74dbaea687  $HOME/.t3/scratch/2026-12-12-issue-a-s-2024-vllm-34a9dc8f/lance-11897-implementation/patches/read.patch
+2026-12-13T06:54:20Z
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+release: 0.9.152
+commit-hash: 26ebeda79b9ae1d008cf64ddb01984bcaa6e1239
+commit-date: 2026-11-13
+host: aarch64-apple-darwin
+cargo nextest run --cargo-profile ci --locked -p lance --no-default-features --lib --test scan_scheduler_deadlock --test-threads 3 --no-fail-fast -E test\(dataset_read_budget::\)\ \|\ binary\(=scan_scheduler_deadlock\) 
+        PASS [   2.556s] (222/222) lance::scan_scheduler_deadlock test_compact_multi_file_fragments_with_two_wide_columns_does_not_deadlock::case_2_repack
+────────────
+     Summary [  22.770s] 222 tests run: 222 passed, 14896 skipped
+
+real	9m17.793s
+user	19m32.947s
+sys	1m44.006s
+2026-12-13T07:03:38Z
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock

@@ -1,0 +1,10 @@
+    Blocking waiting for file lock on build directory
+warning: lance-linalg@16.0.0-beta.15: fp16kernels feature is not enabled, skipping build of fp16 kernels
+warning: lance-linalg@16.0.0-beta.15: fp16kernels feature is not enabled, skipping build of bf16 kernels
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `lance` (example "wide_probe") generated 1 warning
+    Finished `release-no-lto` profile [optimized] target(s) in 12m 18s
+nice -n 8 cargo build --locked --profile release-no-lto --no-default-features  0.29s user 0.31s system 0% cpu 12:18.74 total

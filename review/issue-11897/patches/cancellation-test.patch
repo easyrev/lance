@@ -1,0 +1,62 @@
+diff --git a/rust/lance-file/src/writer_tests.rs b/rust/lance-file/src/writer_tests.rs
+index fce84f0d654ed12c39ced5059bf75f05b228c147..5de61c4e0f402337a9b56f05eaaa44fedefce987 100644
+--- a/rust/lance-file/src/writer_tests.rs
++++ b/rust/lance-file/src/writer_tests.rs
+@@ -4250,7 +4250,7 @@ mod tests {
+     #[case::cancellation(true)]
+     #[tokio::test]
+     async fn test_wide_list_partial_write_cannot_finish(#[case] cancel: bool) {
+-        let (notify, blocked) = tokio::sync::oneshot::channel();
++        let blocked = Arc::new(tokio::sync::Notify::new());
+         let width = 12 * 1024;
+         // Leave a full second group to be abandoned if the first write fails.
+         const ROWS: usize = 18;
+@@ -4265,7 +4265,7 @@ mod tests {
+             Box::new(FailingWriter {
+                 written: 0,
+                 fail_after: 1,
+-                block_once: cancel.then_some(notify),
++                stall: cancel.then(|| blocked.clone()),
+             }),
+             LanceSchema::try_from(batch.schema().as_ref()).unwrap(),
+             ConcreteFileVersion::V2_2,
+@@ -4278,7 +4278,7 @@ mod tests {
+         if cancel {
+             tokio::select! {
+                 res = writer.write_batch_deferred(&batch, 4) => panic!("expected pending I/O, got {res:?}"),
+-                signal = blocked => signal.unwrap(),
++                _ = blocked.notified() => {},
+             }
+         } else {
+             let err = writer.write_batch_deferred(&batch, 4).await.unwrap_err();
+@@ -5693,8 +5693,8 @@ mod tests {
+     struct FailingWriter {
+         written: usize,
+         fail_after: usize,
+-        // A test can cancel the outstanding write when the receiver fires.
+-        block_once: Option<tokio::sync::oneshot::Sender<()>>,
++        // Stay pending even if the executor polls again before cancellation.
++        stall: Option<Arc<tokio::sync::Notify>>,
+     }
+ 
+     impl tokio::io::AsyncWrite for FailingWriter {
+@@ -5704,8 +5704,8 @@ mod tests {
+             buf: &[u8],
+         ) -> std::task::Poll<std::io::Result<usize>> {
+             if self.written >= self.fail_after {
+-                if let Some(notify) = self.block_once.take() {
+-                    notify.send(()).unwrap();
++                if let Some(stall) = &self.stall {
++                    stall.notify_one();
+                     return std::task::Poll::Pending;
+                 }
+                 return std::task::Poll::Ready(Err(std::io::Error::other(
+@@ -5777,7 +5777,7 @@ mod tests {
+             Box::new(FailingWriter {
+                 written: 0,
+                 fail_after: 4096,
+-                block_once: None,
++                stall: None,
+             }),
+             lance_schema,
+             version,

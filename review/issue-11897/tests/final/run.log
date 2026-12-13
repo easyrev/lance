@@ -1,0 +1,108 @@
+2026-12-13T07:08:09Z
+rustc 1.98.1 (48a229cea 2026-09-01)
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+release: 0.9.152
+commit-hash: 26ebeda79b9ae1d008cf64ddb01984bcaa6e1239
+commit-date: 2026-11-13
+host: aarch64-apple-darwin
+Preparing worktree (detached HEAD 4b90340)
+HEAD is now at 4b90340 fix(cleanup): require list_table_tags for managed version cleanup and expiry (#12421)
+8f9e8d1463f2158817671e8b90a9c0c6a3e78700c717d4679ab71cc17b7be137  $HOME/.t3/scratch/2026-12-12-issue-a-s-2024-vllm-34a9dc8f/lance-11897-implementation/patches/write.patch
+## HEAD (no branch)
+ M rust/lance-file/src/versions/v2_1/writer.rs
+ M rust/lance-file/src/versions/v2_2/writer.rs
+ M rust/lance-file/src/versions/v2_3/writer.rs
+ M rust/lance-file/src/writer.rs
+ M rust/lance-file/src/writer/structural.rs
+ M rust/lance-file/src/writer_tests.rs
+?? rust/lance-file/src/writer/structural/wide_list.rs
+ rust/lance-file/src/versions/v2_1/writer.rs |   5 +
+ rust/lance-file/src/versions/v2_2/writer.rs |   5 +
+ rust/lance-file/src/versions/v2_3/writer.rs |   5 +
+ rust/lance-file/src/writer.rs               |   6 +-
+ rust/lance-file/src/writer/structural.rs    | 195 ++++++++++++++++++-----
+ rust/lance-file/src/writer_tests.rs         | 234 +++++++++++++++++++++++++++-
+ 6 files changed, 406 insertions(+), 44 deletions(-)
+cargo fmt --check -p lance-file 
+
+real	0m0.489s
+user	0m0.419s
+sys	0m0.047s
+cargo nextest run --cargo-profile ci --locked -p lance-file --lib --test-threads 6 --no-fail-fast 
+────────────
+     Summary [   7.395s] 1210 tests run: 1210 passed, 0 skipped
+
+real	1m54.557s
+user	4m23.251s
+sys	0m32.570s
+cargo nextest run --cargo-profile ci --locked -p lance-file --lib --test-threads 2 --no-fail-fast --stress-count 128 -E test\(test_wide_list_partial_write_cannot_finish\) 
+────────────
+     Summary [   2.521s] 128/128 stress run iterations: 128 passed
+
+real	0m3.795s
+user	0m4.521s
+sys	0m2.031s
+cargo clippy --profile ci --locked -p lance-file --lib --tests -- -D warnings 
+    Checking lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-verification/write/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 52.23s
+
+real	0m52.332s
+user	1m34.894s
+sys	0m9.538s
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+2026-12-13T07:11:02Z
+Preparing worktree (detached HEAD 4b90340)
+HEAD is now at 4b90340 fix(cleanup): require list_table_tags for managed version cleanup and expiry (#12421)
+8f9e8d1463f2158817671e8b90a9c0c6a3e78700c717d4679ab71cc17b7be137  $HOME/.t3/scratch/2026-12-12-issue-a-s-2024-vllm-34a9dc8f/lance-11897-implementation/patches/write.patch
+b7ce528caec15062c252b56ff568a054efe358ea3c0d03687793fa74dbaea687  $HOME/.t3/scratch/2026-12-12-issue-a-s-2024-vllm-34a9dc8f/lance-11897-implementation/patches/read.patch
+## HEAD (no branch)
+ M rust/lance-encoding/src/encodings/logical/primitive.rs
+ M rust/lance-encoding/src/encodings/logical/primitive/field.rs
+ M rust/lance-encoding/src/encodings/logical/primitive/fullzip_decode.rs
+ M rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+ M rust/lance-file/src/versions/v2_1/writer.rs
+ M rust/lance-file/src/versions/v2_2/writer.rs
+ M rust/lance-file/src/versions/v2_3/writer.rs
+ M rust/lance-file/src/writer.rs
+ M rust/lance-file/src/writer/structural.rs
+ M rust/lance-file/src/writer_tests.rs
+?? rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs
+?? rust/lance-file/src/writer/structural/wide_list.rs
+ .../src/encodings/logical/primitive.rs             |  18 +-
+ .../src/encodings/logical/primitive/field.rs       |   1 +
+ .../encodings/logical/primitive/fullzip_decode.rs  |   3 +-
+ rust/lance-file/src/versions/v2_1/writer.rs        |   5 +
+ rust/lance-file/src/versions/v2_2/writer.rs        |   5 +
+ rust/lance-file/src/versions/v2_3/writer.rs        |   5 +
+ rust/lance-file/src/writer.rs                      |   6 +-
+ rust/lance-file/src/writer/structural.rs           | 195 +++++++++++++----
+ rust/lance-file/src/writer_tests.rs                | 234 ++++++++++++++++++++-
+ 9 files changed, 412 insertions(+), 60 deletions(-)
+cargo fmt --check -p lance-file -p lance-encoding 
+
+real	0m1.532s
+user	0m1.439s
+sys	0m0.067s
+cargo nextest run --cargo-profile ci --locked -p lance-file -p lance-encoding --lib --test-threads 6 --no-fail-fast 
+────────────
+     Summary [  62.180s] 10329 tests run: 10329 passed, 3 skipped
+
+real	2m8.748s
+user	6m25.357s
+sys	1m18.090s
+cargo nextest run --cargo-profile ci --locked -p lance-file -p lance-encoding --lib --test-threads 2 --no-fail-fast --stress-count 128 -E test\(test_wide_list_partial_write_cannot_finish\) 
+────────────
+     Summary [   2.944s] 128/128 stress run iterations: 128 passed
+
+real	0m3.930s
+user	0m4.990s
+sys	0m1.953s
+cargo clippy --profile ci --locked -p lance-file -p lance-encoding --lib --tests -- -D warnings 
+    Checking lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-verification/both/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 44.51s
+
+real	0m44.607s
+user	1m5.345s
+sys	0m3.209s
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+2026-12-13T07:14:02Z

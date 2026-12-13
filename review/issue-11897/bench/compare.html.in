@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lance · 宽列表写入与存量页读取</title>
+<style>
+:root {color-scheme:light dark;--base-line:var(--chart-3,slategray);--candidate:var(--chart-1,teal);--soft:var(--muted-foreground,GrayText);--edge:var(--border,color-mix(in srgb,currentColor 20%,transparent));--track:color-mix(in srgb,currentColor 8%,transparent)}
+*{box-sizing:border-box}
+body{font-family:var(--font-sans,system-ui),sans-serif;color:var(--foreground,CanvasText);line-height:1.55;margin:0;font-size:14px;font-variant-numeric:tabular-nums}
+main{max-width:900px;margin:auto}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.group{display:inline-flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+button,select{font:inherit;color:inherit;background:transparent;cursor:pointer;border:1px solid var(--edge);padding:5px 10px;border-radius:calc(var(--radius,8px)*.7)}
+button[aria-pressed=true]{border-color:var(--candidate);background:color-mix(in srgb,var(--candidate) 12%,transparent);font-weight:600}
+button:hover,select:hover{border-color:var(--candidate)}
+select{max-width:100%}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ring,Highlight);outline-offset:2px}
+small,.muted,.hint,footer{color:var(--soft);font-size:12px}
+.header{display:flex;align-items:baseline;gap:6px 12px;justify-content:space-between;flex-wrap:wrap;margin:16px 0 4px}
+strong{font-weight:650}
+.header strong{font-size:16px}
+.cardgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;margin:14px 0 12px}
+.metric{min-width:0;border-top:1px solid var(--edge);padding-top:10px}
+.metricHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.metricHead b{font-size:15px;font-weight:650}
+.val{font-variant-numeric:tabular-nums}
+.line{display:grid;grid-template-columns:40px 1fr 76px;gap:10px;height:27px;align-items:center}
+.track{position:relative;background:var(--track);height:9px;border-radius:2px}
+.bar{height:9px;border-radius:2px;background:var(--base-line)}
+.updated .bar{background:var(--candidate)}
+.line .val{text-align:right;font-size:13px;font-family:var(--font-mono,monospace)}
+.line span:first-child{font-size:13px}
+.span{position:absolute;height:2px;top:3.5px;background:var(--foreground,CanvasText);opacity:.65}
+.span:before,.span:after{content:"";position:absolute;top:-3px;width:1.5px;height:8px;background:inherit}
+.span:after{right:0}
+.delta{font-size:13px;font-weight:600}
+.inc{color:var(--warning-foreground,inherit)}
+.key{display:inline-block;width:9px;height:9px;margin-inline-end:5px;border-radius:2px;background:var(--base-line)}
+.key.alt{background:var(--candidate)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:12px}
+.hint{margin-top:6px}
+.note{margin-top:8px}
+footer{border-top:1px solid var(--edge);margin-top:14px;padding:10px 0 4px}
+@media(max-width:550px){.cardgrid{grid-template-columns:1fr;gap:10px}.metric{padding-top:8px}.header{margin-top:12px}.line{height:23px}.actions{gap:9px}body{font-size:13px}.metricHead,.hint{margin-bottom:3px}}
+</style>
+</head>
+<body>
+<main>
+<div class="actions">
+<div class="group" id="format" role="group" aria-label="格式">
+<button data-v="2.2" aria-pressed="true">2.2</button><button data-v="2.3" aria-pressed="false">2.3 实验版</button>
+</div>
+<div class="group" id="shape" role="group" aria-label="样本">
+<button data-v="list" aria-pressed="true">等长</button><button data-v="mixed" aria-pressed="false">混合空值</button>
+</div>
+<label class="group">操作
+<select id="op">
+<option value="write">整批写入</option>
+<option value="group">与手动分批写入比较</option>
+<option value="read">旧文件全扫 · 每批 4 行</option>
+<option value="first">旧文件只取首批 · 每批 4 行</option>
+<option value="oldtake">读旧文件 · 逐次点查</option>
+<option value="oldsparse">读旧文件 · 一次取多行</option>
+<option value="layout">原版全扫两种文件</option>
+<option value="newtake">原版逐次点查两种文件</option>
+<option value="sparse">原版从两种文件一次取多行</option>
+__EXTRA__
+</select>
+</label>
+</div>
+<section aria-live="polite" aria-atomic="true">
+<div class="header"><strong id="lead"></strong><small id="count"></small></div>
+<div class="legend"><span><i class="key"></i><span id="label0"></span></span><span><i class="key alt"></i><span id="label1"></span></span><span class="muted">横条为中位数，细线为最小至最大值</span></div>
+<div class="cardgrid" id="charts"></div>
+<div class="note" id="note"></div>
+</section>
+<footer>多伦多 N2 Spot · Linux x86_64 · 本机文件 · 1,000 行单列 · 不计预热。读取总耗时包含结果校验。请求在 Lance 对象存储层或模拟器内计数，未访问真实云存储。</footer>
+</main>
+<script>
+const results=__RESULTS__;
+const $=id=>document.getElementById(id);
+const pick={format:"2.2",shape:"list"};
+const fmt=(n,places=1)=>new Intl.NumberFormat("zh-CN",{maximumFractionDigits:places}).format(n);
+const metrics={
+ rss_mib:["峰值 RSS","MiB",1,1],elapsed_ms:["总耗时","ms",1,1],first_ms:["首批延迟","ms",1,2],throughput_mib_s:["写入吞吐","MiB/s",1,1],
+ first_rows:["首批行数","行",1,0],active:["传输并发峰值","个",1,0],read_iops:["读取请求","次",1,0],read_bytes:["取回数据","MB",1e6,2],file_bytes:["文件大小","MB",1e6,3],pages:["页数","页",1,0]
+};
+function metric(a,b,k) {
+ const [title,unit,div,p]=metrics[k],sel=d=>["min","median","max"].map(q=>d[k+"_"+q]/div);
+ const x=sel(a),y=sel(b),scale=Math.max(x[2],y[2],1e-9);
+ const delta=(y[1]/x[1]-1)*100;
+ const change=y[1]-x[1], sign=change>0?"+":"";
+ const diff=change===0?"相同":(k==="pages"||k==="read_iops")?sign+fmt(change,0)+" "+unit:
+    k==="file_bytes"&&Math.abs(change)<1?sign+fmt(change*1000,3)+" kB":
+    Math.abs(delta)<0.005?(delta>0?"增幅":"降幅")+"&lt;0.005%":sign+fmt(delta,Math.abs(delta)<1?3:1)+"%";
+ const row=(v,i)=>'<div class="line '+(i?"updated":"")+'"><span>'+(i?($("op").value==="group"?"整批":"改后"):($("op").value==="group"?"分批":"原版"))+'</span><div class="track"><div class="bar" style="width:'+(v[1]/scale*100)+'%"></div>'+(v[2]!==v[0]?'<div class="span" style="left:'+(v[0]/scale*100)+'%;width:'+((v[2]-v[0])/scale*100)+'%"></div>':"")+'</div><span class="val">'+fmt(v[1],p)+'</span></div>';
+ const range=v=>fmt(v[0],p)+"–"+fmt(v[2],p);
+ const info=x[2]===x[0]&&y[2]===y[0]?"每组内各轮数值一致":"范围　"+range(x)+" → "+range(y);
+ return '<div class="metric"><div class="metricHead"><b>'+title+' <small>'+unit+'</small></b><span class="delta">'+diff+'</span></div>'+row(x,0)+row(y,1)+'<div class="hint">'+info+'</div></div>';
+}
+function draw(){
+ const mode=$("op").value;
+ const row=results[pick.format][pick.shape][mode],a=row[0],b=row[1],w=["write","group"].includes(mode),old=["read","first","oldtake","oldsparse","auto","autofirst","head4","wire","quick"].includes(mode);
+ const sim=mode.startsWith("wire")||mode.startsWith("quick");
+ const names=mode==="group"?["调用方先切批","整批提交给新写入器"]:w?["原版写入器","分段写入器"]:old?["原版读取器","按需读取器"]:["原版生成的文件","分段写入生成的文件"];
+ $("label0").textContent=names[0];$("label1").textContent=names[1];
+ $("lead").textContent=(pick.shape==="list"?"800 MB 等长列表":"783.4 MB 混合列表")+" · "+$("op").selectedOptions[0].text;
+ $("count").textContent="每组 "+a.reps+" 次";
+ const ks=sim?["rss_mib","first_ms","elapsed_ms","read_iops"]:
+  mode==="autofirst"?["rss_mib","first_ms","first_rows","read_bytes"]:w?["rss_mib","elapsed_ms","pages","file_bytes"]:["rss_mib",mode==="first"?"first_ms":"elapsed_ms","read_bytes","read_iops"];
+ $("charts").innerHTML=ks.map(k=>metric(a,b,k)).join("");
+ const notes={
+  auto:"不指定批次大小和预读，消费完整个旧文件。首批行数由扫描器决定。",
+  autolayout:"以默认参数用原版读取器分别全扫两种布局，不手动设置批量和预读。",
+  autofirst:"不指定批量，取到首个自然批次即停止。注意比较实际返回的行数。",
+  head4:"扫描前下推 4 行上限。提前告知所需范围，和收到首批再停止的工作量可能不同。",
+  write:"调用方传入一个完整批次。峰值包含输入缓冲。分段后页数可能增加，切换到点查可查看读取代价。",
+  group:"两组使用相同的原始数组。基准由调用方按 32 MiB 切批，另一组在写入器中按完整行分段。",
+  oldtake:"两个读取器依次查询同一份旧文件中的 20 个索引，含重复行。",
+  oldsparse:"两个读取器在同一份旧文件上各用一次 take 取 20 个索引，含乱序和重复行。",
+  newtake:"原版读取器逐次查询 20 个索引。请求按对象存储层统计，包含初始化和必要元数据。",
+  layout:"原版读取器完整扫描两种文件，分别核对所有值。",
+  sparse:"原版读取器用一次 take 查询 20 个索引，含乱序和重复行。"
+ };
+ const scope=pick.shape==="mixed"?(pick.format==="2.3"?"本例为稀疏布局，读补丁保留原路径。":"原版写入时已经按结构预算拆页。"):"两个读取器交替访问同一个原版文件。";
+ const simulator="本机模拟每次请求 50 ms、单路 100 MB/s、共享 1.25 GB/s。传输并发峰值中位数 "+a.active_median+" → "+b.active_median+"。"+(mode.startsWith("quick")?"每个非空行抽验三处。":"逐值核对。");
+ $("note").textContent=sim?simulator:notes[mode]||scope+(mode==="first"?"这里只消费首批，关闭流后记录请求。":"");
+}
+for(const key of ["format","shape"])$(key).querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{pick[key]=btn.dataset.v;$(key).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));draw();}));
+$("op").addEventListener("change",draw);draw();
+</script>
+</body>
+</html>

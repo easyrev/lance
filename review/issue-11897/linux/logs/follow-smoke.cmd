@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( test "$(cat logs/wire-tuning.exit)" = 0 && python3 -u wire_screen.py --tag follow-smoke --reps 0 2>&1 |tee logs/wire/follow-smoke.log ); date -u +%FT%TZ

@@ -1,0 +1,30 @@
+fastwrite -> groups
+544e46338a758d5519986b9d576deaf72ceabb9f
+## fix/11897-wide-list-groups
+1e110f5d1408eda075ca72b2db61b298547dd1a76cc1c3a079c95ab534e28a15  rust/lance-file/src/versions/v2_1/writer.rs
+b18c5fdb2ef10ea7ed2a2bb4d8d607746e9c8f95026c6e416d26e9854c6210db  rust/lance-file/src/versions/v2_2/writer.rs
+d4cf3ccf5efbacd7d7725f78a741746c7e78ac17b15010b4e006a73f69f42dd0  rust/lance-file/src/versions/v2_3/writer.rs
+1b81f04bdaed197bd06ef062bc0b452377f9f1d47030b45b3be3e20e32de5fb6  rust/lance-file/src/writer.rs
+ed925231bdef3db2041492f36fc619c23fef6fb6a1d0f609edb4eabc186c986c  rust/lance-file/src/writer/structural.rs
+afd4618832f766c5a4bc2f818d9096c255ec943d60a507cbcad303fad9d02a4d  rust/lance-file/src/writer/structural/wide_list.rs
+2713f0f9898a6b128e511d4ae509e95e2b6d512df96a5a221e3fa386e828b91c  rust/lance-file/src/writer_tests.rs
+identical tree
+guard -> stream
+e2a95c05f932de7f104c295842b6fb76b3ec2248
+## fix/11897-miniblock-stream
+7a5cba64907a6475c42c487fd8990a63a5403775c74e8282452b166f9428d620  rust/lance-encoding/src/encodings/logical/primitive.rs
+d5541ba40a44a0f61993ab9d7e7b8427d0862e1a5b2066fd136010355fd864fe  rust/lance-encoding/src/encodings/logical/primitive/field.rs
+9dbee890fd954cabf3295e6ab5fc6395e1792c670d02eab802406fd43b2a171f  rust/lance-encoding/src/encodings/logical/primitive/fullzip_decode.rs
+2d7b15e2296fa18a26b4f5a0d4b0d65e617a408c2763fab31707260a0bbf0c61  rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+776b0450903b530de04e9432958f680cc9d1aef9cee062ae33612f902a74e1d2  rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs
+identical tree
+1ebc5bcfa4836661160a0861057a91f4597bbb9312bfb61d9a4c1c6444254b47  write.patch
+b7ce528caec15062c252b56ff568a054efe358ea3c0d03687793fa74dbaea687  read.patch
+e0ada14cba030aca37a63d9b5a40569f06aa6e994516778a38100ec340c3309e  wide_probe.rs
+3192f48ce50430cd5a569339c170aeefa356ff6f012903d07ea394ece50f017d  matrix.py
+aae145f112e8919296c9a144d0eef400f1c76c884b56e33a20bb9d563b754508  lengths.txt
+bin/base: OK
+bin/read: OK
+bin/write: OK
+1ebc5bcfa4836661160a0861057a91f4597bbb9312bfb61d9a4c1c6444254b47  patches/write.patch
+b7ce528caec15062c252b56ff568a054efe358ea3c0d03687793fa74dbaea687  patches/read.patch

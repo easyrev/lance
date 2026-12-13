@@ -1,0 +1,29 @@
+2026-12-13T07:47:52Z
+f2cad807451a9c0d2a345a45bea545dfb166beb76fb1fb79b0b0f56686013aa7  /private/tmp/lance-wide.KGL4jzxk/bench/list_depth.rs
+573d4d39e64e48b90ee0851126ba9887534c340f5e12e6e4829e91c620b179b9  /private/tmp/lance-wide.KGL4jzxk/bench/list_depth.sh
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  $HOME/.t3/scratch/2026-12-12-issue-a-s-2024-vllm-34a9dc8f/lance-11897-implementation/patches/read.patch
+ rust/lance-file/src/reader.rs | 116 ++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 116 insertions(+)
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+094aaf8aed095c82515b4dd7721577a9e76f96e495b84488a4edb798e48e4ab3  rust/lance-file/src/reader.rs
+1b41c8d84e2bdd484544b8d279f61d1a59b238a09e3418fce8a9814ffc76ca25  rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+cargo nextest run --cargo-profile ci --locked -p lance-file --lib --test-threads 1 --no-fail-fast --success-output final -E test\(test_list_depth_real_threshold\) 
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 3.59s
+
+  stderr ───
+    DEPTH_LAYOUT V2_3 false 1 131515472 false
+    LIST_DEPTH V2_3 false all 263 24 10 131644531
+    LIST_DEPTH V2_3 false ranges 225 14 12 118652000
+    LIST_DEPTH V2_3 false full_batch 263 2 8 131515472
+    LIST_DEPTH V2_3 false one 13 13 4 42224736
+    LIST_DEPTH V2_3 false first 3 1 8 131515472
+
+        FAIL [   0.508s] (4/6) lance-file reader::tests::test_list_depth_real_threshold::case_4_nulls21
+        FAIL [   0.575s] (5/6) lance-file reader::tests::test_list_depth_real_threshold::case_5_nulls22
+        FAIL [   0.575s] (6/6) lance-file reader::tests::test_list_depth_real_threshold::case_6_nulls23
+error: test run failed
+
+real	0m55.744s
+user	1m27.979s
+sys	0m4.423s

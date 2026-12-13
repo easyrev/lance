@@ -1,0 +1,61 @@
+   Compiling lance-jsonb v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-decode-fault/read/rust/lance-jsonb)
+   Compiling lance-derive v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-decode-fault/read/rust/lance-derive)
+   Compiling lance-bitpacking v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-decode-fault/read/rust/compression/bitpacking)
+   Compiling fsst v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-decode-fault/read/rust/compression/fsst)
+   Compiling lance-datagen v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-decode-fault/read/rust/lance-datagen)
+   Compiling lance-arrow v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-decode-fault/read/rust/lance-arrow)
+   Compiling lance-core v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-decode-fault/read/rust/lance-core)
+   Compiling lance-testing v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-decode-fault/read/rust/lance-testing)
+   Compiling lance-namespace v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-decode-fault/read/rust/lance-namespace)
+   Compiling lance-io v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-decode-fault/read/rust/lance-io)
+   Compiling lance-encoding v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-decode-fault/read/rust/lance-encoding)
+   Compiling lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-decode-fault/read/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 42.97s
+────────────
+ Nextest run ID 6dae0020-1ca2-4492-9b50-54a605801b1c with nextest profile: default
+    Starting 3 tests across 1 binary (1195 tests skipped)
+        PASS [   0.711s] (1/3) lance-file reader::tests::test_injected_miniblock_decode_fault_and_retry::case_1_v2_1
+        PASS [   0.677s] (2/3) lance-file reader::tests::test_injected_miniblock_decode_fault_and_retry::case_2_v2_2
+        PASS [   1.167s] (3/3) lance-file reader::tests::test_injected_miniblock_decode_fault_and_retry::case_3_v2_3
+────────────
+     Summary [   2.557s] 3 tests run: 3 passed, 1195 skipped
+        PASS [   0.711s] (1/3) lance-file reader::tests::test_injected_miniblock_decode_fault_and_retry::case_1_v2_1
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_injected_miniblock_decode_fault_and_retry::case_1_v2_1 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1197 filtered out; finished in 0.69s
+
+  stderr ───
+    FAULT_CHUNK 9000
+    DECODE_FAULT V2_1 84049920 9175040 1 20971520
+
+        PASS [   0.677s] (2/3) lance-file reader::tests::test_injected_miniblock_decode_fault_and_retry::case_2_v2_2
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_injected_miniblock_decode_fault_and_retry::case_2_v2_2 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1197 filtered out; finished in 0.66s
+
+  stderr ───
+    FAULT_CHUNK 9000
+    DECODE_FAULT V2_2 84049920 9175040 1 20971520
+
+        PASS [   1.167s] (3/3) lance-file reader::tests::test_injected_miniblock_decode_fault_and_retry::case_3_v2_3
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_injected_miniblock_decode_fault_and_retry::case_3_v2_3 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1197 filtered out; finished in 1.15s
+
+  stderr ───
+    FAULT_CHUNK 9000
+    DECODE_FAULT V2_3 84049920 9175040 1 20971520
+
+
+real	0m47.621s
+user	1m21.025s
+sys	0m4.062s

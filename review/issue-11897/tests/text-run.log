@@ -1,0 +1,27 @@
+2026-12-13T07:04:46Z
+dad5c2333df313815cc1f9880ccb29efd696141483e3781884e6e284b704627f  /private/tmp/lance-wide.KGL4jzxk/bench/large_text.rs
+b7ce528caec15062c252b56ff568a054efe358ea3c0d03687793fa74dbaea687  $HOME/.t3/scratch/2026-12-12-issue-a-s-2024-vllm-34a9dc8f/lance-11897-implementation/patches/read.patch
+ rust/lance-file/src/reader.rs | 78 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 78 insertions(+)
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+fdc53804de767113ad6b61ed9bc6352b6f2c0f526d9f46b70c05efef72f8d631  rust/lance-file/src/reader.rs
+cargo nextest run --cargo-profile ci --locked -p lance-file --lib --test-threads 1 --no-fail-fast --success-output final -E test\(test_large_text_disjoint_ranges_at_default_cutoff\) 
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1196 filtered out; finished in 8.33s
+
+  stderr ───
+    SHAPE V2_2 pages=1 max_buffer=128476616
+    TEXT V2_2 1 1 16384 248 128 2008464 1 9 128509384 128476616
+    TEXT V2_2 1 2 8192 246 128 4015456 1 8 128476616 128476616
+    SHAPE V2_2 pages=1 max_buffer=128476616
+    TEXT V2_2 4 1 16384 63 128 4206352 28 9 128509384 128476616
+    TEXT V2_2 4 2 8192 62 128 4174048 0 8 128476616 128476616
+    SHAPE V2_2 pages=1 max_buffer=128476616
+    TEXT V2_2 16 1 16384 17 128 16791856 8 9 128509384 128476616
+    TEXT V2_2 16 2 8192 17 128 16755872 0 8 128476616 128476616
+
+        FAIL [   1.941s] (2/2) lance-file reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_2_v2_3
+error: test run failed
+
+real	1m57.755s
+user	1m36.482s
+sys	0m3.813s

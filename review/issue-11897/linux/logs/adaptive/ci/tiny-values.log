@@ -1,0 +1,56 @@
+    Blocking waiting for file lock on build directory
+   Compiling lance-core v16.0.0-beta.15 (/data/workspaces/wide/adaptive/tiny-safe-tree/rust/lance-core)
+   Compiling lance-namespace v16.0.0-beta.15 (/data/workspaces/wide/adaptive/tiny-safe-tree/rust/lance-namespace)
+   Compiling lance-encoding v16.0.0-beta.15 (/data/workspaces/wide/adaptive/tiny-safe-tree/rust/lance-encoding)
+   Compiling lance-io v16.0.0-beta.15 (/data/workspaces/wide/adaptive/tiny-safe-tree/rust/lance-io)
+   Compiling lance-file v16.0.0-beta.15 (/data/workspaces/wide/adaptive/tiny-safe-tree/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 6m 25s
+────────────
+ Nextest run ID afa91eef-d9c9-4f95-9197-2b1b3f573a9e with nextest profile: default
+    Starting 4 tests across 1 binary (1197 tests skipped)
+        PASS [   0.029s] (1/4) lance-file reader::tests::test_tiny_group_values_int32
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_tiny_group_values_int32 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 0.02s
+
+  stderr ───
+    VALUES int32 rows=100000 pages=10 calls=20
+
+        PASS [   0.043s] (2/4) lance-file reader::tests::test_tiny_group_values_utf8::case_3_large_budget
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_tiny_group_values_utf8::case_3_large_budget ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 0.03s
+
+  stderr ───
+    VALUES utf8 target=16777216 original_growth=true first_rows=128 capacity=613376
+
+        PASS [   0.043s] (3/4) lance-file reader::tests::test_tiny_group_values_utf8::case_1_small_budget
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_tiny_group_values_utf8::case_1_small_budget ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 0.04s
+
+  stderr ───
+    VALUES utf8 target=1048576 original_growth=false first_rows=128 capacity=613376
+
+        PASS [   0.043s] (4/4) lance-file reader::tests::test_tiny_group_values_utf8::case_2_medium_budget
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_tiny_group_values_utf8::case_2_medium_budget ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 0.04s
+
+  stderr ───
+    VALUES utf8 target=4194304 original_growth=true first_rows=128 capacity=613376
+
+────────────
+     Summary [   0.045s] 4 tests run: 4 passed, 1197 skipped

@@ -1,0 +1,47 @@
+Preparing worktree (detached HEAD 4b90340)
+HEAD is now at 4b90340 fix(cleanup): require list_table_tags for managed version cleanup and expiry (#12421)
+1ebc5bcfa4836661160a0861057a91f4597bbb9312bfb61d9a4c1c6444254b47  /data/workspaces/wide/adaptive/write.patch
+b7ce528caec15062c252b56ff568a054efe358ea3c0d03687793fa74dbaea687  /data/workspaces/wide/adaptive/read.patch
+## HEAD (no branch)
+ M rust/lance-encoding/src/encodings/logical/primitive.rs
+ M rust/lance-encoding/src/encodings/logical/primitive/field.rs
+ M rust/lance-encoding/src/encodings/logical/primitive/fullzip_decode.rs
+ M rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+ M rust/lance-file/src/versions/v2_1/writer.rs
+ M rust/lance-file/src/versions/v2_2/writer.rs
+ M rust/lance-file/src/versions/v2_3/writer.rs
+ M rust/lance-file/src/writer.rs
+ M rust/lance-file/src/writer/structural.rs
+ M rust/lance-file/src/writer_tests.rs
+?? rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs
+?? rust/lance-file/src/writer/structural/wide_list.rs
+ .../src/encodings/logical/primitive.rs             |  18 +-
+ .../src/encodings/logical/primitive/field.rs       |   1 +
+ .../encodings/logical/primitive/fullzip_decode.rs  |   3 +-
+ rust/lance-file/src/versions/v2_1/writer.rs        |   5 +
+ rust/lance-file/src/versions/v2_2/writer.rs        |   5 +
+ rust/lance-file/src/versions/v2_3/writer.rs        |   5 +
+ rust/lance-file/src/writer.rs                      |   6 +-
+ rust/lance-file/src/writer/structural.rs           | 195 +++++++++++++----
+ rust/lance-file/src/writer_tests.rs                | 234 ++++++++++++++++++++-
+ 9 files changed, 412 insertions(+), 60 deletions(-)
+        PASS [   0.010s] (10371/10382) lance-file writer::writer_tests::tests::test_writer_rejects_packed_struct_with_list_child::case_5_packed_struct_in_list::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.011s] (10372/10382) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_1_top_level::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.012s] (10373/10382) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_1_top_level::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.011s] (10374/10382) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_1_top_level::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.012s] (10375/10382) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_2_nested_in_struct::version_2_ConcreteFileVersion__V2_1
+        PASS [   0.011s] (10376/10382) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_2_nested_in_struct::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.013s] (10377/10382) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_2_nested_in_struct::version_1_ConcreteFileVersion__V2_0
+        PASS [   0.014s] (10378/10382) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_1_top_level::version_4_ConcreteFileVersion__V2_3
+        PASS [   0.011s] (10379/10382) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_2_nested_in_struct::version_3_ConcreteFileVersion__V2_2
+        PASS [   0.011s] (10380/10382) lance-file writer::writer_tests::tests::test_zero_max_page_bytes_rejected::case_1_schema_writer
+        PASS [   0.012s] (10381/10382) lance-file writer::writer_tests::tests::test_zero_max_page_bytes_rejected::case_2_lazy_writer
+        PASS [   0.914s] (10382/10382) lance-file writer::writer_tests::tests::test_v2_3_large_nullable_fsl_dirty_nulls_keep_shifted_bitpacking
+────────────
+     Summary [  80.178s] 10382 tests run: 10381 passed, 1 failed, 4 skipped
+        FAIL [   0.014s] (10242/10382) lance-file writer::writer_tests::tests::test_wide_list_partial_write_cannot_finish::case_2_cancellation
+error: test run failed
+
+real	3m53.259s
+user	10m55.292s
+sys	2m8.663s

@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( bash adapt-setup.sh prepare && cd adaptive && bash small-groups.sh tiny-safe ); date -u +%FT%TZ

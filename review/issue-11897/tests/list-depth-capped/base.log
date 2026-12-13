@@ -1,0 +1,134 @@
+   Compiling lance-jsonb v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v2/base/rust/lance-jsonb)
+   Compiling lance-derive v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v2/base/rust/lance-derive)
+   Compiling lance-bitpacking v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v2/base/rust/compression/bitpacking)
+   Compiling fsst v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v2/base/rust/compression/fsst)
+   Compiling lance-datagen v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v2/base/rust/lance-datagen)
+   Compiling lance-arrow v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v2/base/rust/lance-arrow)
+   Compiling lance-core v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v2/base/rust/lance-core)
+   Compiling lance-testing v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v2/base/rust/lance-testing)
+   Compiling lance-namespace v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v2/base/rust/lance-namespace)
+   Compiling lance-io v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v2/base/rust/lance-io)
+   Compiling lance-encoding v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v2/base/rust/lance-encoding)
+   Compiling lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v2/base/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 40.44s
+────────────
+ Nextest run ID d311423f-6943-4d94-8f07-213f7cce0123 with nextest profile: default
+    Starting 6 tests across 1 binary (1195 tests skipped)
+        PASS [   4.217s] (1/6) lance-file reader::tests::test_list_depth_real_threshold::case_1_stable21
+        PASS [   3.666s] (2/6) lance-file reader::tests::test_list_depth_real_threshold::case_2_stable22
+        PASS [   3.617s] (3/6) lance-file reader::tests::test_list_depth_real_threshold::case_3_planar
+        FAIL [   0.508s] (4/6) lance-file reader::tests::test_list_depth_real_threshold::case_4_nulls21
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_list_depth_real_threshold::case_4_nulls21 ... FAILED
+
+    failures:
+
+    failures:
+        reader::tests::test_list_depth_real_threshold::case_4_nulls21
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 0.49s
+
+  stderr ───
+
+    thread 'reader::tests::test_list_depth_real_threshold::case_4_nulls21' (62626241) panicked at rust/lance-file/src/testing.rs:70:32:
+    called `Result::unwrap()` on an `Err` value: InvalidInput { source: "Mini-block cannot encode 33541 rep/def levels in one top-level row. This usually means the row contains too much nested structure for the current layout.", location: Location { file: "rust/lance-encoding/src/encodings/logical/primitive/structural_encoder.rs", line: 3273, column: 32 }, backtrace: MaybeBacktrace }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.575s] (5/6) lance-file reader::tests::test_list_depth_real_threshold::case_5_nulls22
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_list_depth_real_threshold::case_5_nulls22 ... FAILED
+
+    failures:
+
+    failures:
+        reader::tests::test_list_depth_real_threshold::case_5_nulls22
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 0.56s
+
+  stderr ───
+
+    thread 'reader::tests::test_list_depth_real_threshold::case_5_nulls22' (62626296) panicked at rust/lance-file/src/testing.rs:70:32:
+    called `Result::unwrap()` on an `Err` value: InvalidInput { source: "Mini-block cannot encode 33541 rep/def levels in one top-level row. This usually means the row contains too much nested structure for the current layout.", location: Location { file: "rust/lance-encoding/src/encodings/logical/primitive/structural_encoder.rs", line: 3273, column: 32 }, backtrace: MaybeBacktrace }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.575s] (6/6) lance-file reader::tests::test_list_depth_real_threshold::case_6_nulls23
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_list_depth_real_threshold::case_6_nulls23 ... FAILED
+
+    failures:
+
+    failures:
+        reader::tests::test_list_depth_real_threshold::case_6_nulls23
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 0.56s
+
+  stderr ───
+
+    thread 'reader::tests::test_list_depth_real_threshold::case_6_nulls23' (62626333) panicked at rust/lance-file/src/testing.rs:70:32:
+    called `Result::unwrap()` on an `Err` value: InvalidInput { source: "Mini-block cannot encode 33541 rep/def levels in one top-level row. This usually means the row contains too much nested structure for the current layout.", location: Location { file: "rust/lance-encoding/src/encodings/logical/primitive/structural_encoder.rs", line: 3273, column: 32 }, backtrace: MaybeBacktrace }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [  13.160s] 6 tests run: 3 passed, 3 failed, 1195 skipped
+        PASS [   4.217s] (1/6) lance-file reader::tests::test_list_depth_real_threshold::case_1_stable21
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_list_depth_real_threshold::case_1_stable21 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 4.19s
+
+  stderr ───
+    DEPTH_LAYOUT V2_1 false 1 139169744 false
+    LIST_DEPTH V2_1 false all 263 24 11 139744304
+    LIST_DEPTH V2_1 false ranges 225 14 12 125557824
+    LIST_DEPTH V2_1 false full_batch 263 2 9 139169744
+    LIST_DEPTH V2_1 false one 13 13 4 44684184
+    LIST_DEPTH V2_1 false first 3 1 9 139169744
+
+        PASS [   3.666s] (2/6) lance-file reader::tests::test_list_depth_real_threshold::case_2_stable22
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_list_depth_real_threshold::case_2_stable22 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 3.65s
+
+  stderr ───
+    DEPTH_LAYOUT V2_2 false 1 131770848 false
+    LIST_DEPTH V2_2 false all 263 24 10 132409248
+    LIST_DEPTH V2_2 false ranges 225 14 12 118882392
+    LIST_DEPTH V2_2 false full_batch 263 2 8 131770848
+    LIST_DEPTH V2_2 false one 13 13 4 42306728
+    LIST_DEPTH V2_2 false first 3 1 8 131770848
+
+        PASS [   3.617s] (3/6) lance-file reader::tests::test_list_depth_real_threshold::case_3_planar
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_list_depth_real_threshold::case_3_planar ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 3.59s
+
+  stderr ───
+    DEPTH_LAYOUT V2_3 false 1 131515472 false
+    LIST_DEPTH V2_3 false all 263 24 10 131644531
+    LIST_DEPTH V2_3 false ranges 225 14 12 118652000
+    LIST_DEPTH V2_3 false full_batch 263 2 8 131515472
+    LIST_DEPTH V2_3 false one 13 13 4 42224736
+    LIST_DEPTH V2_3 false first 3 1 8 131515472
+
+        FAIL [   0.508s] (4/6) lance-file reader::tests::test_list_depth_real_threshold::case_4_nulls21
+        FAIL [   0.575s] (5/6) lance-file reader::tests::test_list_depth_real_threshold::case_5_nulls22
+        FAIL [   0.575s] (6/6) lance-file reader::tests::test_list_depth_real_threshold::case_6_nulls23
+error: test run failed
+
+real	0m55.744s
+user	1m27.979s
+sys	0m4.423s

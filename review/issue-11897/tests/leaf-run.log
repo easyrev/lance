@@ -1,0 +1,79 @@
+2026-12-13T07:14:12Z
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  /private/tmp/lance-wide.KGL4jzxk/leaf-patches/read.patch
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+ rust/lance-encoding/src/encodings/logical/primitive.rs | 18 ++++--------------
+ .../src/encodings/logical/primitive/field.rs           |  3 +++
+ .../src/encodings/logical/primitive/fullzip_decode.rs  |  3 +--
+ 3 files changed, 8 insertions(+), 16 deletions(-)
+        PASS [   0.013s] ( 2071/10315) lance-encoding encodings::logical::primitive::miniblock_decode::load::tests::test_miniblock_keeps_variable_width_leaves_together
+     Summary [  69.213s] 10315 tests run: 10315 passed, 3 skipped
+2026-12-13T07:17:19Z
+rustc 1.98.1 (48a229cea 2026-09-01)
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+release: 0.9.152
+commit-hash: 26ebeda79b9ae1d008cf64ddb01984bcaa6e1239
+commit-date: 2026-11-13
+host: aarch64-apple-darwin
+Preparing worktree (detached HEAD 4b90340)
+HEAD is now at 4b90340 fix(cleanup): require list_table_tags for managed version cleanup and expiry (#12421)
+8f9e8d1463f2158817671e8b90a9c0c6a3e78700c717d4679ab71cc17b7be137  /private/tmp/lance-wide.KGL4jzxk/leaf-patches/write.patch
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  /private/tmp/lance-wide.KGL4jzxk/leaf-patches/read.patch
+## HEAD (no branch)
+ M rust/lance-encoding/src/encodings/logical/primitive.rs
+ M rust/lance-encoding/src/encodings/logical/primitive/field.rs
+ M rust/lance-encoding/src/encodings/logical/primitive/fullzip_decode.rs
+ M rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+ M rust/lance-file/src/versions/v2_1/writer.rs
+ M rust/lance-file/src/versions/v2_2/writer.rs
+ M rust/lance-file/src/versions/v2_3/writer.rs
+ M rust/lance-file/src/writer.rs
+ M rust/lance-file/src/writer/structural.rs
+ M rust/lance-file/src/writer_tests.rs
+?? rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs
+?? rust/lance-file/src/writer/structural/wide_list.rs
+ .../src/encodings/logical/primitive.rs             |  18 +-
+ .../src/encodings/logical/primitive/field.rs       |   3 +
+ .../encodings/logical/primitive/fullzip_decode.rs  |   3 +-
+ rust/lance-file/src/versions/v2_1/writer.rs        |   5 +
+ rust/lance-file/src/versions/v2_2/writer.rs        |   5 +
+ rust/lance-file/src/versions/v2_3/writer.rs        |   5 +
+ rust/lance-file/src/writer.rs                      |   6 +-
+ rust/lance-file/src/writer/structural.rs           | 195 +++++++++++++----
+ rust/lance-file/src/writer_tests.rs                | 234 ++++++++++++++++++++-
+ 9 files changed, 414 insertions(+), 60 deletions(-)
+cargo fmt --check -p lance-file -p lance-encoding 
+
+real	0m1.583s
+user	0m1.479s
+sys	0m0.073s
+cargo nextest run --cargo-profile ci --locked -p lance-file -p lance-encoding --lib --test-threads 6 --no-fail-fast 
+────────────
+     Summary [  74.440s] 10330 tests run: 10330 passed, 3 skipped
+
+real	2m25.960s
+user	7m2.769s
+sys	1m27.299s
+cargo nextest run --cargo-profile ci --locked -p lance-file -p lance-encoding --lib --test-threads 2 --no-fail-fast --stress-count 128 -E test\(test_wide_list_partial_write_cannot_finish\) 
+────────────
+     Summary [   3.372s] 128/128 stress run iterations: 128 passed
+
+real	0m4.749s
+user	0m5.220s
+sys	0m2.275s
+cargo clippy --profile ci --locked -p lance-file -p lance-encoding --lib --tests -- -D warnings 
+    Checking lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 51.19s
+
+real	0m51.312s
+user	1m13.866s
+sys	0m4.222s
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+2026-12-13T07:20:44Z
+     Summary [  22.278s] 222 tests run: 222 passed, 14896 skipped
+
+real	7m36.136s
+user	13m37.805s
+sys	1m18.744s
+2026-12-13T07:28:20Z
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+2026-12-13T07:28:20Z
