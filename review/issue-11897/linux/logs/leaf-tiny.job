@@ -1,0 +1,24 @@
+2026-12-13T07:38:24Z
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  /data/workspaces/wide/leaf/read.patch
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+e08894b0a4ff70243d8d2b6818cb80be225f9ee9c29c49ff2b1af246734274f4  rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+        PASS [   0.012s] (10357/10368) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_1_top_level::version_3_ConcreteFileVersion
+        PASS [   0.012s] (10358/10368) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_1_top_level::version_4_ConcreteFileVersion
+        PASS [   0.009s] (10359/10368) lance-file writer::writer_tests::tests::test_zero_max_page_bytes_rejected::case_2_lazy_writer
+        PASS [   0.009s] (10360/10368) lance-file writer::writer_tests::tests::test_zero_max_page_bytes_rejected::case_1_schema_writer
+        PASS [   0.011s] (10361/10368) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_2_nested_in_struct::version_3_ConcreteFile
+        PASS [   0.011s] (10362/10368) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_2_nested_in_struct::version_4_ConcreteFile
+        PASS [   0.011s] (10363/10368) lance-file writer::writer_tests::tests::test_writer_rejects_unconverted_arrow_json::case_2_nested_in_struct::version_2_ConcreteFile
+        PASS [   0.535s] (10364/10368) lance-file writer::writer_tests::tests::test_v2_3_pcodec_round_trip::case_4_wide_f64
+        PASS [   0.527s] (10365/10368) lance-file writer::writer_tests::tests::test_v2_3_pcodec_routing::case_2_mostly_null_wide_rows
+        PASS [   0.777s] (10366/10368) lance-file writer::writer_tests::tests::test_v2_3_large_nullable_page_keeps_integer_bitpacking
+        PASS [   4.629s] (10367/10368) lance-file reader::single_get::tests::test_near_cap_65536_colocated_footer_and_page_count
+        PASS [   0.914s] (10368/10368) lance-file writer::writer_tests::tests::test_v2_3_large_nullable_fsl_dirty_nulls_keep_shifted_bitpacking
+────────────
+     Summary [  41.136s] 10368 tests run: 10367 passed, 1 failed, 4 skipped
+        FAIL [   0.029s] ( 9599/10368) lance-file reader::tests::test_read_batches_page_reads_into_one_request
+error: test run failed
+
+real	2m50.310s
+user	9m19.667s
+sys	1m47.121s

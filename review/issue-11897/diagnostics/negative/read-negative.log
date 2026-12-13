@@ -1,0 +1,83 @@
+   Compiling syn v3.0.3
+   Compiling arrow-schema v59.3.3
+   Compiling arrow-data v59.3.3
+   Compiling futures-channel v0.3.32
+   Compiling smallvec v1.16.6
+   Compiling slab v0.4.12
+   Compiling futures-util v0.3.32
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.1
+   Compiling serde v1.0.229
+   Compiling chrono v0.4.45
+   Compiling arrow-array v59.3.3
+   Compiling icu_normalizer v2.2.0
+   Compiling parking_lot_core v0.9.12
+   Compiling futures-executor v0.3.32
+   Compiling nix v0.31.4
+   Compiling futures v0.3.32
+   Compiling arrow-select v59.3.3
+   Compiling arrow-row v59.3.3
+   Compiling arrow-ord v59.3.3
+   Compiling arrow-cast v59.3.3
+   Compiling arrow-ipc v59.3.3
+   Compiling parking_lot v0.12.5
+   Compiling idna_adapter v1.2.2
+   Compiling lance-jsonb v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-jsonb)
+   Compiling form_urlencoded v1.2.3
+   Compiling idna v1.1.0
+   Compiling indexmap v2.14.0
+   Compiling url v2.5.9
+   Compiling arrow-json v59.3.3
+   Compiling arrow-csv v59.3.3
+   Compiling ciborium v0.2.2
+   Compiling lance-arrow v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-arrow)
+   Compiling arrow-string v59.3.3
+   Compiling arrow-arith v59.3.3
+   Compiling tinytemplate v1.2.1
+   Compiling uuid v1.29.3
+   Compiling async-trait v0.1.92
+   Compiling pin-project-internal v1.2.0
+   Compiling object_store v0.14.2
+   Compiling pin-project v1.2.0
+   Compiling criterion v0.8.2
+   Compiling quick_cache v0.6.24
+   Compiling moka v0.12.16
+   Compiling arrow v59.3.3
+   Compiling tokio-util v0.7.20
+   Compiling lance-datagen v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-datagen)
+   Compiling lance-core v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-core)
+   Compiling rstest v0.26.1
+   Compiling lance-testing v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-testing)
+   Compiling fsst v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/compression/fsst)
+   Compiling hyperloglogplus v0.4.1
+   Compiling lance-encoding v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/negative/rust/lance-encoding)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 1m 16s
+────────────
+ Nextest run ID 633fcb26-3083-4f26-98b6-1df1f048e1d2 with nextest profile: default
+    Starting 1 test across 1 binary (9114 tests skipped)
+        FAIL [   0.018s] (1/1) lance-encoding encodings::logical::primitive::miniblock_decode::sharding_negative::test_miniblock_loads_follow_demand
+  stdout ───
+
+    running 1 test
+    test encodings::logical::primitive::miniblock_decode::sharding_negative::test_miniblock_loads_follow_demand ... FAILED
+
+    failures:
+
+    failures:
+        encodings::logical::primitive::miniblock_decode::sharding_negative::test_miniblock_loads_follow_demand
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9114 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'encodings::logical::primitive::miniblock_decode::sharding_negative::test_miniblock_loads_follow_demand' (61594277) panicked at rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs:7258:9:
+    assertion `left == right` failed
+      left: 1
+     right: 3
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.026s] 1 test run: 0 passed, 1 failed, 9114 skipped
+        FAIL [   0.018s] (1/1) lance-encoding encodings::logical::primitive::miniblock_decode::sharding_negative::test_miniblock_loads_follow_demand
+error: test run failed
+nice -n 8 cargo nextest run --cargo-profile ci -p lance-encoding --lib     108.23s user 7.95s system 146% cpu 1:19.39 total

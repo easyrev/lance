@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( bash linux.sh prepare && bash linux.sh build base write read && bash linux.sh matrix pilot 0 pilot ); date -u +%FT%TZ

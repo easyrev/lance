@@ -1,0 +1,93 @@
+2026-12-13T07:50:06Z
+e9f1700ea871a0686a490b3782d8f1d4cae244b03eb3d4ed63aa37652a3be4e1  /private/tmp/lance-wide.KGL4jzxk/bench/list_depth.rs
+573d4d39e64e48b90ee0851126ba9887534c340f5e12e6e4829e91c620b179b9  /private/tmp/lance-wide.KGL4jzxk/bench/list_depth.sh
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  $HOME/.t3/scratch/2026-12-12-issue-a-s-2024-vllm-34a9dc8f/lance-11897-implementation/patches/read.patch
+ rust/lance-file/src/reader.rs | 117 ++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 117 insertions(+)
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+163e899ba9d0167035574ce9000d3a355d3c444e3ce82c670c29b966921c7c49  rust/lance-file/src/reader.rs
+1b41c8d84e2bdd484544b8d279f61d1a59b238a09e3418fce8a9814ffc76ca25  rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+cargo nextest run --cargo-profile ci --locked -p lance-file --lib --test-threads 1 --no-fail-fast --success-output final -E test\(test_list_depth_real_threshold\) 
+    DEPTH_LAYOUT V2_1 false 1 139169744 false
+    LIST_DEPTH V2_1 false all 263 24 11 139744304
+    LIST_DEPTH V2_1 false ranges 225 14 12 125557824
+    LIST_DEPTH V2_1 false full_batch 263 2 9 139169744
+    LIST_DEPTH V2_1 false one 13 13 4 44684184
+    LIST_DEPTH V2_1 false first 3 1 9 139169744
+    DEPTH_LAYOUT V2_2 false 1 131770848 false
+    LIST_DEPTH V2_2 false all 263 24 10 132409248
+    LIST_DEPTH V2_2 false ranges 225 14 12 118882392
+    LIST_DEPTH V2_2 false full_batch 263 2 8 131770848
+    LIST_DEPTH V2_2 false one 13 13 4 42306728
+    LIST_DEPTH V2_2 false first 3 1 8 131770848
+    DEPTH_LAYOUT V2_3 false 1 131515472 false
+    LIST_DEPTH V2_3 false all 263 24 10 131644531
+    LIST_DEPTH V2_3 false ranges 225 14 12 118652000
+    LIST_DEPTH V2_3 false full_batch 263 2 8 131515472
+    LIST_DEPTH V2_3 false one 13 13 4 42224736
+    LIST_DEPTH V2_3 false first 3 1 8 131515472
+    DEPTH_LAYOUT V2_1 true 835 324944 false
+    LIST_DEPTH V2_1 true all 2603 237 847 86028694
+    LIST_DEPTH V2_1 true ranges 2565 151 18 84467704
+    LIST_DEPTH V2_1 true full_batch 2603 6 11 85668248
+    LIST_DEPTH V2_1 true one 13 13 2 463480
+    LIST_DEPTH V2_1 true first 3 1 11 85668248
+    DEPTH_LAYOUT V2_2 true 835 301760 false
+    LIST_DEPTH V2_2 true all 2603 237 846 77806756
+    LIST_DEPTH V2_2 true ranges 2565 151 17 76324280
+    LIST_DEPTH V2_2 true full_batch 2603 6 10 77408552
+    LIST_DEPTH V2_2 true one 13 13 2 415528
+    LIST_DEPTH V2_2 true first 3 1 10 77408552
+    DEPTH_LAYOUT V2_3 true 835 300672 false
+    LIST_DEPTH V2_3 true all 2603 237 11 76888248
+    LIST_DEPTH V2_3 true ranges 2565 151 17 75635992
+    LIST_DEPTH V2_3 true full_batch 2603 6 10 76709200
+    LIST_DEPTH V2_3 true one 13 13 2 412352
+    LIST_DEPTH V2_3 true first 3 1 10 76709200
+2026-12-13T07:51:13Z
+ .../src/encodings/logical/primitive.rs             |  18 +---
+ .../src/encodings/logical/primitive/field.rs       |   3 +
+ .../encodings/logical/primitive/fullzip_decode.rs  |   3 +-
+ rust/lance-file/src/reader.rs                      | 117 +++++++++++++++++++++
+ 4 files changed, 125 insertions(+), 16 deletions(-)
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+163e899ba9d0167035574ce9000d3a355d3c444e3ce82c670c29b966921c7c49  rust/lance-file/src/reader.rs
+e0b50e3b82700ca87eed6304b45c8be9885f8625bb4f5ea9f129981758ced4a7  rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+cargo nextest run --cargo-profile ci --locked -p lance-file --lib --test-threads 1 --no-fail-fast --success-output final -E test\(test_list_depth_real_threshold\) 
+    DEPTH_LAYOUT V2_1 false 1 139169744 false
+    LIST_DEPTH V2_1 false all 263 24 12 139744304
+    LIST_DEPTH V2_1 false ranges 225 14 15 125557824
+    LIST_DEPTH V2_1 false full_batch 263 2 10 139169744
+    LIST_DEPTH V2_1 false one 13 13 6 44684184
+    LIST_DEPTH V2_1 false first 3 1 2 33537120
+    DEPTH_LAYOUT V2_2 false 1 131770848 false
+    LIST_DEPTH V2_2 false all 263 24 11 132409248
+    LIST_DEPTH V2_2 false ranges 225 14 15 118882392
+    LIST_DEPTH V2_2 false full_batch 263 2 9 131770848
+    LIST_DEPTH V2_2 false one 13 13 6 42306728
+    LIST_DEPTH V2_2 false first 3 1 2 33051080
+    DEPTH_LAYOUT V2_3 false 1 131515472 false
+    LIST_DEPTH V2_3 false all 263 24 11 131644531
+    LIST_DEPTH V2_3 false ranges 225 14 15 118652000
+    LIST_DEPTH V2_3 false full_batch 263 2 9 131515472
+    LIST_DEPTH V2_3 false one 13 13 6 42224736
+    LIST_DEPTH V2_3 false first 3 1 2 33506184
+    DEPTH_LAYOUT V2_1 true 835 324944 false
+    LIST_DEPTH V2_1 true all 2603 237 847 86028694
+    LIST_DEPTH V2_1 true ranges 2565 151 18 84467704
+    LIST_DEPTH V2_1 true full_batch 2603 6 11 85668248
+    LIST_DEPTH V2_1 true one 13 13 2 463480
+    LIST_DEPTH V2_1 true first 3 1 11 85668248
+    DEPTH_LAYOUT V2_2 true 835 301760 false
+    LIST_DEPTH V2_2 true all 2603 237 846 77806756
+    LIST_DEPTH V2_2 true ranges 2565 151 17 76324280
+    LIST_DEPTH V2_2 true full_batch 2603 6 10 77408552
+    LIST_DEPTH V2_2 true one 13 13 2 415528
+    LIST_DEPTH V2_2 true first 3 1 10 77408552
+    DEPTH_LAYOUT V2_3 true 835 300672 false
+    LIST_DEPTH V2_3 true all 2603 237 11 76888248
+    LIST_DEPTH V2_3 true ranges 2565 151 17 75635992
+    LIST_DEPTH V2_3 true full_batch 2603 6 10 76709200
+    LIST_DEPTH V2_3 true one 13 13 2 412352
+    LIST_DEPTH V2_3 true first 3 1 10 76709200
+2026-12-13T07:52:21Z

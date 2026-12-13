@@ -1,0 +1,272 @@
+   Compiling lance-jsonb v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-jsonb)
+   Compiling fsst v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/compression/fsst)
+   Compiling lance-datagen v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-datagen)
+   Compiling lance-linalg v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-linalg)
+   Compiling lance-tokenizer v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-tokenizer)
+warning: lance-linalg@16.0.0-beta.15: fp16kernels feature is not enabled, skipping build of fp16 kernels
+warning: lance-linalg@16.0.0-beta.15: fp16kernels feature is not enabled, skipping build of bf16 kernels
+   Compiling lance-test-macros v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-test-macros)
+   Compiling lance-arrow v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-arrow)
+   Compiling lance-core v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-core)
+   Compiling lance-testing v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-testing)
+   Compiling lance-namespace v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-namespace)
+   Compiling lance-select v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-select)
+   Compiling lance-encoding v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-encoding)
+   Compiling lance-io v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-io)
+   Compiling lance-datafusion-exec v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-datafusion-exec)
+   Compiling lance-index-core v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-index-core)
+   Compiling lance-index-utils v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-index-utils)
+   Compiling lance-datafusion v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-datafusion)
+   Compiling lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-file)
+   Compiling lance-table v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-table)
+   Compiling lance-table-runtime v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-table-runtime)
+   Compiling lance-index v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance-index)
+   Compiling lance v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/leaf-ci/combine/both/rust/lance)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `lance` (test "scan_scheduler_deadlock") generated 1 warning
+warning: variable does not need to be mutable
+    --> rust/lance/src/index/optimize/consolidate/tests.rs:1404:9
+     |
+1404 |     let mut columns: Vec<(Field, Arc<dyn Array>)> = vec![
+     |         ----^^^^^^^
+     |         |
+     |         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `lance` (lib test) generated 2 warnings (1 duplicate) (run `cargo fix --lib -p lance --tests` to apply 1 suggestion)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 7m 05s
+────────────
+ Nextest run ID 618ea43b-86e1-4232-8ec0-7aba2f0566b8 with nextest profile: default
+    Starting 222 tests across 2 binaries (14896 tests skipped)
+        PASS [   0.117s] (  1/222) lance dataset::tests::dataset_read_budget::caller_decoded_width_sizes_first_reservation::case_2_row_stream
+        PASS [   0.119s] (  2/222) lance dataset::tests::dataset_read_budget::caller_decoded_width_sizes_first_reservation::case_1_scanner
+        PASS [   0.131s] (  3/222) lance dataset::tests::dataset_read_budget::decoded_width_follows_physical_children_across_a_rename
+        PASS [   0.052s] (  4/222) lance dataset::tests::dataset_read_budget::decoded_width_requires_a_complete_file_and_survives_append
+        PASS [   0.236s] (  5/222) lance dataset::tests::dataset_read_budget::test_bitmap_range_loads_reserve_the_budget
+        PASS [   0.255s] (  6/222) lance dataset::tests::dataset_read_budget::test_btree_pages_below_ram_are_not_read_again
+        PASS [   0.261s] (  7/222) lance dataset::tests::dataset_read_budget::test_budgeted_compaction::limit_1_1
+        PASS [   0.180s] (  8/222) lance dataset::tests::dataset_read_budget::test_budgeted_compaction::limit_2_4_1024_1024
+        PASS [   0.141s] (  9/222) lance dataset::tests::dataset_read_budget::test_budgeted_partitions_never_wait_for_each_other
+        PASS [   0.101s] ( 10/222) lance dataset::tests::dataset_read_budget::test_budgeted_partitions_outlive_their_plan
+        PASS [   0.289s] ( 11/222) lance dataset::tests::dataset_read_budget::test_budgeted_index_reads
+        PASS [   0.253s] ( 12/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_1_LanceFileVersion__V2_0::shape_01_Shape__Int
+        PASS [   0.214s] ( 13/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_1_LanceFileVersion__V2_0::shape_02_Shape__Utf8
+        PASS [   0.379s] ( 14/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_1_LanceFileVersion__V2_0::shape_03_Shape__VarBinary
+        PASS [   0.413s] ( 15/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_1_LanceFileVersion__V2_0::shape_04_Shape__FixedBinary
+        PASS [   0.166s] ( 16/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_1_LanceFileVersion__V2_0::shape_07_Shape__Struct
+        PASS [   0.364s] ( 17/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_1_LanceFileVersion__V2_0::shape_06_Shape__Vector
+        PASS [   0.778s] ( 18/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_1_LanceFileVersion__V2_0::shape_05_Shape__ListOfBinary
+        PASS [   0.189s] ( 19/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_1_LanceFileVersion__V2_0::shape_10_Shape__AllNull
+        PASS [   0.488s] ( 20/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_1_LanceFileVersion__V2_0::shape_09_Shape__LowCardinality
+        PASS [   0.232s] ( 21/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_2_LanceFileVersion__V2_1::shape_01_Shape__Int
+        PASS [   0.419s] ( 22/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_2_LanceFileVersion__V2_1::shape_02_Shape__Utf8
+        PASS [   0.290s] ( 23/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_2_LanceFileVersion__V2_1::shape_03_Shape__VarBinary
+        PASS [   0.970s] ( 24/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_1_LanceFileVersion__V2_0::shape_08_Shape__LargeBinary
+        PASS [   0.407s] ( 25/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_2_LanceFileVersion__V2_1::shape_04_Shape__FixedBinary
+        PASS [   0.424s] ( 26/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_2_LanceFileVersion__V2_1::shape_06_Shape__Vector
+        PASS [   0.293s] ( 27/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_2_LanceFileVersion__V2_1::shape_07_Shape__Struct
+        PASS [   0.737s] ( 28/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_2_LanceFileVersion__V2_1::shape_05_Shape__ListOfBinary
+        PASS [   0.165s] ( 29/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_2_LanceFileVersion__V2_1::shape_10_Shape__AllNull
+        PASS [   0.372s] ( 30/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_2_LanceFileVersion__V2_1::shape_09_Shape__LowCardinality
+        PASS [   0.229s] ( 31/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_3_LanceFileVersion__V2_2::shape_01_Shape__Int
+        PASS [   0.912s] ( 32/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_2_LanceFileVersion__V2_1::shape_08_Shape__LargeBinary
+        PASS [   0.311s] ( 33/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_3_LanceFileVersion__V2_2::shape_03_Shape__VarBinary
+        PASS [   0.450s] ( 34/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_3_LanceFileVersion__V2_2::shape_02_Shape__Utf8
+        PASS [   0.479s] ( 35/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_3_LanceFileVersion__V2_2::shape_04_Shape__FixedBinary
+        PASS [   0.445s] ( 36/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_3_LanceFileVersion__V2_2::shape_06_Shape__Vector
+        PASS [   0.292s] ( 37/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_3_LanceFileVersion__V2_2::shape_07_Shape__Struct
+        PASS [   0.774s] ( 38/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_3_LanceFileVersion__V2_2::shape_05_Shape__ListOfBinary
+        PASS [   0.154s] ( 39/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_3_LanceFileVersion__V2_2::shape_10_Shape__AllNull
+        PASS [   0.402s] ( 40/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_3_LanceFileVersion__V2_2::shape_09_Shape__LowCardinality
+        PASS [   0.198s] ( 41/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_4_LanceFileVersion__V2_3::shape_01_Shape__Int
+        PASS [   0.309s] ( 42/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_4_LanceFileVersion__V2_3::shape_03_Shape__VarBinary
+        PASS [   0.951s] ( 43/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_3_LanceFileVersion__V2_2::shape_08_Shape__LargeBinary
+        PASS [   0.539s] ( 44/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_4_LanceFileVersion__V2_3::shape_02_Shape__Utf8
+        PASS [   0.409s] ( 45/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_4_LanceFileVersion__V2_3::shape_04_Shape__FixedBinary
+        PASS [   0.384s] ( 46/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_4_LanceFileVersion__V2_3::shape_06_Shape__Vector
+        PASS [   0.683s] ( 47/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_4_LanceFileVersion__V2_3::shape_05_Shape__ListOfBinary
+        PASS [   0.380s] ( 48/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_4_LanceFileVersion__V2_3::shape_07_Shape__Struct
+        PASS [   0.175s] ( 49/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_4_LanceFileVersion__V2_3::shape_10_Shape__AllNull
+        PASS [   0.393s] ( 50/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_4_LanceFileVersion__V2_3::shape_09_Shape__LowCardinality
+        PASS [   0.927s] ( 51/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_match_unbudgeted::version_4_LanceFileVersion__V2_3::shape_08_Shape__LargeBinary
+        PASS [   0.439s] ( 52/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_of_any_batch_size::batch_size_2_1024
+        PASS [   0.446s] ( 53/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_of_any_batch_size::batch_size_3_65536
+        PASS [   0.381s] ( 54/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_of_extreme_layouts::case_1_tiny_pages
+        PASS [   0.829s] ( 55/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_of_evolved_datasets
+        PASS [   0.332s] ( 56/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_of_extreme_layouts::case_2_huge_pages
+        PASS [   1.733s] ( 57/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_of_any_batch_size::batch_size_1_3
+        PASS [   0.105s] ( 58/222) lance dataset::tests::dataset_read_budget::test_cancelled_budgeted_reads_release::shape_1_Shape__FixedBinary
+        PASS [   0.264s] ( 59/222) lance dataset::tests::dataset_read_budget::test_budgeted_search_with_planned_reads_reserves_each_partition
+        PASS [   0.154s] ( 60/222) lance dataset::tests::dataset_read_budget::test_cancelled_budgeted_reads_release::shape_2_Shape__LargeBinary
+        PASS [   0.109s] ( 61/222) lance dataset::tests::dataset_read_budget::test_cancelled_compaction_stops_waiting
+        PASS [   0.332s] ( 62/222) lance dataset::tests::dataset_read_budget::test_concurrent_index_searches_under_a_tiny_budget_finish::planned_1_false
+        PASS [   0.448s] ( 63/222) lance dataset::tests::dataset_read_budget::test_compressible_wide_probe_cap_filtered_and_lance_scan
+        PASS [   1.206s] ( 64/222) lance dataset::tests::dataset_read_budget::test_budgeted_reads_of_extreme_layouts::case_3_many_fragments
+        PASS [   0.189s] ( 65/222) lance dataset::tests::dataset_read_budget::test_deleted_rows_do_not_shrink_every_unit
+        PASS [   0.058s] ( 66/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_01_Shape__Int::max_page_bytes_1_None
+        PASS [   0.266s] ( 67/222) lance dataset::tests::dataset_read_budget::test_concurrent_index_searches_under_a_tiny_budget_finish::planned_2_true
+        PASS [   0.062s] ( 68/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_01_Shape__Int::max_page_bytes_2_Some_64_1024_
+        PASS [   0.064s] ( 69/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_02_Shape__Utf8::max_page_bytes_1_None
+        PASS [   0.074s] ( 70/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_02_Shape__Utf8::max_page_bytes_2_Some_64_1024_
+        PASS [   0.081s] ( 71/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_03_Shape__VarBinary::max_page_bytes_1_None
+        PASS [   0.082s] ( 72/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_03_Shape__VarBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.090s] ( 73/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_04_Shape__FixedBinary::max_page_bytes_1_None
+        PASS [   0.082s] ( 74/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_04_Shape__FixedBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.130s] ( 75/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_05_Shape__ListOfBinary::max_page_bytes_1_None
+        PASS [   0.105s] ( 76/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_06_Shape__Vector::max_page_bytes_1_None
+        PASS [   0.149s] ( 77/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_05_Shape__ListOfBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.058s] ( 78/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_07_Shape__Struct::max_page_bytes_1_None
+        PASS [   0.078s] ( 79/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_06_Shape__Vector::max_page_bytes_2_Some_64_1024_
+        PASS [   0.055s] ( 80/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_07_Shape__Struct::max_page_bytes_2_Some_64_1024_
+        PASS [   0.161s] ( 81/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_09_Shape__LowCardinality::max_page_bytes_1_None
+        PASS [   0.235s] ( 82/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_08_Shape__LargeBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.269s] ( 83/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_08_Shape__LargeBinary::max_page_bytes_1_None
+        PASS [   0.061s] ( 84/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_10_Shape__AllNull::max_page_bytes_1_None
+        PASS [   0.113s] ( 85/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_09_Shape__LowCardinality::max_page_bytes_2_Some_64_1024_
+        PASS [   0.056s] ( 86/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_1_LanceFileVersion__V2_0::shape_10_Shape__AllNull::max_page_bytes_2_Some_64_1024_
+        PASS [   0.042s] ( 87/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_01_Shape__Int::max_page_bytes_1_None
+        PASS [   0.043s] ( 88/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_01_Shape__Int::max_page_bytes_2_Some_64_1024_
+        PASS [   0.103s] ( 89/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_02_Shape__Utf8::max_page_bytes_1_None
+        PASS [   0.096s] ( 90/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_03_Shape__VarBinary::max_page_bytes_1_None
+        PASS [   0.102s] ( 91/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_02_Shape__Utf8::max_page_bytes_2_Some_64_1024_
+        PASS [   0.097s] ( 92/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_03_Shape__VarBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.097s] ( 93/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_04_Shape__FixedBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.098s] ( 94/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_04_Shape__FixedBinary::max_page_bytes_1_None
+        PASS [   0.075s] ( 95/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_06_Shape__Vector::max_page_bytes_1_None
+        PASS [   0.148s] ( 96/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_05_Shape__ListOfBinary::max_page_bytes_1_None
+        PASS [   0.074s] ( 97/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_06_Shape__Vector::max_page_bytes_2_Some_64_1024_
+        PASS [   0.150s] ( 98/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_05_Shape__ListOfBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.065s] ( 99/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_07_Shape__Struct::max_page_bytes_1_None
+        PASS [   0.068s] (100/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_07_Shape__Struct::max_page_bytes_2_Some_64_1024_
+        PASS [   0.056s] (101/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_09_Shape__LowCardinality::max_page_bytes_1_None
+        PASS [   0.083s] (102/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_09_Shape__LowCardinality::max_page_bytes_2_Some_64_1024_
+        PASS [   0.217s] (103/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_08_Shape__LargeBinary::max_page_bytes_1_None
+        PASS [   0.218s] (104/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_08_Shape__LargeBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.060s] (105/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_10_Shape__AllNull::max_page_bytes_1_None
+        PASS [   0.053s] (106/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_2_LanceFileVersion__V2_1::shape_10_Shape__AllNull::max_page_bytes_2_Some_64_1024_
+        PASS [   0.064s] (107/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_01_Shape__Int::max_page_bytes_1_None
+        PASS [   0.063s] (108/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_01_Shape__Int::max_page_bytes_2_Some_64_1024_
+        PASS [   0.120s] (109/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_02_Shape__Utf8::max_page_bytes_1_None
+        PASS [   0.096s] (110/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_03_Shape__VarBinary::max_page_bytes_1_None
+        PASS [   0.104s] (111/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_02_Shape__Utf8::max_page_bytes_2_Some_64_1024_
+        PASS [   0.094s] (112/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_03_Shape__VarBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.098s] (113/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_04_Shape__FixedBinary::max_page_bytes_1_None
+        PASS [   0.098s] (114/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_04_Shape__FixedBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.076s] (115/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_06_Shape__Vector::max_page_bytes_1_None
+        PASS [   0.154s] (116/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_05_Shape__ListOfBinary::max_page_bytes_1_None
+        PASS [   0.157s] (117/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_05_Shape__ListOfBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.079s] (118/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_06_Shape__Vector::max_page_bytes_2_Some_64_1024_
+        PASS [   0.072s] (119/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_07_Shape__Struct::max_page_bytes_1_None
+        PASS [   0.071s] (120/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_07_Shape__Struct::max_page_bytes_2_Some_64_1024_
+        PASS [   0.062s] (121/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_09_Shape__LowCardinality::max_page_bytes_1_None
+        PASS [   0.099s] (122/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_09_Shape__LowCardinality::max_page_bytes_2_Some_64_1024_
+        PASS [   0.240s] (123/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_08_Shape__LargeBinary::max_page_bytes_1_None
+        PASS [   0.259s] (124/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_08_Shape__LargeBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.062s] (125/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_10_Shape__AllNull::max_page_bytes_1_None
+        PASS [   0.048s] (126/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_3_LanceFileVersion__V2_2::shape_10_Shape__AllNull::max_page_bytes_2_Some_64_1024_
+        PASS [   0.067s] (127/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_01_Shape__Int::max_page_bytes_1_None
+        PASS [   0.064s] (128/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_01_Shape__Int::max_page_bytes_2_Some_64_1024_
+        PASS [   0.128s] (129/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_02_Shape__Utf8::max_page_bytes_1_None
+        PASS [   0.099s] (130/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_03_Shape__VarBinary::max_page_bytes_1_None
+        PASS [   0.108s] (131/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_02_Shape__Utf8::max_page_bytes_2_Some_64_1024_
+        PASS [   0.099s] (132/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_03_Shape__VarBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.103s] (133/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_04_Shape__FixedBinary::max_page_bytes_1_None
+        PASS [   0.097s] (134/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_04_Shape__FixedBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.080s] (135/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_06_Shape__Vector::max_page_bytes_1_None
+        PASS [   0.156s] (136/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_05_Shape__ListOfBinary::max_page_bytes_1_None
+        PASS [   0.155s] (137/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_05_Shape__ListOfBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.083s] (138/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_06_Shape__Vector::max_page_bytes_2_Some_64_1024_
+        PASS [   0.072s] (139/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_07_Shape__Struct::max_page_bytes_1_None
+        PASS [   0.073s] (140/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_07_Shape__Struct::max_page_bytes_2_Some_64_1024_
+        PASS [   0.064s] (141/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_09_Shape__LowCardinality::max_page_bytes_1_None
+        PASS [   0.092s] (142/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_09_Shape__LowCardinality::max_page_bytes_2_Some_64_1024_
+        PASS [   0.253s] (143/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_08_Shape__LargeBinary::max_page_bytes_1_None
+        PASS [   0.254s] (144/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_08_Shape__LargeBinary::max_page_bytes_2_Some_64_1024_
+        PASS [   0.066s] (145/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_10_Shape__AllNull::max_page_bytes_1_None
+        PASS [   0.057s] (146/222) lance dataset::tests::dataset_read_budget::test_estimate_covers_bytes_read::version_4_LanceFileVersion__V2_3::shape_10_Shape__AllNull::max_page_bytes_2_Some_64_1024_
+        PASS [   0.085s] (147/222) lance dataset::tests::dataset_read_budget::test_every_read_path_is_budgeted::case_2_filtered_scan
+        PASS [   0.065s] (148/222) lance dataset::tests::dataset_read_budget::test_every_read_path_is_budgeted::case_3_limited_scan
+        PASS [   0.109s] (149/222) lance dataset::tests::dataset_read_budget::test_every_read_path_is_budgeted::case_1_scan
+        PASS [   0.071s] (150/222) lance dataset::tests::dataset_read_budget::test_every_read_path_is_budgeted::case_4_take
+        PASS [   0.104s] (151/222) lance dataset::tests::dataset_read_budget::test_every_read_path_is_budgeted::case_5_fragment_scan
+        PASS [   0.095s] (152/222) lance dataset::tests::dataset_read_budget::test_every_read_path_is_budgeted::case_6_take_exec
+        PASS [   0.082s] (153/222) lance dataset::tests::dataset_read_budget::test_every_read_path_is_budgeted::case_7_partitions
+        PASS [   0.082s] (154/222) lance dataset::tests::dataset_read_budget::test_failed_budgeted_reads_release
+        PASS [   0.216s] (155/222) lance dataset::tests::dataset_read_budget::test_index_load_waits_for_the_budget::case_1_vector
+        PASS [   0.241s] (156/222) lance dataset::tests::dataset_read_budget::test_index_load_waits_for_the_budget::case_2_ordered
+        PASS [   0.284s] (157/222) lance dataset::tests::dataset_read_budget::test_index_load_waits_for_the_budget::case_3_all_ids
+        PASS [   0.288s] (158/222) lance dataset::tests::dataset_read_budget::test_index_load_waits_for_the_budget::case_4_prefiltered
+        PASS [   0.277s] (159/222) lance dataset::tests::dataset_read_budget::test_index_loads_reserve_the_budget::case_1_vector
+        PASS [   0.224s] (160/222) lance dataset::tests::dataset_read_budget::test_index_loads_reserve_the_budget::case_2_btree
+        PASS [   0.039s] (161/222) lance dataset::tests::dataset_read_budget::test_limit_replaces_the_default_io_buffer
+        PASS [   0.243s] (162/222) lance dataset::tests::dataset_read_budget::test_index_search_reserves_reads_from_below_ram::search_1_IndexSearch__Vector
+        PASS [   0.221s] (163/222) lance dataset::tests::dataset_read_budget::test_index_search_reserves_reads_from_below_ram::search_2_IndexSearch__BTree
+        PASS [   0.242s] (164/222) lance dataset::tests::dataset_read_budget::test_paused_scan_does_not_block_other_reads::case_2_take_beside_the_overdraft
+        PASS [   0.405s] (165/222) lance dataset::tests::dataset_read_budget::test_paused_scan_does_not_block_other_reads::case_1_reads_that_fit
+        PASS [   0.316s] (166/222) lance dataset::tests::dataset_read_budget::test_pooled_vector_search_waits_for_the_budget
+        PASS [   0.349s] (167/222) lance dataset::tests::dataset_read_budget::test_rabit_partition_loads_wait_for_the_budget::path_1_RabitPath__Direct
+        PASS [   0.453s] (168/222) lance dataset::tests::dataset_read_budget::test_rabit_partition_loads_wait_for_the_budget::path_2_RabitPath__CodeOnly
+        PASS [   0.381s] (169/222) lance dataset::tests::dataset_read_budget::test_rabit_partition_loads_wait_for_the_budget::path_3_RabitPath__Planes
+        PASS [   0.391s] (170/222) lance dataset::tests::dataset_read_budget::test_read_budget_blob_v2_payloads::case_2_units_wait
+        PASS [   0.438s] (171/222) lance dataset::tests::dataset_read_budget::test_read_budget_blob_v2_payloads::case_3_units_fit
+        PASS [   2.131s] (172/222) lance dataset::tests::dataset_read_budget::test_many_concurrent_budgeted_reads
+        PASS [   1.009s] (173/222) lance dataset::tests::dataset_read_budget::test_read_budget_blob_v2_payloads::case_1_every_unit_overdraws
+        PASS [   0.121s] (174/222) lance dataset::tests::dataset_read_budget::test_read_budget_take_blob_payloads_wait
+        PASS [   0.057s] (175/222) lance dataset::tests::dataset_read_budget::test_row_stream_charges_repeated_keys
+        PASS [   0.056s] (176/222) lance dataset::tests::dataset_read_budget::test_row_stream_dense_to_sparse_miniblock_iterative_split::case_1_physical_ids
+        PASS [   0.096s] (177/222) lance dataset::tests::dataset_read_budget::test_row_stream_chunked_gather_lazy_poll_boundary
+        PASS [   0.184s] (178/222) lance dataset::tests::dataset_read_budget::test_resident_partition_does_not_wait_for_the_budget
+        PASS [   0.044s] (179/222) lance dataset::tests::dataset_read_budget::test_row_stream_dense_to_sparse_miniblock_iterative_split::case_2_stable_row_ids
+        PASS [   0.153s] (180/222) lance dataset::tests::dataset_read_budget::test_row_stream_list_growth_doubling_and_map_take_capacity_bounded
+        PASS [   0.148s] (181/222) lance dataset::tests::dataset_read_budget::test_row_stream_nested_list_and_list_of_empty_binary_capacity_bounded
+        PASS [   0.182s] (182/222) lance dataset::tests::dataset_read_budget::test_row_stream_probe_cap_on_later_compressed_fragment
+        PASS [   0.113s] (183/222) lance dataset::tests::dataset_read_budget::test_row_stream_probe_lifecycle_stale_cancel_and_error
+        PASS [   0.128s] (184/222) lance dataset::tests::dataset_read_budget::test_row_stream_repeated_wide_key_chunked_gather_bounds::case_1_ordered
+        PASS [   0.139s] (185/222) lance dataset::tests::dataset_read_budget::test_row_stream_repeated_wide_key_chunked_gather_bounds::case_2_unordered
+        PASS [   0.302s] (186/222) lance dataset::tests::dataset_read_budget::test_row_stream_skewed_list_take_capacity_bounded
+        PASS [   0.230s] (187/222) lance dataset::tests::dataset_read_budget::test_row_stream_wide_column_adaptive_batching_and_order
+        PASS [   0.019s] (188/222) lance dataset::tests::dataset_read_budget::test_sessions_share_a_budget
+        PASS [   0.032s] (189/222) lance dataset::tests::dataset_read_budget::test_take_respects_session_read_budget_for_fullzip_prefetch::case_1_no_read_budget
+        PASS [   0.030s] (190/222) lance dataset::tests::dataset_read_budget::test_take_respects_session_read_budget_for_fullzip_prefetch::case_2_session_read_budget
+        PASS [   0.605s] (191/222) lance dataset::tests::dataset_read_budget::test_row_stream_unordered_oversized_batches_single_overdraft
+        PASS [   0.096s] (192/222) lance dataset::tests::dataset_read_budget::test_text_index_loads_wait_for_the_budget::case_1_minhash_signatures
+        PASS [   0.090s] (193/222) lance dataset::tests::dataset_read_budget::test_text_index_loads_wait_for_the_budget::case_2_minhash_bands
+        PASS [   0.104s] (194/222) lance dataset::tests::dataset_read_budget::test_text_index_loads_wait_for_the_budget::case_3_phrase
+        PASS [   0.083s] (195/222) lance dataset::tests::dataset_read_budget::test_text_search_reserves_reads_from_below_ram::search_1_TextSearch__MinHashUnmatched
+        PASS [   0.092s] (196/222) lance dataset::tests::dataset_read_budget::test_text_search_reserves_reads_from_below_ram::search_2_TextSearch__Match
+        PASS [   0.911s] (197/222) lance dataset::tests::dataset_read_budget::test_row_stream_splits_large_input_batches
+        PASS [   0.231s] (198/222) lance dataset::tests::dataset_read_budget::test_unbinding_limit_adds_no_requests::shape_01_Shape__Int
+        PASS [   0.257s] (199/222) lance dataset::tests::dataset_read_budget::test_unbinding_limit_adds_no_requests::shape_03_Shape__VarBinary
+        PASS [   0.412s] (200/222) lance dataset::tests::dataset_read_budget::test_unbinding_limit_adds_no_requests::shape_02_Shape__Utf8
+        PASS [   0.306s] (201/222) lance dataset::tests::dataset_read_budget::test_unbinding_limit_adds_no_requests::shape_04_Shape__FixedBinary
+        PASS [   0.475s] (202/222) lance dataset::tests::dataset_read_budget::test_unbinding_limit_adds_no_requests::shape_05_Shape__ListOfBinary
+        PASS [   0.362s] (203/222) lance dataset::tests::dataset_read_budget::test_unbinding_limit_adds_no_requests::shape_06_Shape__Vector
+        PASS [   0.302s] (204/222) lance dataset::tests::dataset_read_budget::test_unbinding_limit_adds_no_requests::shape_07_Shape__Struct
+        PASS [   0.146s] (205/222) lance dataset::tests::dataset_read_budget::test_unbinding_limit_adds_no_requests::shape_10_Shape__AllNull
+        PASS [   0.376s] (206/222) lance dataset::tests::dataset_read_budget::test_unbinding_limit_adds_no_requests::shape_09_Shape__LowCardinality
+        PASS [   0.257s] (207/222) lance dataset::tests::dataset_read_budget::test_uncached_partitions_stay_charged_while_held::case_1_kept::rabit_1_false
+        PASS [   0.302s] (208/222) lance dataset::tests::dataset_read_budget::test_uncached_partitions_stay_charged_while_held::case_1_kept::rabit_2_true
+        PASS [   0.724s] (209/222) lance dataset::tests::dataset_read_budget::test_unbinding_limit_adds_no_requests::shape_08_Shape__LargeBinary
+        PASS [   0.313s] (210/222) lance dataset::tests::dataset_read_budget::test_uncached_partitions_stay_charged_while_held::case_2_refused::rabit_1_false
+        PASS [   0.289s] (211/222) lance dataset::tests::dataset_read_budget::test_uncached_partitions_stay_charged_while_held::case_2_refused::rabit_2_true
+        PASS [   0.409s] (212/222) lance dataset::tests::dataset_read_budget::test_uncached_partitions_stay_charged_while_held::case_3_not_written::rabit_1_false
+        PASS [   0.398s] (213/222) lance dataset::tests::dataset_read_budget::test_uncached_partitions_stay_charged_while_held::case_3_not_written::rabit_2_true
+        PASS [   0.270s] (214/222) lance dataset::tests::dataset_read_budget::test_uncached_partitions_stay_charged_while_held::case_4_kept_below_ram::rabit_1_false
+        PASS [   0.316s] (215/222) lance dataset::tests::dataset_read_budget::test_uncached_partitions_stay_charged_while_held::case_4_kept_below_ram::rabit_2_true
+        PASS [   0.323s] (216/222) lance dataset::tests::dataset_read_budget::test_vector_search_charges_both_limits
+        PASS [   0.229s] (217/222) lance dataset::tests::dataset_read_budget::warmed_decoded_width_still_probes_a_skewed_tail
+        PASS [   1.645s] (218/222) lance::scan_scheduler_deadlock test_compact_multi_file_fragments_with_tiny_io_buffer_does_not_deadlock::case_2_repack
+        PASS [   1.875s] (219/222) lance::scan_scheduler_deadlock test_compact_multi_file_fragments_with_tiny_io_buffer_does_not_deadlock::case_1_rewrite
+        PASS [   0.048s] (220/222) lance::scan_scheduler_deadlock test_v2_0_indirect_multi_file_scan_with_small_budget
+        PASS [   2.802s] (221/222) lance::scan_scheduler_deadlock test_compact_multi_file_fragments_with_two_wide_columns_does_not_deadlock::case_1_rewrite
+        PASS [   2.509s] (222/222) lance::scan_scheduler_deadlock test_compact_multi_file_fragments_with_two_wide_columns_does_not_deadlock::case_2_repack
+────────────
+     Summary [  22.278s] 222 tests run: 222 passed, 14896 skipped
+
+real	7m36.136s
+user	13m37.805s
+sys	1m18.744s

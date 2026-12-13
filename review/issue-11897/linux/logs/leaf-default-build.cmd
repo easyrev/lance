@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( cd leaf/defaults && bash linux.sh build read && sha256sum -c logs/base.sha256 && sha256sum -c logs/write.sha256 && sha256sum -c logs/read.sha256 ); date -u +%FT%TZ

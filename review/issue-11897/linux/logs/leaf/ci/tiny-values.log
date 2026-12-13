@@ -1,0 +1,51 @@
+   Compiling lance-file v16.0.0-beta.15 (/data/workspaces/wide/leaf/leaf-tiny-tree/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 22.26s
+────────────
+ Nextest run ID 680a3a3d-781d-4f96-a6a2-41a48706d54b with nextest profile: default
+    Starting 4 tests across 1 binary (1197 tests skipped)
+        PASS [   0.027s] (1/4) lance-file reader::tests::test_tiny_group_values_int32
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_tiny_group_values_int32 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 0.02s
+
+  stderr ───
+    VALUES int32 rows=100000 pages=10 calls=20
+
+        PASS [   0.054s] (2/4) lance-file reader::tests::test_tiny_group_values_utf8::case_1_small_budget
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_tiny_group_values_utf8::case_1_small_budget ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 0.05s
+
+  stderr ───
+    VALUES utf8 target=1048576 original_growth=false first_rows=128 capacity=613376
+
+        PASS [   0.062s] (3/4) lance-file reader::tests::test_tiny_group_values_utf8::case_3_large_budget
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_tiny_group_values_utf8::case_3_large_budget ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 0.05s
+
+  stderr ───
+    VALUES utf8 target=16777216 original_growth=true first_rows=1024 capacity=4909056
+
+        PASS [   0.087s] (4/4) lance-file reader::tests::test_tiny_group_values_utf8::case_2_medium_budget
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_tiny_group_values_utf8::case_2_medium_budget ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 0.08s
+
+  stderr ───
+    VALUES utf8 target=4194304 original_growth=true first_rows=256 capacity=1228800
+
+────────────
+     Summary [   0.088s] 4 tests run: 4 passed, 1197 skipped

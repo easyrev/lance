@@ -1,0 +1,33 @@
+   Compiling lance-jsonb v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-jsonb)
+   Compiling lance-derive v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-derive)
+   Compiling lance-bitpacking v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/compression/bitpacking)
+   Compiling fsst v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/compression/fsst)
+   Compiling lance-datagen v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-datagen)
+   Compiling lance-linalg v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-linalg)
+   Compiling lance-tokenizer v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-tokenizer)
+warning: lance-linalg@16.0.0-beta.15: fp16kernels feature is not enabled, skipping build of fp16 kernels
+warning: lance-linalg@16.0.0-beta.15: fp16kernels feature is not enabled, skipping build of bf16 kernels
+   Compiling lance-test-macros v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-test-macros)
+   Compiling lance-arrow v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-arrow)
+   Compiling lance-core v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-core)
+   Compiling lance-testing v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-testing)
+   Compiling lance-namespace v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-namespace)
+   Compiling lance-select v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-select)
+   Compiling lance-io v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-io)
+   Compiling lance-datafusion-exec v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-datafusion-exec)
+   Compiling lance-index-core v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-index-core)
+   Compiling lance-index-utils v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-index-utils)
+   Compiling lance-datafusion v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-datafusion)
+   Compiling lance-encoding v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-encoding)
+   Compiling lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-file)
+   Compiling lance-table v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-table)
+   Compiling lance-table-runtime v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-table-runtime)
+   Compiling lance-index v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance-index)
+   Compiling lance v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/mac-safe/repo/rust/lance)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `lance` (example "wide_probe") generated 1 warning
+    Finished `release-no-lto` profile [optimized] target(s) in 7m 26s
+nice -n 8 cargo build --locked --profile release-no-lto --no-default-features  1862.34s user 28.86s system 423% cpu 7:26.75 total

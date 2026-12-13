@@ -1,0 +1,29 @@
+2026-12-13T07:19:12Z
+50a5816c1d8184f786a7fd05127667d06ccd2c2f27bb37de7635b185bf97b90b  leaf-check.sh
+c3e04b8612c2ba397d9b8985e2928c9670532cfd2ff7b4fffc363dfa885afacf  leaf-probes.sh
+e8d83bf325141cdc2838ca72827e02eb374653d6028f1464aa5ede385305242c  leaf-setup.sh
+34ee0b1426daf0ac8ce2503b087c21ecb31fcd392fe7cb2251b78745ec38261c  leaf-trace.sh
+8f9e8d1463f2158817671e8b90a9c0c6a3e78700c717d4679ab71cc17b7be137  write-stable.patch
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  read-stable.patch
+ rust/lance-file/src/versions/v2_1/writer.rs        |   5 +
+ rust/lance-file/src/versions/v2_2/writer.rs        |   5 +
+ rust/lance-file/src/versions/v2_3/writer.rs        |   5 +
+ rust/lance-file/src/writer.rs                      |   6 +-
+ rust/lance-file/src/writer/structural.rs           | 195 +++++++++++++----
+ rust/lance-file/src/writer/structural/wide_list.rs | 138 ++++++++++++
+ rust/lance-file/src/writer_tests.rs                | 234 ++++++++++++++++++++-
+ 7 files changed, 544 insertions(+), 44 deletions(-)
+cp: warning: source file 'logs/adaptive/trace-base-scan-new-2.2-list.log' specified more than once
+cp: warning: source file 'logs/adaptive/trace-base-scan-new-2.2-mixed.log' specified more than once
+cp: warning: source file 'logs/adaptive/trace-base-scan-new-2.3-list.log' specified more than once
+cp: warning: source file 'logs/adaptive/trace-base-scan-new-2.3-mixed.log' specified more than once
+e0ada14cba030aca37a63d9b5a40569f06aa6e994516778a38100ec340c3309e  wide_probe.rs
+aae145f112e8919296c9a144d0eef400f1c76c884b56e33a20bb9d563b754508  lengths.txt
+3192f48ce50430cd5a569339c170aeefa356ff6f012903d07ea394ece50f017d  matrix.py
+fdd3c3d0f0cd25399ff88456284cc228b34b3ad412291a57d0116dc76b27ba81  trace_probe.rs
+97c9b1b586f694dc65f49c71041f0fe701eea29e8cf7f1b538b393bcedac5edb  trace_inject.py
+6f2d57474ddd95ec0171f6253d0c0dc41f3312c5645f2dcf86ca60b9fb0c3f04  linux.sh
+8f9e8d1463f2158817671e8b90a9c0c6a3e78700c717d4679ab71cc17b7be137  write.patch
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  read.patch
+/dev/root        96G   56G   40G  59% /
+2026-12-13T07:19:45Z

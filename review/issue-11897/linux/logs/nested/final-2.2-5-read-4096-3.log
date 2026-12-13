@@ -1,0 +1,5 @@
+NESTED d=5 n=66000 pages=1 max_buffer=85005000 encoding=Structural(PageLayout { layout: Some(MiniBlockLayout(MiniBlockLayout { rep_compression: None, def_compression: Some(CompressiveEncoding { compression: Some(Rle(
+
+thread 'main' (313664) panicked at rust/lance-file/examples/nested_fsl.rs:151:49:
+called `Result::unwrap()` on an `Err` value: Wrapped { error: DecodeColumnError { field_name: "lists", field_id: 0, source: Arrow { message: "Invalid argument error: Incorrect length of values buffer for FixedSizeListArray, expected 20485 got 20480", location: Location { file: "rust/lance-encoding/src/encodings/logical/fixed_size_list.rs", line: 588, column: 33 }, backtrace: MaybeBacktrace } }, location: Location { file: "rust/lance-encoding/src/decoder.rs", line: 1916, column: 9 }, backtrace: MaybeBacktrace }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

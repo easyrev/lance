@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( test "$(cat logs/guard-attach.exit)" = 0 && cd adaptive && bash linux.sh matrix pilot 0 pilot && bash linux.sh matrix check 0 check ); date -u +%FT%TZ

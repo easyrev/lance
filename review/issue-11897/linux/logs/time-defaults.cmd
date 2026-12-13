@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( cd defaults && python3 -u defaults_run.py --reps 5 --out results/default.jsonl >logs/default.log 2>&1 ); date -u +%FT%TZ

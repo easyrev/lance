@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( cd grouped/ci-sandbox && sha256sum read.patch write.patch linux.sh && nice -n 12 bash linux.sh test write ); date -u +%FT%TZ

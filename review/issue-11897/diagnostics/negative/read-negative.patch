@@ -1,0 +1,99 @@
+diff --git a/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs b/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+index 40f651863497d3455554cce8686bbd14ca8f960b..5db90caf0b07de231a775cfbfb5d9673acd9b17f 100644
+--- a/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
++++ b/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+@@ -7191,3 +7191,94 @@ mod tests {
+         );
+     }
+ }
++
++#[cfg(test)]
++mod sharding_negative {
++    use super::*;
++    use std::sync::Mutex;
++    use crate::encodings::physical::value::ValueDecompressor;
++    type Chunks = BoxFuture<'static, Result<Vec<Bytes>>>;
++    #[derive(Debug, Default)]
++    struct RecordingIo(Mutex<Vec<Vec<Range<u64>>>>);
++
++    impl EncodingsIo for RecordingIo {
++        fn submit_request(&self, ranges: Vec<Range<u64>>, _priority: u64) -> Chunks {
++            // Test only admission and cancellation. No chunk needs decoding.
++            let n = ranges.len();
++            self.0.lock().unwrap().push(ranges);
++            async move { Ok(vec![Bytes::new(); n]) }.boxed()
++        }
++    }
++
++    #[tokio::test]
++    async fn test_miniblock_loads_follow_demand() {
++        const CHUNK: u64 = 16 * 1024 * 1024;
++        let index = MiniBlockChunkIndex::new(
++            0,
++            PrefixSums::from_deltas(std::iter::repeat_n(CHUNK, 6), 6, CHUNK * 6),
++            RowMapping::UniformFlat {
++                values_per_chunk: 4,
++                last_chunk_values: 4,
++            },
++        );
++        let scheduler = MiniBlockScheduler {
++            structural_projection: None,
++            structural_cache: None,
++            buffers: MiniBlockBuffers {
++                chunk_data: (0, CHUNK * 6),
++                chunk_metadata: (CHUNK * 6, 24),
++                dictionary: None,
++                repetition_index: None,
++                metadata_word_bytes: 4,
++            },
++            priority: 0,
++            items_in_page: 24,
++            repetition_index: None,
++            num_buffers: 1,
++            rep_decompressor: None,
++            def_decompressor: None,
++            value_decompressor: Arc::new(ValueDecompressor::from_flat(&metadata::Flat {
++                bits_per_value: 8,
++                data: None,
++            })),
++            def_meaning: Arc::from([]),
++            dictionary: None,
++            page_meta: Some(Arc::new(MiniBlockCacheableState {
++                chunk_index: index,
++                dictionary: None,
++            })),
++            has_large_chunk: true,
++        };
++        let log = Arc::new(RecordingIo::default());
++        let io: Arc<dyn EncodingsIo> = log.clone();
++        let mut tasks = scheduler
++            .schedule_ranges(std::slice::from_ref(&(0..24)), &io)
++            .unwrap()
++            .into_iter();
++        assert_eq!(tasks.len(), 3);
++        assert_eq!(log.0.lock().unwrap().len(), 1);
++        for expected in 1..=2 {
++            let task = tasks.next().unwrap();
++            assert_eq!(task.num_rows, 8);
++            drop(task.decoder_fut.await.unwrap());
++            assert_eq!(log.0.lock().unwrap().len(), expected);
++        }
++        drop(tasks);
++        assert_eq!(
++            log.0.lock().unwrap().as_slice(),
++            &[
++                vec![0..CHUNK, CHUNK..2 * CHUNK],
++                vec![2 * CHUNK..3 * CHUNK, 3 * CHUNK..4 * CHUNK],
++            ]
++        );
++        let sparse = scheduler
++            .schedule_ranges(&[1..2, 3..4, 23..24], &io)
++            .unwrap();
++        assert_eq!(sparse.len(), 1);
++        assert_eq!(sparse[0].num_rows, 3);
++        assert_eq!(
++            log.0.lock().unwrap()[2],
++            vec![0..CHUNK, 5 * CHUNK..6 * CHUNK]
++        );
++    }
++}

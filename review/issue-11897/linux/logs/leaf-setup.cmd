@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( sha256sum leaf-*.sh {write,read}-stable.patch && bash leaf-setup.sh ); date -u +%FT%TZ

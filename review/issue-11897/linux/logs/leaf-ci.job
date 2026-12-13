@@ -1,0 +1,109 @@
+2026-12-13T07:19:57Z
+8f9e8d1463f2158817671e8b90a9c0c6a3e78700c717d4679ab71cc17b7be137  write.patch
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  read.patch
+30a87f15b9b4b51989da09040dea05bfea7e872af714f1336f50fc61d8b582ac  linux.sh
+
+real	4m17.461s
+user	11m22.748s
+sys	2m6.666s
+420674bab0ebfcc67b24a0488bdda595c12aba71d5570ec72efbcf3df6b5cdd5  ci-sandbox/target/ci/deps/lance_encoding-1d3433662e98714a
+array_encoding::physical::fixed_size_list::tests::test_simple_wide_fsl: test
+encodings::logical::list::tests::test_jumbo_list: test
+encodings::physical::binary::tests::test_jumbo_string: test
+
+3 tests, 0 benchmarks
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9174 filtered out; finished in 0.02s
+2026-12-13T07:24:16Z
+rustc 1.98.1 (48a229cea 2026-09-01)
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+release: 0.9.152
+commit-hash: 26ebeda79b9ae1d008cf64ddb01984bcaa6e1239
+commit-date: 2026-11-13
+host: x86_64-unknown-linux-gnu
+Preparing worktree (detached HEAD 4b90340)
+HEAD is now at 4b90340 fix(cleanup): require list_table_tags for managed version cleanup and expiry (#12421)
+8f9e8d1463f2158817671e8b90a9c0c6a3e78700c717d4679ab71cc17b7be137  /data/workspaces/wide/leaf/write.patch
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  /data/workspaces/wide/leaf/read.patch
+## HEAD (no branch)
+ M rust/lance-encoding/src/encodings/logical/primitive.rs
+ M rust/lance-encoding/src/encodings/logical/primitive/field.rs
+ M rust/lance-encoding/src/encodings/logical/primitive/fullzip_decode.rs
+ M rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+ M rust/lance-file/src/versions/v2_1/writer.rs
+ M rust/lance-file/src/versions/v2_2/writer.rs
+ M rust/lance-file/src/versions/v2_3/writer.rs
+ M rust/lance-file/src/writer.rs
+ M rust/lance-file/src/writer/structural.rs
+ M rust/lance-file/src/writer_tests.rs
+?? rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs
+?? rust/lance-file/src/writer/structural/wide_list.rs
+ .../src/encodings/logical/primitive.rs             |  18 +-
+ .../src/encodings/logical/primitive/field.rs       |   3 +
+ .../encodings/logical/primitive/fullzip_decode.rs  |   3 +-
+ rust/lance-file/src/versions/v2_1/writer.rs        |   5 +
+ rust/lance-file/src/versions/v2_2/writer.rs        |   5 +
+ rust/lance-file/src/versions/v2_3/writer.rs        |   5 +
+ rust/lance-file/src/writer.rs                      |   6 +-
+ rust/lance-file/src/writer/structural.rs           | 195 +++++++++++++----
+ rust/lance-file/src/writer_tests.rs                | 234 ++++++++++++++++++++-
+ 9 files changed, 414 insertions(+), 60 deletions(-)
+cargo fmt --check -p lance-file -p lance-encoding 
+
+real	0m2.320s
+user	0m2.256s
+sys	0m0.066s
+cargo nextest run --cargo-profile ci --locked -p lance-file -p lance-encoding --lib --test-threads 6 --no-fail-fast 
+────────────
+     Summary [ 141.000s] 10383 tests run: 10383 passed, 4 skipped
+
+real	4m36.290s
+user	13m17.941s
+sys	2m33.514s
+cargo nextest run --cargo-profile ci --locked -p lance-file -p lance-encoding --lib --test-threads 2 --no-fail-fast --stress-count 128 -E test\(test_wide_list_partial_write_cannot_finish\) 
+────────────
+     Summary [   5.993s] 128/128 stress run iterations: 128 passed
+
+real	0m8.018s
+user	0m9.182s
+sys	0m3.271s
+cargo clippy --profile ci --locked -p lance-file -p lance-encoding --lib --tests -- -D warnings 
+    Checking lance-file v16.0.0-beta.15 (/data/workspaces/wide/leaf/final-check/both/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 2m 06s
+
+real	2m7.016s
+user	2m38.568s
+sys	0m11.549s
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+2026-12-13T07:31:10Z
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  /data/workspaces/wide/leaf/read.patch
+e0ada14cba030aca37a63d9b5a40569f06aa6e994516778a38100ec340c3309e  /data/workspaces/wide/leaf/wide_probe.rs
+a80379193f70d6704b1fecb7986d083c908eda500083b46e21eecc3370b8223b  /data/workspaces/wide/leaf/shared_check.rs
+cfebefff85e6bd92a3a39e13d198b22f027a5824ccd84dcdf37cf6ac090355ea  rust/lance/examples/shared_probe.rs
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+757b98cabe542841aadd12300eea13198c5b0ae5357c37bc94a2002e4a0113c4  /data/workspaces/wide/leaf/bin/shared
+/data/workspaces/wide/leaf/bin/shared: OK
+0001 shared2 0 2.2 list n=320+1 base/base write 1p 785.0MiB 1.2804s io=0/0
+2.2 256 0 completed 3 budget 67108864 waiting_us 0 at_end [0, 0] rows [3, 320, 320, 320]
+2.2 2048 1 completed 3 budget 478278096 waiting_us 0 at_end [0, 0] rows [320, 4, 320, 320]
+2.2 256 3 completed 3 budget 67108864 waiting_us 0 at_end [0, 0] rows [320, 320, 320, 3]
+2.2 2048 4 completed 4 budget 478278096 waiting_us 0 at_end [0, 0] rows [320, 320, 320, 320]
+2.2 256 4 completed 4 budget 73313500 waiting_us 0 at_end [0, 0] rows [320, 320, 320, 320]
+2.2 8192 4 completed 4 budget 1773284116 waiting_us 0 at_end [0, 0] rows [320, 320, 320, 320]
+2.2 8192 2 completed 3 budget 1773284116 waiting_us 0 at_end [0, 0] rows [320, 320, 4, 320]
+0002 shared2 0 2.3 list n=320+1 base/base write 1p 782.4MiB 1.2904s io=0/0
+2.3 256 0 completed 3 budget 69442256 waiting_us 0 at_end [0, 0] rows [4, 320, 320, 320]
+2.3 2048 1 completed 3 budget 455658960 waiting_us 0 at_end [0, 0] rows [320, 4, 320, 320]
+2.3 256 3 completed 3 budget 69442256 waiting_us 0 at_end [0, 0] rows [320, 320, 320, 4]
+2.3 2048 4 completed 4 budget 455658960 waiting_us 0 at_end [0, 0] rows [320, 320, 320, 320]
+2.3 256 4 completed 4 budget 69442256 waiting_us 0 at_end [0, 0] rows [320, 320, 320, 320]
+2.3 8192 4 completed 4 budget 1749803272 waiting_us 0 at_end [0, 0] rows [320, 320, 320, 320]
+2.3 8192 2 completed 3 budget 1741159480 waiting_us 0 at_end [0, 0] rows [320, 320, 4, 320]
+ab6398ae9a705566fd743e4ea4bb5886df240591dd4f591464fe3555c4f2a3e0  /data/workspaces/wide/leaf/read.patch
+c027d56319b263e3b86e7a87b1dc1a92ac1a5a5ffe775f3c29bb3516aa2ff4cf  rust/lance/examples/contend.rs
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+6939748183dc2a3d42a8611fb11fecd0db843c022c8b98343b23ce3163188bd5  bin/contend
+0001 contention 0 2.2 list n=320+1 base/base write 1p 785.8MiB 1.2831s io=0/0
+2.2 24 scans, 23 complete, one cancelled, waited_us 2039357 peak_reserved 2184559361 at_end [0, 0]
+0002 contention 0 2.3 list n=320+1 base/base write 1p 782.2MiB 1.2858s io=0/0
+2.3 24 scans, 23 complete, one cancelled, waited_us 1626272 peak_reserved 2207530082 at_end [0, 0]
+2026-12-13T07:38:20Z

@@ -1,0 +1,51 @@
+   Compiling lance-encoding v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/read/rust/lance-encoding)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 41.94s
+────────────
+ Nextest run ID 80cbb5e9-73d2-4d62-af92-438651da59d9 with nextest profile: default
+    Starting 2 tests across 1 binary (9118 tests skipped)
+        FAIL [   0.019s] (1/2) lance-encoding encodings::logical::primitive::miniblock_decode::load::tests::test_miniblock_loads_charge_continuation_chunks
+  stdout ───
+
+    running 1 test
+    test encodings::logical::primitive::miniblock_decode::load::tests::test_miniblock_loads_charge_continuation_chunks ... FAILED
+
+    failures:
+
+    failures:
+        encodings::logical::primitive::miniblock_decode::load::tests::test_miniblock_loads_charge_continuation_chunks
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9119 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'encodings::logical::primitive::miniblock_decode::load::tests::test_miniblock_loads_charge_continuation_chunks' (61758261) panicked at rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs:165:9:
+    assertion `left == right` failed
+      left: [4, 1]
+     right: [1, 3, 1]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.020s] (2/2) lance-encoding encodings::logical::primitive::miniblock_decode::load::tests::test_miniblock_follow_up_with_full_io_buffer
+  stdout ───
+
+    running 1 test
+    test encodings::logical::primitive::miniblock_decode::load::tests::test_miniblock_follow_up_with_full_io_buffer ... FAILED
+
+    failures:
+
+    failures:
+        encodings::logical::primitive::miniblock_decode::load::tests::test_miniblock_follow_up_with_full_io_buffer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9119 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'encodings::logical::primitive::miniblock_decode::load::tests::test_miniblock_follow_up_with_full_io_buffer' (61758260) panicked at rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs:332:18:
+    the next batch must make progress with a full I/O buffer
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.025s] 2 tests run: 0 passed, 2 failed, 9118 skipped
+        FAIL [   0.019s] (1/2) lance-encoding encodings::logical::primitive::miniblock_decode::load::tests::test_miniblock_loads_charge_continuation_chunks
+        FAIL [   0.020s] (2/2) lance-encoding encodings::logical::primitive::miniblock_decode::load::tests::test_miniblock_follow_up_with_full_io_buffer
+error: test run failed
+nice -n 8 cargo nextest run --cargo-profile ci -p lance-encoding --lib   -E   54.92s user 2.98s system 129% cpu 44.621 total

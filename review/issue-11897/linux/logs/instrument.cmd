@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( git -C repo diff --exit-code --stat && sha256sum -c logs/inputs.sha256 && nice -n 12 bash linux.sh trace-build base write read read-before ); date -u +%FT%TZ

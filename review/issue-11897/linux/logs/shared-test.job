@@ -1,0 +1,13 @@
+2026-12-13T06:01:24Z
+/data/workspaces/wide/bin/shared: OK
+0001 shared 0 2.2 list n=320+1 base/base write 1p 785.8MiB 1.2775s io=0/0
+
+thread 'main' (136482) panicked at rust/lance/examples/shared_probe.rs:481:13:
+assertion `left == right` failed
+  left: 3
+ right: 4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'tokio-rt-worker' (136509) panicked at rust/lance/src/io/exec/filtered_read/budgeted.rs:147:48:
+called `Result::unwrap()` on an `Err` value: JoinError::Cancelled(Id(125))
+

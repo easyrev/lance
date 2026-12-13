@@ -1,0 +1,760 @@
+diff --git a/rust/lance-file/src/versions/v2_1/writer.rs b/rust/lance-file/src/versions/v2_1/writer.rs
+index 5b884929732f9ed4fd74cdea858b91968f16113e..814889411ce50285bcbb6aabb377c9dfad86273b 100644
+--- a/rust/lance-file/src/versions/v2_1/writer.rs
++++ b/rust/lance-file/src/versions/v2_1/writer.rs
+@@ -130,6 +130,8 @@ impl Writer {
+     /// The batch's page encodes are spawned now and run in the background while up to
+     /// `max_pending` earlier batches wait to be written, always in the order the batches
+     /// were given. The output is identical to [`Self::write_batch`].
++    /// Wide lists that require slicing are written inline after earlier batches
++    /// unless this schema also contains blobs.
+     ///
+     /// A batch whose encoding needs out-of-line buffers is rejected while any earlier
+     /// batch is unwritten; the writer cannot be used afterwards. Any other operation on the
+@@ -148,6 +150,9 @@ impl Writer {
+         self.ensure_usable()?;
+         self.ensure_initialized(batch)?;
+         let pages_pending = !self.pending.is_empty();
++        if self.encoding.needs_inline_write(batch, pages_pending)? {
++            return Box::pin(self.write_batch(batch)).await;
++        }
+         let scheduled = match self
+             .encoding
+             .schedule_batch(batch, &mut self.sink, pages_pending, true)
+diff --git a/rust/lance-file/src/versions/v2_2/writer.rs b/rust/lance-file/src/versions/v2_2/writer.rs
+index 79c197be1a1c6c726bf202805f61405bdb6aca79..7414b894a96f1c3d10e6cfbed5b26cd8fbb153a7 100644
+--- a/rust/lance-file/src/versions/v2_2/writer.rs
++++ b/rust/lance-file/src/versions/v2_2/writer.rs
+@@ -130,6 +130,8 @@ impl Writer {
+     /// The batch's page encodes are spawned now and run in the background while up to
+     /// `max_pending` earlier batches wait to be written, always in the order the batches
+     /// were given. The output is identical to [`Self::write_batch`].
++    /// Wide lists that require slicing are written inline after earlier batches
++    /// unless this schema also contains blobs.
+     ///
+     /// A batch whose encoding needs out-of-line buffers is rejected while any earlier
+     /// batch is unwritten; the writer cannot be used afterwards. Any other operation on the
+@@ -148,6 +150,9 @@ impl Writer {
+         self.ensure_usable()?;
+         self.ensure_initialized(batch)?;
+         let pages_pending = !self.pending.is_empty();
++        if self.encoding.needs_inline_write(batch, pages_pending)? {
++            return Box::pin(self.write_batch(batch)).await;
++        }
+         let scheduled = match self
+             .encoding
+             .schedule_batch(batch, &mut self.sink, pages_pending, true)
+diff --git a/rust/lance-file/src/versions/v2_3/writer.rs b/rust/lance-file/src/versions/v2_3/writer.rs
+index 74c98a96748871500953133997a281b2ef6b7562..3cc5caf84f18bdbec5c5ae3e788d67e3a7f247b5 100644
+--- a/rust/lance-file/src/versions/v2_3/writer.rs
++++ b/rust/lance-file/src/versions/v2_3/writer.rs
+@@ -165,6 +165,8 @@ impl Writer {
+     /// The batch's page encodes are spawned now and run in the background while up to
+     /// `max_pending` earlier batches wait to be written, always in the order the batches
+     /// were given. The output is identical to [`Self::write_batch`].
++    /// Wide lists that require slicing are written inline after earlier batches
++    /// unless this schema also contains blobs.
+     ///
+     /// A batch whose encoding needs out-of-line buffers is rejected while any earlier
+     /// batch is unwritten; the writer cannot be used afterwards. Any other operation on the
+@@ -183,6 +185,9 @@ impl Writer {
+         self.ensure_usable()?;
+         self.ensure_initialized(batch)?;
+         let pages_pending = !self.pending.is_empty();
++        if self.encoding.needs_inline_write(batch, pages_pending)? {
++            return Box::pin(self.write_batch(batch)).await;
++        }
+         let flush_tail_before = !pages_pending && self.flush_tail_before_next_batch;
+         let scheduled = match self
+             .encoding
+diff --git a/rust/lance-file/src/writer.rs b/rust/lance-file/src/writer.rs
+index b2ec54a2a095f8bfae215b71c72110860f6d9111..41cd49f99ddbdd28fd1b5890225d16a304ecaaaf 100644
+--- a/rust/lance-file/src/writer.rs
++++ b/rust/lance-file/src/writer.rs
+@@ -85,7 +85,7 @@ pub struct FileWriterOptions {
+     /// Best-effort target page size in bytes. The 2.0 writer estimates page count
+     /// from the in-memory Arrow buffer size when flushing a single array. In 2.1 and
+     /// later, this option plans splits by uncompressed value bytes for eligible wide
+-    /// variable-width values only.
++    /// variable-width values, including top-level lists with primitive items.
+     pub max_page_bytes: Option<u64>,
+     /// Keep input arrays instead of copying buffered slices.
+     ///
+@@ -251,7 +251,9 @@ impl FileWriter {
+     /// sequence and encoding and writing are both significant. The file written
+     /// is identical to one produced by [`Self::write_batch`]. Pending batches are
+     /// written by [`Self::write_pending`] or by any other operation on the writer
+-    /// (including [`Self::write_batch`] and [`Self::finish`]).
++    /// (including [`Self::write_batch`] and [`Self::finish`]). Batches with wide
++    /// lists that require multiple slices are written inline to limit memory
++    /// when the schema has no blob fields.
+     ///
+     /// A batch whose encoding needs out-of-line buffers (for example blob columns)
+     /// cannot be deferred while earlier batches are unwritten and returns an error;
+diff --git a/rust/lance-file/src/writer/structural.rs b/rust/lance-file/src/writer/structural.rs
+index e30033204a63ec5b36d6909a5d0b1a23c901f814..66036528f2456b6cd62131ee74b8cc37ae5910fc 100644
+--- a/rust/lance-file/src/writer/structural.rs
++++ b/rust/lance-file/src/writer/structural.rs
+@@ -46,6 +46,7 @@ use crate::{
+ };
+ 
+ mod page_buffer_tail;
++mod wide_list;
+ 
+ use page_buffer_tail::{DEFERRED_BUFFER_OFFSET, PageBufferTail};
+ 
+@@ -722,6 +723,7 @@ pub struct EncodingPipeline {
+     expected_types: Option<ExpectedTypes>,
+     field_encoders: Vec<Box<dyn FieldEncoder>>,
+     field_has_non_nullable: Vec<bool>,
++    can_stream_lists: bool,
+     field_id_to_column_indices: Vec<(u32, u32)>,
+     rows_written: u64,
+     field_rows_written: Vec<u64>,
+@@ -738,6 +740,7 @@ impl EncodingPipeline {
+             expected_types: None,
+             field_encoders: Vec::new(),
+             field_has_non_nullable: Vec::new(),
++            can_stream_lists: false,
+             field_id_to_column_indices: Vec::new(),
+             rows_written: 0,
+             field_rows_written: Vec::new(),
+@@ -751,6 +754,12 @@ impl EncodingPipeline {
+         self.options.validate()
+     }
+ 
++    fn max_page_bytes(&self) -> u64 {
++        self.options
++            .max_page_bytes
++            .unwrap_or_else(default_max_page_bytes)
++    }
++
+     pub fn encoding_options(&self, schema: &Schema) -> EncodingOptions {
+         let cache_bytes_per_column = if let Some(data_cache_bytes) = self.options.data_cache_bytes {
+             let cache_owners = schema
+@@ -763,14 +772,10 @@ impl EncodingPipeline {
+         } else {
+             8 * 1024 * 1024
+         };
+-        let max_page_bytes = self
+-            .options
+-            .max_page_bytes
+-            .unwrap_or_else(default_max_page_bytes);
+ 
+         EncodingOptions {
+             cache_bytes_per_column,
+-            max_page_bytes,
++            max_page_bytes: self.max_page_bytes(),
+             keep_original_array: self.options.keep_original_array.unwrap_or(false),
+             buffer_alignment: PAGE_BUFFER_ALIGNMENT as u64,
+         }
+@@ -786,6 +791,13 @@ impl EncodingPipeline {
+         self.field_rows_written = vec![0; encoder.field_encoders.len()];
+         self.field_encoders = encoder.field_encoders;
+         self.field_has_non_nullable = schema.fields.iter().map(field_has_non_nullable).collect();
++        // Blob offsets are assigned from the sink position. Preserve their
++        // deferred-batch checks instead of flushing earlier batches implicitly.
++        self.can_stream_lists = schema
++            .fields
++            .iter()
++            .any(|field| field.logical_type.is_list() || field.logical_type.is_large_list())
++            && !schema.fields_pre_order().any(Field::is_blob);
+         self.field_id_to_column_indices = encoder.field_id_to_column_index;
+         self.schema_metadata
+             .extend(std::mem::take(&mut schema.metadata));
+@@ -929,6 +941,97 @@ impl EncodingPipeline {
+         Ok(())
+     }
+ 
++    fn checked_fields(&mut self, batch: &RecordBatch) -> Result<Vec<(usize, ArrayRef)>> {
++        debug!(
++            "write_batch called with {} rows, {} columns, and {} bytes of data",
++            batch.num_rows(),
++            batch.num_columns(),
++            batch.get_array_memory_size()
++        );
++        let schema = self
++            .schema
++            .as_ref()
++            .ok_or_else(|| Error::internal("the pipeline must be initialized before writing"))?;
++        let resolved_indices = self
++            .expected_types
++            .get_or_insert_with(|| ExpectedTypes::new(schema))
++            .check_and_resolve_batch(batch)?;
++        let num_rows = batch.num_rows() as u64;
++        if num_rows == 0 {
++            return Ok(Vec::new());
++        }
++        if num_rows > u32::MAX as u64 {
++            return Err(Error::invalid_input_source(
++                "cannot write Lance files with more than 2^32 rows".into(),
++            ));
++        }
++
++        if self.rows_written.checked_add(num_rows).is_none() {
++            return Err(Error::invalid_input_source(format!(
++                "cannot write batch with {} rows because {} rows have already been written and Lance files cannot contain more than 2^64 rows",
++                num_rows, self.rows_written
++            ).into()));
++        }
++
++        // Resolve each field's array using the indices cached for this batch
++        // schema, then both check nullability and encode from the same arrays:
++        // a batch may reorder or duplicate columns, so the check must see
++        // exactly what the encoder writes.
++        let field_arrays = Self::field_arrays_from_indices(schema, batch, resolved_indices)?;
++        self.verify_nullability(&field_arrays)?;
++        Ok(field_arrays)
++    }
++
++    /// A deferred writer must finish earlier batches before streaming a wide
++    /// list. Validate first so a bad batch doesn't consume a pending write.
++    pub(crate) fn needs_inline_write(
++        &mut self,
++        batch: &RecordBatch,
++        pending: bool,
++    ) -> Result<bool> {
++        if !self.can_stream_lists {
++            return Ok(false);
++        }
++        let target = self.max_page_bytes();
++        let stream = batch
++            .columns()
++            .iter()
++            .any(|array| wide_list::slices(array.as_ref(), target).is_some());
++        if stream && pending {
++            self.checked_fields(batch)?;
++        }
++        Ok(stream)
++    }
++
++    async fn write_list_slices(
++        &mut self,
++        field: usize,
++        array: &ArrayRef,
++        slices: Vec<std::ops::Range<usize>>,
++        sink: &mut StructuralFileSink,
++    ) -> Result<()> {
++        let encoder = &mut self.field_encoders[field];
++        for range in slices {
++            let mut buffers =
++                OutOfLineBuffers::new(sink.tell().await?, PAGE_BUFFER_ALIGNMENT as u64);
++            encoder.prepare_for_flush();
++            let tasks = encoder.maybe_encode(
++                array.slice(range.start, range.len()),
++                &mut buffers,
++                RepDefBuilder::default(),
++                self.field_rows_written[field] + range.start as u64,
++                range.len() as u64,
++            )?;
++            for buffer in buffers.take_buffers() {
++                sink.write_aligned_buffer(&buffer).await?;
++            }
++            // FuturesOrdered polls all submitted pages. Finish this group before
++            // expanding levels for the next one, even with a large write cache.
++            sink.write_pages(tasks.into_iter().collect()).await?;
++        }
++        Ok(())
++    }
++
+     fn encode_columns(
+         &mut self,
+         fields: &[(usize, ArrayRef)],
+@@ -972,8 +1075,9 @@ impl EncodingPipeline {
+ 
+     /// Start encoding `batch` and return its pending page encodes, in order.
+     ///
+-    /// The pages are not written until the caller hands the tasks to
+-    /// [`StructuralFileSink::write_pages`], and the caller must do so in the
++    /// Wide list fields are streamed inline by a non-deferred writer. For
++    /// all remaining pages, the caller must pass the returned tasks to
++    /// [`StructuralFileSink::write_pages`] in the
+     /// order the batches were scheduled. Out-of-line buffers are positioned
+     /// from the sink's current offset, so when earlier batches are still
+     /// unwritten (`pages_pending`) a batch that needs one is rejected instead
+@@ -1016,42 +1120,40 @@ impl EncodingPipeline {
+         flush_tail_before_write: bool,
+     ) -> Result<Option<FuturesOrdered<EncodeTask>>> {
+         sink.check_no_active_gbo_stream()?;
+-        debug!(
+-            "write_batch called with {} rows, {} columns, and {} bytes of data",
+-            batch.num_rows(),
+-            batch.num_columns(),
+-            batch.get_array_memory_size()
+-        );
+-        let schema = self
+-            .schema
+-            .as_ref()
+-            .expect("the pipeline is initialized before writing");
+-        let resolved_indices = self
+-            .expected_types
+-            .get_or_insert_with(|| ExpectedTypes::new(schema))
+-            .check_and_resolve_batch(batch)?;
++        let mut field_arrays = self.checked_fields(batch)?;
+         let num_rows = batch.num_rows() as u64;
+         if num_rows == 0 {
+             return Ok(None);
+         }
+-        if num_rows > u32::MAX as u64 {
+-            return Err(Error::invalid_input_source(
+-                "cannot write Lance files with more than 2^32 rows".into(),
+-            ));
+-        }
+-
+-        // Resolve each field's array using the indices cached for this batch
+-        // schema, then both check nullability and encode from the same arrays:
+-        // a batch may reorder or duplicate columns, so the check must see
+-        // exactly what the encoder writes.
+-        let field_arrays = Self::field_arrays_from_indices(schema, batch, resolved_indices)?;
+-        self.verify_nullability(&field_arrays)?;
+ 
+         if flush_tail_before_write {
+             sink.flush_page_buffer_tail().await?;
+             sink.disable_page_buffer_tail_deferral();
+         }
+ 
++        // Stream only the wide fields. Applying these boundaries to the whole
++        // batch would fragment otherwise unrelated columns.
++        let mut wide = Vec::new();
++        if self.can_stream_lists && !eager && !pages_pending {
++            let target = self.max_page_bytes();
++            field_arrays.retain(|(field, array)| {
++                if let Some(slices) = wide_list::slices(array.as_ref(), target) {
++                    wide.push((*field, array.clone(), slices));
++                    false
++                } else {
++                    true
++                }
++            });
++        }
++        // A partial inline write cannot be retried safely, including if a
++        // later encoder fails or the caller cancels between slices.
++        let guard = (!wide.is_empty())
++            .then(|| sink.arm_poison_guard())
++            .transpose()?;
++        for (field, array, slices) in wide {
++            self.write_list_slices(field, &array, slices, sink).await?;
++        }
++
+         let mut external_buffers =
+             OutOfLineBuffers::new(sink.tell().await?, PAGE_BUFFER_ALIGNMENT as u64);
+         let encoding_tasks = self.encode_columns(&field_arrays, &mut external_buffers)?;
+@@ -1073,16 +1175,13 @@ impl EncodingPipeline {
+             .map(|task| if eager { spawn_eagerly(task) } else { task })
+             .collect::<FuturesOrdered<_>>();
+ 
+-        if self.rows_written.checked_add(num_rows).is_none() {
+-            return Err(Error::invalid_input_source(format!(
+-                "cannot write batch with {} rows because {} rows have already been written and Lance files cannot contain more than 2^64 rows",
+-                num_rows, self.rows_written
+-            ).into()));
+-        }
+         for field_rows in &mut self.field_rows_written {
+             *field_rows += num_rows;
+         }
+         self.rows_written += num_rows;
++        if let Some(guard) = guard {
++            guard.disarm();
++        }
+         Ok(Some(encoding_tasks))
+     }
+ 
+@@ -1121,6 +1220,20 @@ impl EncodingPipeline {
+             return Ok(());
+         }
+ 
++        if self.can_stream_lists
++            && let Some(slices) = wide_list::slices(array.as_ref(), self.max_page_bytes())
++        {
++            let new_total = self.field_rows_written[column_index]
++                .checked_add(array.len() as u64)
++                .ok_or_else(|| Error::invalid_input("column row count overflows u64"))?;
++            let guard = sink.arm_poison_guard()?;
++            self.write_list_slices(column_index, &array, slices, sink)
++                .await?;
++            self.field_rows_written[column_index] = new_total;
++            self.rows_written = self.rows_written.max(new_total);
++            guard.disarm();
++            return Ok(());
++        }
+         let fields = [(column_index, array)];
+         let mut external_buffers =
+             OutOfLineBuffers::new(sink.tell().await?, PAGE_BUFFER_ALIGNMENT as u64);
+diff --git a/rust/lance-file/src/writer/structural/wide_list.rs b/rust/lance-file/src/writer/structural/wide_list.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd6fe9eeef143e6127ce1cbabb2e4e7d7eca3cd5
+--- /dev/null
++++ b/rust/lance-file/src/writer/structural/wide_list.rs
+@@ -0,0 +1,88 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: Copyright The Lance Authors
++
++use std::ops::Range;
++
++use arrow_array::{Array, GenericListArray, OffsetSizeTrait, cast::AsArray};
++use arrow_schema::DataType;
++
++// Keep the usual accumulation and encoding choices for batches of many small
++// lists. As for wide binary values, only target payloads above 32 KiB per row.
++const MIN_AVERAGE_ROW_BYTES: u64 = 32 * 1024;
++
++/// Plan before descending into the child encoder: by the time a primitive page
++/// is planned its repetition and definition levels have already been allocated.
++pub(super) fn slices(array: &dyn Array, target: u64) -> Option<Vec<Range<usize>>> {
++    if target == 0 || array.len() < 2 {
++        return None;
++    }
++    match array.data_type() {
++        DataType::List(_) => plan(array.as_list::<i32>(), target),
++        DataType::LargeList(_) => plan(array.as_list::<i64>(), target),
++        _ => None,
++    }
++}
++
++fn plan<O: OffsetSizeTrait>(list: &GenericListArray<O>, target: u64) -> Option<Vec<Range<usize>>> {
++    let width = list.values().data_type().primitive_width()? as u64;
++    let offsets = list.value_offsets();
++    // A slice can reference the entire parent values buffer. Only charge the
++    // visible span, then exclude any garbage hidden by null list slots.
++    let span = (offsets[list.len()] - offsets[0]).as_usize() as u64;
++    let minimum = target.max(MIN_AVERAGE_ROW_BYTES.saturating_mul(list.len() as u64));
++    if span.saturating_mul(width) <= minimum {
++        return None;
++    }
++    let mut slices = Vec::new();
++    let mut start = 0;
++    let mut bytes = 0_u64;
++    let mut total = 0_u64;
++    for (row, pair) in offsets.windows(2).enumerate() {
++        if list.is_null(row) {
++            continue;
++        }
++        let size = ((pair[1] - pair[0]).as_usize() as u64).saturating_mul(width);
++        if size != 0 && bytes != 0 && bytes.saturating_add(size) > target {
++            slices.push(start..row);
++            start = row;
++            bytes = 0;
++        }
++        bytes = bytes.saturating_add(size);
++        total = total.saturating_add(size);
++    }
++    if slices.is_empty() || total <= minimum {
++        return None;
++    }
++    slices.push(start..list.len());
++    Some(slices)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use arrow_array::{Int16Array, ListArray};
++    use arrow_buffer::{NullBuffer, OffsetBuffer};
++    use arrow_schema::Field;
++    use std::sync::Arc;
++
++    #[test]
++    fn wide_list_charges_only_visible_values() {
++        let width = 32 * 1024;
++        let lengths = [1, width, width, width * 4, width, width, 8, 0];
++        let values = Int16Array::from(vec![0; lengths.iter().sum()]);
++        let array = ListArray::new(
++            Arc::new(Field::new("item", DataType::Int16, true)),
++            OffsetBuffer::from_lengths(lengths),
++            Arc::new(values),
++            Some(NullBuffer::from(vec![
++                true, true, true, false, true, true, true, true,
++            ])),
++        );
++        let target = 128 * 1024;
++        assert_eq!(slices(&array.slice(1, 5), target), Some(vec![0..3, 3..5]));
++        assert!(slices(&array.slice(1, 3), target).is_none());
++        assert!(slices(&array.slice(6, 2), 8).is_none());
++        assert!(slices(&array.slice(1, 1), 8).is_none());
++        assert!(slices(&array, 0).is_none());
++    }
++}
+diff --git a/rust/lance-file/src/writer_tests.rs b/rust/lance-file/src/writer_tests.rs
+index 87147016d1751154e80d9781a7e3aa66170510d9..0c3a40696d7ae6935a09e3852a911433e35e624c 100644
+--- a/rust/lance-file/src/writer_tests.rs
++++ b/rust/lance-file/src/writer_tests.rs
+@@ -4090,6 +4090,201 @@ mod tests {
+         assert_eq!(read, batch);
+     }
+ 
++    #[rstest]
++    #[case::v2_1(ConcreteFileVersion::V2_1)]
++    #[case::v2_2(ConcreteFileVersion::V2_2)]
++    #[case::v2_3(ConcreteFileVersion::V2_3)]
++    #[tokio::test]
++    async fn test_wide_list_streaming(
++        #[case] version: ConcreteFileVersion,
++        #[values(false, true)] large: bool,
++    ) {
++        use arrow_array::LargeListArray;
++
++        let width = 12 * 1024;
++        let child = Arc::new(Field::new("item", DataType::Int32, true));
++        let values = Arc::new(Int32Array::from_iter_values(0..(width * 10) as i32));
++        let lists: ArrayRef = if large {
++            Arc::new(LargeListArray::new(
++                child,
++                OffsetBuffer::from_lengths([width; 10]),
++                values,
++                None,
++            ))
++        } else {
++            Arc::new(ListArray::new(
++                child,
++                OffsetBuffer::from_lengths([width; 10]),
++                values,
++                None,
++            ))
++        };
++        let batch = RecordBatch::try_from_iter([
++            ("series", lists),
++            (
++                "id",
++                Arc::new(Int32Array::from_iter_values(0..10)) as ArrayRef,
++            ),
++        ])
++        .unwrap()
++        .slice(1, 8);
++        let mut files = Vec::new();
++        for deferred in [false, true] {
++            let fs = FsFixture::default();
++            let mut writer = create_writer(
++                fs.object_store.create(&fs.tmp_path).await.unwrap(),
++                LanceSchema::try_from(batch.schema().as_ref()).unwrap(),
++                version,
++                FileWriterOptions {
++                    max_page_bytes: Some(96 * 1024),
++                    ..Default::default()
++                },
++            )
++            .unwrap();
++            for part in [batch.slice(0, 2), batch.slice(2, 6)] {
++                if deferred {
++                    writer.write_batch_deferred(&part, 2).await.unwrap();
++                } else {
++                    writer.write_batch(&part).await.unwrap();
++                }
++            }
++            writer.finish().await.unwrap();
++            files.push(fs.object_store.read_one_all(&fs.tmp_path).await.unwrap());
++            let reader =
++                crate::testing::open_lance_file(&fs, Arc::default(), FileReaderOptions::default())
++                    .await;
++            let columns = &reader.metadata().column_infos;
++            assert_eq!(columns[1].page_infos.len(), 1);
++            // The first slice may coalesce with the already buffered prefix.
++            let pages = &columns[0].page_infos;
++            assert!(pages.len() >= 3);
++            assert_eq!(pages.last().unwrap().priority, 6);
++            let batches: Vec<_> = reader
++                .read_stream(
++                    ReadBatchParams::RangeFull,
++                    3,
++                    1,
++                    FilterExpression::no_filter(),
++                )
++                .await
++                .unwrap()
++                .try_collect()
++                .await
++                .unwrap();
++            let read = arrow_select::concat::concat_batches(&batch.schema(), &batches).unwrap();
++            assert_eq!(read, batch);
++        }
++        assert_eq!(files[0], files[1]);
++    }
++
++    #[rstest]
++    #[case::v2_2(ConcreteFileVersion::V2_2)]
++    #[case::v2_3(ConcreteFileVersion::V2_3)]
++    #[tokio::test]
++    async fn test_wide_list_nullable_rows(
++        #[case] version: ConcreteFileVersion,
++        #[values(false, true)] column: bool,
++    ) {
++        let width = 16 * 1024;
++        // Non-zero base, a null slot backed by garbage values, an empty
++        // slot, an oversized row and nullable child values.
++        let lengths = [5, width, width, 27, 0, 3 * width, width, 1];
++        let total: usize = lengths.iter().sum();
++        let values =
++            Int32Array::from_iter((0..total).map(|i| (!i.is_multiple_of(997)).then_some(i as i32)));
++        let lists = ListArray::new(
++            Arc::new(Field::new("item", DataType::Int32, true)),
++            OffsetBuffer::from_lengths(lengths),
++            Arc::new(values),
++            Some(NullBuffer::from(vec![
++                true, true, true, false, true, true, true, true,
++            ])),
++        );
++        let batch = RecordBatch::try_from_iter([("series", Arc::new(lists) as ArrayRef)])
++            .unwrap()
++            .slice(1, 6);
++        let fs = FsFixture::default();
++        let mut writer = create_writer(
++            fs.object_store.create(&fs.tmp_path).await.unwrap(),
++            LanceSchema::try_from(batch.schema().as_ref()).unwrap(),
++            version,
++            FileWriterOptions {
++                max_page_bytes: Some(128 * 1024),
++                ..Default::default()
++            },
++        )
++        .unwrap();
++        writer.prepare_for_flush();
++        if column {
++            writer
++                .write_column(0, batch.column(0).clone())
++                .await
++                .unwrap();
++        } else {
++            writer.write_batch(&batch).await.unwrap();
++        }
++        writer.finish().await.unwrap();
++        let reader =
++            crate::testing::open_lance_file(&fs, Arc::default(), FileReaderOptions::default())
++                .await;
++        let pages = &reader.metadata().column_infos[0].page_infos;
++        assert!(pages.iter().any(|p| p.priority == 4 && p.num_rows == 1));
++        let batches: Vec<_> = reader
++            .read_stream(
++                ReadBatchParams::RangeFull,
++                2,
++                1,
++                FilterExpression::no_filter(),
++            )
++            .await
++            .unwrap()
++            .try_collect()
++            .await
++            .unwrap();
++        let read = arrow_select::concat::concat_batches(&batch.schema(), &batches).unwrap();
++        assert_eq!(read, batch);
++    }
++
++    #[rstest]
++    #[case::failure(false)]
++    #[case::cancellation(true)]
++    #[tokio::test]
++    async fn test_wide_list_partial_write_cannot_finish(#[case] cancel: bool) {
++        let (notify, blocked) = tokio::sync::oneshot::channel();
++        let width = 12 * 1024;
++        let list = ListArray::new(
++            Arc::new(Field::new("item", DataType::Int32, true)),
++            OffsetBuffer::from_lengths([width; 6]),
++            Arc::new(Int32Array::from_iter_values(0..6 * width as i32)),
++            None,
++        );
++        let batch = RecordBatch::try_from_iter([("series", Arc::new(list) as ArrayRef)]).unwrap();
++        let mut writer = create_writer(
++            Box::new(FailingWriter {
++                written: 0,
++                fail_after: 1,
++                block_once: cancel.then_some(notify),
++            }),
++            LanceSchema::try_from(batch.schema().as_ref()).unwrap(),
++            ConcreteFileVersion::V2_2,
++            FileWriterOptions {
++                max_page_bytes: Some(96 * 1024),
++                ..Default::default()
++            },
++        )
++        .unwrap();
++        if cancel {
++            tokio::select! {
++                res = writer.write_batch_deferred(&batch, 4) => panic!("expected pending I/O, got {res:?}"),
++                signal = blocked => signal.unwrap(),
++            }
++        } else {
++            let err = writer.write_batch_deferred(&batch, 4).await.unwrap_err();
++            assert!(err.to_string().contains("injected write failure"), "{err}");
++        }
++        assert!(writer.finish().await.is_err());
++    }
++
+     fn assert_zero_max_page_bytes_error(error: lance_core::Error) {
+         assert!(
+             matches!(error, lance_core::Error::InvalidInput { .. }),
+@@ -5496,6 +5691,8 @@ mod tests {
+     struct FailingWriter {
+         written: usize,
+         fail_after: usize,
++        // A test can cancel the outstanding write when the receiver fires.
++        block_once: Option<tokio::sync::oneshot::Sender<()>>,
+     }
+ 
+     impl tokio::io::AsyncWrite for FailingWriter {
+@@ -5505,6 +5702,10 @@ mod tests {
+             buf: &[u8],
+         ) -> std::task::Poll<std::io::Result<usize>> {
+             if self.written >= self.fail_after {
++                if let Some(notify) = self.block_once.take() {
++                    notify.send(()).unwrap();
++                    return std::task::Poll::Pending;
++                }
+                 return std::task::Poll::Ready(Err(std::io::Error::other(
+                     "injected write failure",
+                 )));
+@@ -5574,6 +5775,7 @@ mod tests {
+             Box::new(FailingWriter {
+                 written: 0,
+                 fail_after: 4096,
++                block_once: None,
+             }),
+             lance_schema,
+             version,
+@@ -5650,8 +5852,11 @@ mod tests {
+ 
+     /// A deferred batch that needs out-of-line buffers cannot be positioned
+     /// while earlier batches are unwritten, so it is rejected.
++    #[rstest]
+     #[tokio::test]
+-    async fn test_deferred_batch_with_out_of_line_buffers_is_rejected() {
++    async fn test_deferred_batch_with_out_of_line_buffers_is_rejected(
++        #[values(false, true)] wide_list: bool,
++    ) {
+         let obj_store = Arc::new(ObjectStore::local());
+         let arrow_schema = Arc::new(Schema::new(vec![
+             Field::new("id", DataType::Int64, false),
+@@ -5671,13 +5876,34 @@ mod tests {
+             ],
+         )
+         .unwrap();
++        let batch = if wide_list {
++            use lance_arrow::RecordBatchExt;
++            let width = 12 * 1024;
++            let list = ListArray::new(
++                Arc::new(Field::new("item", DataType::Int32, true)),
++                OffsetBuffer::from_lengths([width; 2]),
++                Arc::new(Int32Array::from_iter_values(0..2 * width as i32)),
++                None,
++            );
++            batch
++                .try_with_column(
++                    Field::new("series", list.data_type().clone(), false),
++                    Arc::new(list),
++                )
++                .unwrap()
++        } else {
++            batch
++        };
+         let tmp_path = TempObjFile::default();
+-        let lance_schema = LanceSchema::try_from(arrow_schema.as_ref()).unwrap();
++        let lance_schema = LanceSchema::try_from(batch.schema().as_ref()).unwrap();
+         let mut writer = create_writer(
+             obj_store.create(&tmp_path).await.unwrap(),
+             lance_schema,
+             ConcreteFileVersion::V2_1,
+-            FileWriterOptions::default(),
++            FileWriterOptions {
++                max_page_bytes: Some(64 * 1024),
++                ..Default::default()
++            },
+         )
+         .unwrap();
+         // With nothing pending the first batch is positioned correctly.

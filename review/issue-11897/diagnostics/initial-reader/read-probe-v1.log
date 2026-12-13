@@ -1,0 +1,15 @@
+   Compiling lance-encoding v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/bench/repo/rust/lance-encoding)
+warning: lance-linalg@16.0.0-beta.15: fp16kernels feature is not enabled, skipping build of fp16 kernels
+warning: lance-linalg@16.0.0-beta.15: fp16kernels feature is not enabled, skipping build of bf16 kernels
+   Compiling lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/bench/repo/rust/lance-file)
+   Compiling lance-table v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/bench/repo/rust/lance-table)
+   Compiling lance-index v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/bench/repo/rust/lance-index)
+   Compiling lance-table-runtime v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/bench/repo/rust/lance-table-runtime)
+   Compiling lance v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/bench/repo/rust/lance)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `lance` (example "wide_probe") generated 1 warning
+    Finished `release-no-lto` profile [optimized] target(s) in 7m 08s
+nice -n 8 cargo build --locked --profile release-no-lto --no-default-features  1641.60s user 21.93s system 388% cpu 7:08.25 total

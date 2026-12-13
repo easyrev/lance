@@ -1,0 +1,74 @@
+2026-12-13T06:05:17Z
+/data/workspaces/wide/bin/base: OK
+/data/workspaces/wide/bin/read: OK
+/data/workspaces/wide/bin/trace-base: OK
+/data/workspaces/wide/bin/trace-read: OK
+e0ada14cba030aca37a63d9b5a40569f06aa6e994516778a38100ec340c3309e  wide_probe.rs
+aae145f112e8919296c9a144d0eef400f1c76c884b56e33a20bb9d563b754508  lengths.txt
+3192f48ce50430cd5a569339c170aeefa356ff6f012903d07ea394ece50f017d  matrix.py
+fdd3c3d0f0cd25399ff88456284cc228b34b3ad412291a57d0116dc76b27ba81  trace_probe.rs
+97c9b1b586f694dc65f49c71041f0fe701eea29e8cf7f1b538b393bcedac5edb  trace_inject.py
+6f2d57474ddd95ec0171f6253d0c0dc41f3312c5645f2dcf86ca60b9fb0c3f04  linux.sh
+1ebc5bcfa4836661160a0861057a91f4597bbb9312bfb61d9a4c1c6444254b47  write.patch
+e85ea813a6d8f948a9d31da66a322f7c4b29082c4bbcaf69a6dcd0819ba019eb  read.patch
+## HEAD (no branch)
+ M rust/lance-file/src/versions/v2_1/writer.rs
+ M rust/lance-file/src/versions/v2_2/writer.rs
+ M rust/lance-file/src/versions/v2_3/writer.rs
+ M rust/lance-file/src/writer.rs
+ M rust/lance-file/src/writer/structural.rs
+ M rust/lance-file/src/writer_tests.rs
+?? rust/lance-file/src/writer/structural/wide_list.rs
+?? rust/lance/examples/lengths.txt
+?? rust/lance/examples/wide_probe.rs
+2026-12-13T06:05:23Z
+5474ab3cad60129697a8870676ea940cd6a86f142327cf9122d8e80317c1794e  /data/workspaces/wide/grouped/bin/write
+   Compiling lance v16.0.0-beta.15 (/data/workspaces/wide/grouped/repo/rust/lance)
+    Finished `release-no-lto` profile [optimized] target(s) in 9m 07s
+
+real	9m7.322s
+user	54m26.184s
+sys	1m53.877s
+bac1bca9b8bcab658e914f1cbb1585b2e3a0ed42d0852e662207ec25a375a7f7  /data/workspaces/wide/grouped/bin/trace-write
+/data/workspaces/wide/grouped/bin/trace-base: OK
+/data/workspaces/wide/grouped/bin/trace-write: OK
+/data/workspaces/wide/grouped/bin/trace-read: OK
+TRACE sink 0 1000 813284260
+TRACE verified 1000 400000000
+TRACE verified 519 207600000
+TRACE verified 4 1600000
+TRACE verified 1000 400000000
+TRACE verified 519 207600000
+TRACE sink 984 16 13012548
+TRACE verified 1000 400000000
+TRACE sink 990 10 7775576
+TRACE verified 1000 391722412
+TRACE verified 519 197881988
+TRACE verified 4 828343
+TRACE verified 1000 391722412
+TRACE verified 519 197881988
+TRACE sink 992 8 6665136
+TRACE verified 1000 391722412
+TRACE sink 0 1000 805484445
+TRACE verified 1000 400000000
+TRACE verified 519 207600000
+TRACE verified 4 1600000
+TRACE verified 1000 400000000
+TRACE verified 519 207600000
+TRACE sink 984 16 12888012
+TRACE verified 1000 400000000
+TRACE sink 0 1000 785743532
+TRACE verified 1000 391722412
+TRACE verified 519 197881988
+TRACE verified 4 828343
+TRACE verified 1000 391722412
+TRACE verified 519 197881988
+TRACE sink 992 8 6601480
+TRACE verified 1000 391722412
+/data/workspaces/wide/grouped/bin/base: OK
+/data/workspaces/wide/grouped/bin/write: OK
+/data/workspaces/wide/grouped/bin/read: OK
+2026-12-13T06:17:41Z
+verified 372 operations
+2026-12-13T06:19:41Z
+2026-12-13T06:19:41Z

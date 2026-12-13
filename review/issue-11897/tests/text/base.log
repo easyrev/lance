@@ -1,0 +1,65 @@
+    Blocking waiting for file lock on build directory
+   Compiling lance-jsonb v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text/base/rust/lance-jsonb)
+   Compiling lance-derive v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text/base/rust/lance-derive)
+   Compiling lance-bitpacking v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text/base/rust/compression/bitpacking)
+   Compiling fsst v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text/base/rust/compression/fsst)
+   Compiling lance-datagen v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text/base/rust/lance-datagen)
+   Compiling lance-arrow v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text/base/rust/lance-arrow)
+   Compiling lance-core v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text/base/rust/lance-core)
+   Compiling lance-testing v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text/base/rust/lance-testing)
+   Compiling lance-namespace v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text/base/rust/lance-namespace)
+   Compiling lance-io v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text/base/rust/lance-io)
+   Compiling lance-encoding v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text/base/rust/lance-encoding)
+   Compiling lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-text/base/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 1m 45s
+────────────
+ Nextest run ID def751a5-5b01-42ab-86fb-399c4e98126f with nextest profile: default
+    Starting 2 tests across 1 binary (1195 tests skipped)
+        PASS [   8.354s] (1/2) lance-file reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_1_v2_2
+        FAIL [   1.941s] (2/2) lance-file reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_2_v2_3
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_2_v2_3 ... FAILED
+
+    failures:
+
+    failures:
+        reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_2_v2_3
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1196 filtered out; finished in 1.92s
+
+  stderr ───
+    SHAPE V2_3 pages=1 max_buffer=128476616
+
+    thread 'reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_2_v2_3' (62285572) panicked at rust/lance-file/src/reader.rs:7980:13:
+    assertion failed: format!("{:?}",pages[0].encoding).contains("MiniBlock")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [  10.307s] 2 tests run: 1 passed, 1 failed, 1195 skipped
+        PASS [   8.354s] (1/2) lance-file reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_1_v2_2
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_1_v2_2 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1196 filtered out; finished in 8.33s
+
+  stderr ───
+    SHAPE V2_2 pages=1 max_buffer=128476616
+    TEXT V2_2 1 1 16384 248 128 2008464 1 9 128509384 128476616
+    TEXT V2_2 1 2 8192 246 128 4015456 1 8 128476616 128476616
+    SHAPE V2_2 pages=1 max_buffer=128476616
+    TEXT V2_2 4 1 16384 63 128 4206352 28 9 128509384 128476616
+    TEXT V2_2 4 2 8192 62 128 4174048 0 8 128476616 128476616
+    SHAPE V2_2 pages=1 max_buffer=128476616
+    TEXT V2_2 16 1 16384 17 128 16791856 8 9 128509384 128476616
+    TEXT V2_2 16 2 8192 17 128 16755872 0 8 128476616 128476616
+
+        FAIL [   1.941s] (2/2) lance-file reader::tests::test_large_text_disjoint_ranges_at_default_cutoff::case_2_v2_3
+error: test run failed
+
+real	1m57.755s
+user	1m36.482s
+sys	0m3.813s

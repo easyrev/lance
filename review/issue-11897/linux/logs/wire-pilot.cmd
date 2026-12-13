@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( python3 -u wire_run.py --tag pilot --reps 0 --formats 2.2 2>&1|tee logs/wire/pilot.log ); date -u +%FT%TZ

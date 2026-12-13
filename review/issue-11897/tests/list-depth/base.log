@@ -1,0 +1,124 @@
+   Compiling lance-jsonb v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v3/base/rust/lance-jsonb)
+   Compiling lance-derive v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v3/base/rust/lance-derive)
+   Compiling lance-bitpacking v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v3/base/rust/compression/bitpacking)
+   Compiling fsst v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v3/base/rust/compression/fsst)
+   Compiling lance-datagen v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v3/base/rust/lance-datagen)
+   Compiling lance-arrow v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v3/base/rust/lance-arrow)
+   Compiling lance-core v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v3/base/rust/lance-core)
+   Compiling lance-testing v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v3/base/rust/lance-testing)
+   Compiling lance-namespace v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v3/base/rust/lance-namespace)
+   Compiling lance-io v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v3/base/rust/lance-io)
+   Compiling lance-encoding v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v3/base/rust/lance-encoding)
+   Compiling lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/check-depth-v3/base/rust/lance-file)
+    Finished `ci` profile [unoptimized + debuginfo] target(s) in 38.30s
+────────────
+ Nextest run ID c3bd27c5-6b5a-4207-83e5-80144833dc3c with nextest profile: default
+    Starting 6 tests across 1 binary (1195 tests skipped)
+        PASS [   4.135s] (1/6) lance-file reader::tests::test_list_depth_real_threshold::case_1_stable21
+        PASS [   3.671s] (2/6) lance-file reader::tests::test_list_depth_real_threshold::case_2_stable22
+        PASS [   3.627s] (3/6) lance-file reader::tests::test_list_depth_real_threshold::case_3_planar
+        PASS [   4.754s] (4/6) lance-file reader::tests::test_list_depth_real_threshold::case_4_nulls21
+        PASS [   4.094s] (5/6) lance-file reader::tests::test_list_depth_real_threshold::case_5_nulls22
+        PASS [   4.249s] (6/6) lance-file reader::tests::test_list_depth_real_threshold::case_6_nulls23
+────────────
+     Summary [  24.534s] 6 tests run: 6 passed, 1195 skipped
+        PASS [   4.135s] (1/6) lance-file reader::tests::test_list_depth_real_threshold::case_1_stable21
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_list_depth_real_threshold::case_1_stable21 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 4.11s
+
+  stderr ───
+    DEPTH_LAYOUT V2_1 false 1 139169744 false
+    LIST_DEPTH V2_1 false all 263 24 11 139744304
+    LIST_DEPTH V2_1 false ranges 225 14 12 125557824
+    LIST_DEPTH V2_1 false full_batch 263 2 9 139169744
+    LIST_DEPTH V2_1 false one 13 13 4 44684184
+    LIST_DEPTH V2_1 false first 3 1 9 139169744
+
+        PASS [   3.671s] (2/6) lance-file reader::tests::test_list_depth_real_threshold::case_2_stable22
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_list_depth_real_threshold::case_2_stable22 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 3.65s
+
+  stderr ───
+    DEPTH_LAYOUT V2_2 false 1 131770848 false
+    LIST_DEPTH V2_2 false all 263 24 10 132409248
+    LIST_DEPTH V2_2 false ranges 225 14 12 118882392
+    LIST_DEPTH V2_2 false full_batch 263 2 8 131770848
+    LIST_DEPTH V2_2 false one 13 13 4 42306728
+    LIST_DEPTH V2_2 false first 3 1 8 131770848
+
+        PASS [   3.627s] (3/6) lance-file reader::tests::test_list_depth_real_threshold::case_3_planar
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_list_depth_real_threshold::case_3_planar ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 3.61s
+
+  stderr ───
+    DEPTH_LAYOUT V2_3 false 1 131515472 false
+    LIST_DEPTH V2_3 false all 263 24 10 131644531
+    LIST_DEPTH V2_3 false ranges 225 14 12 118652000
+    LIST_DEPTH V2_3 false full_batch 263 2 8 131515472
+    LIST_DEPTH V2_3 false one 13 13 4 42224736
+    LIST_DEPTH V2_3 false first 3 1 8 131515472
+
+        PASS [   4.754s] (4/6) lance-file reader::tests::test_list_depth_real_threshold::case_4_nulls21
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_list_depth_real_threshold::case_4_nulls21 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 4.74s
+
+  stderr ───
+    DEPTH_LAYOUT V2_1 true 835 324944 false
+    LIST_DEPTH V2_1 true all 2603 237 847 86028694
+    LIST_DEPTH V2_1 true ranges 2565 151 18 84467704
+    LIST_DEPTH V2_1 true full_batch 2603 6 11 85668248
+    LIST_DEPTH V2_1 true one 13 13 2 463480
+    LIST_DEPTH V2_1 true first 3 1 11 85668248
+
+        PASS [   4.094s] (5/6) lance-file reader::tests::test_list_depth_real_threshold::case_5_nulls22
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_list_depth_real_threshold::case_5_nulls22 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 4.08s
+
+  stderr ───
+    DEPTH_LAYOUT V2_2 true 835 301760 false
+    LIST_DEPTH V2_2 true all 2603 237 846 77806756
+    LIST_DEPTH V2_2 true ranges 2565 151 17 76324280
+    LIST_DEPTH V2_2 true full_batch 2603 6 10 77408552
+    LIST_DEPTH V2_2 true one 13 13 2 415528
+    LIST_DEPTH V2_2 true first 3 1 10 77408552
+
+        PASS [   4.249s] (6/6) lance-file reader::tests::test_list_depth_real_threshold::case_6_nulls23
+  stdout ───
+
+    running 1 test
+    test reader::tests::test_list_depth_real_threshold::case_6_nulls23 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 4.23s
+
+  stderr ───
+    DEPTH_LAYOUT V2_3 true 835 300672 false
+    LIST_DEPTH V2_3 true all 2603 237 11 76888248
+    LIST_DEPTH V2_3 true ranges 2565 151 17 75635992
+    LIST_DEPTH V2_3 true full_batch 2603 6 10 76709200
+    LIST_DEPTH V2_3 true one 13 13 2 412352
+    LIST_DEPTH V2_3 true first 3 1 10 76709200
+
+
+real	1m5.073s
+user	1m42.222s
+sys	0m4.493s

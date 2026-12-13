@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( cd leaf && bash linux.sh build read && bash linux.sh matrix pilot 0 pilot && bash linux.sh matrix check 0 check && bash leaf-trace.sh ); date -u +%FT%TZ

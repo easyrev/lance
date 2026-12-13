@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( bash grouped-setup.sh write-fast.patch && cd grouped && bash linux.sh build write && bash linux.sh trace-build write && bash linux.sh trace-run && bash linux.sh matrix check 0 check ); date -u +%FT%TZ

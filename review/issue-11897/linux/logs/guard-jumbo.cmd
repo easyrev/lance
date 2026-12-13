@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( test ! -e adaptive/tune-target && cp jumbo-linux.sh adaptive/ && ln -s ../target adaptive/tune-target && cd adaptive && bash jumbo-linux.sh build && bash jumbo-linux.sh run ); date -u +%FT%TZ

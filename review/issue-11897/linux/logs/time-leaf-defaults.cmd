@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( cd leaf/defaults && env -u LANCE_DEFAULT_IO_BUFFER_SIZE -u LANCE_DEFAULT_BATCH_SIZE -u LANCE_DEFAULT_FRAGMENT_READAHEAD -u LANCE_DEFAULT_BATCH_READAHEAD python3 -u defaults_run.py --reps 5 >logs/default.log 2>&1 ); date -u +%FT%TZ

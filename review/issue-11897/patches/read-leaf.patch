@@ -1,0 +1,76 @@
+diff --git a/rust/lance-encoding/src/encodings/logical/primitive/field.rs b/rust/lance-encoding/src/encodings/logical/primitive/field.rs
+index 4d88e5d57c02dac32a21bfffbcef4ec55464ff3a..06482e1e2524425e6b6da13e66667c6c211f8296 100644
+--- a/rust/lance-encoding/src/encodings/logical/primitive/field.rs
++++ b/rust/lance-encoding/src/encodings/logical/primitive/field.rs
+@@ -1037,7 +1037,9 @@ impl StructuralPrimitiveFieldScheduler {
+                     mini_block,
+                     decompressors,
+                 )?;
+-                scheduler.allow_sharding = allow_simple_sharding && list_read_mode.is_none();
++                if allow_simple_sharding && list_read_mode.is_none() {
++                    scheduler.enable_sharding_for(&target_field.data_type());
++                }
+                 scheduler.structural_projection = list_read_mode.map(|mode| StructuralProjection {
+                     mode,
+                     data_type: target_field.data_type(),
+diff --git a/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs b/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+index 40b30fab476a8741fa03293e96b3bada4fb09d3a..7d9810e51183c8a17252c917aa373a26777e2ae9 100644
+--- a/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
++++ b/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+@@ -2248,7 +2248,7 @@ impl CachedPageData for MiniBlockCacheableState {
+ #[derive(Debug)]
+ pub struct MiniBlockScheduler {
+     // Blob descriptors and sparse item streams are consumed as a unit by their wrapper.
+-    pub(super) allow_sharding: bool,
++    allow_sharding: bool,
+     pub(super) structural_projection: Option<StructuralProjection>,
+     structural_cache: Option<WeakLanceCache>,
+     // These come from the protobuf
+@@ -3180,6 +3180,13 @@ impl StructuralPageScheduler for MiniBlockScheduler {
+ }
+ 
+ impl MiniBlockScheduler {
++    pub(super) fn enable_sharding_for(&mut self, leaf: &arrow_schema::DataType) {
++        // List schedulers pass the item type here. Keep variable-width leaves
++        // in one decoder: concatenating their partial buffers can exceed the
++        // byte estimate, especially when reading disjoint string ranges.
++        self.allow_sharding = leaf.primitive_width().is_some();
++    }
++
+     fn schedule_load(
+         &self,
+         page_meta: &Arc<MiniBlockCacheableState>,
+diff --git a/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs b/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs
+index 6f720e2c9cf167fa6ac3e4cb9b8b3439b4f7b171..4d5e4ed0af089638aa36142968bd379b907b053a 100644
+--- a/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs
++++ b/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs
+@@ -320,6 +320,29 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn test_miniblock_keeps_variable_width_leaves_together() {
++        use arrow_schema::DataType;
++        let io: Arc<dyn EncodingsIo> = Arc::new(RecordingIo::default());
++        let mut page = large_page();
++        let ranges = [0..3, 4..18, 19..24];
++        for leaf in [
++            DataType::Utf8,
++            DataType::LargeUtf8,
++            DataType::Binary,
++            DataType::LargeBinary,
++        ] {
++            page.enable_sharding_for(&leaf);
++            let tasks = page.schedule_ranges(&ranges, &io).unwrap();
++            assert_eq!(tasks.len(), 1);
++            assert_eq!(tasks[0].num_rows, 22);
++        }
++        page.enable_sharding_for(&DataType::Int16);
++        let tasks = page.schedule_ranges(&ranges, &io).unwrap();
++        assert!(tasks.len() > 1);
++        assert_eq!(tasks.iter().map(|t| t.num_rows).sum::<u64>(), 22);
++    }
++
+     #[test]
+     fn test_miniblock_keeps_fixed_size_list_children_together() {
+         use crate::repdef::DefinitionInterpretation::{AllValidItem, AllValidList, NullableItem};

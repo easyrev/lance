@@ -1,0 +1,28 @@
+   Compiling lance-jsonb v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/fastwrite/rust/lance-jsonb)
+   Compiling lance-derive v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/fastwrite/rust/lance-derive)
+   Compiling lance-bitpacking v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/fastwrite/rust/compression/bitpacking)
+   Compiling fsst v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/fastwrite/rust/compression/fsst)
+   Compiling lance-datagen v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/fastwrite/rust/lance-datagen)
+   Compiling lance-arrow v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/fastwrite/rust/lance-arrow)
+   Compiling lance-core v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/fastwrite/rust/lance-core)
+   Compiling lance-testing v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/fastwrite/rust/lance-testing)
+   Compiling lance-namespace v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/fastwrite/rust/lance-namespace)
+   Compiling lance-io v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/fastwrite/rust/lance-io)
+   Compiling lance-encoding v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/fastwrite/rust/lance-encoding)
+   Compiling lance-file v16.0.0-beta.15 (/private/tmp/lance-wide.KGL4jzxk/fastwrite/rust/lance-file)
+error[E0435]: attempt to use a non-constant value in a constant
+    --> rust/lance-file/src/writer_tests.rs:4259:48
+     |
+4259 |             OffsetBuffer::from_lengths([width; n]),
+     |                                                ^ non-constant value
+     |
+help: consider using `const` instead of `let`
+     |
+4256 -         let n = 18;
+4256 +         const n: /* Type */ = 18;
+     |
+
+For more information about this error, try `rustc --explain E0435`.
+error: could not compile `lance-file` (lib test) due to 1 previous error
+error: command `$HOME/.rustup/toolchains/1.98.1-aarch64-apple-darwin/bin/cargo '--color=never' test --no-run '--message-format=json-render-diagnostics' '--package=lance-file' --lib '--profile=ci' --locked` exited with code 101
+nice -n 8 cargo nextest run --cargo-profile ci -p lance-file --lib --locked    63.87s user 2.83s system 185% cpu 35.994 total

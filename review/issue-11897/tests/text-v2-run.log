@@ -1,0 +1,42 @@
+2026-12-13T07:07:10Z
+804f393e9d7d288656ef3997ae4e7c97db35da529e7a90c1913e120e4469a4f1  /private/tmp/lance-wide.KGL4jzxk/bench/large_text.rs
+b7ce528caec15062c252b56ff568a054efe358ea3c0d03687793fa74dbaea687  $HOME/.t3/scratch/2026-12-12-issue-a-s-2024-vllm-34a9dc8f/lance-11897-implementation/patches/read.patch
+ rust/lance-file/src/reader.rs | 82 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 82 insertions(+)
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+c15a2b4b1c50a4d731df9bba57ef16972ad54c230bcfa2da7f3c6079b17fe2ed  rust/lance-file/src/reader.rs
+cargo nextest run --cargo-profile ci --locked -p lance-file --lib --test-threads 1 --no-fail-fast --success-output final -E test\(test_large_text_disjoint_ranges_at_default_cutoff\) 
+    TEXT V2_2 1 1 16384 248 128 2008464 1 9 128509384 128476616
+    TEXT V2_2 1 2 8192 246 128 4015456 1 8 128476616 128476616
+    TEXT V2_2 4 1 16384 63 128 4206352 28 9 128509384 128476616
+    TEXT V2_2 4 2 8192 62 128 4174048 0 8 128476616 128476616
+    TEXT V2_2 16 1 16384 17 128 16791856 8 9 128509384 128476616
+    TEXT V2_2 16 2 8192 17 128 16755872 0 8 128476616 128476616
+    TEXT V2_3 1 1 16384 248 128 2008464 1 9 128509384 128476616
+    TEXT V2_3 1 2 8192 246 128 4015456 1 8 128476616 128476616
+    TEXT V2_3 4 1 16384 63 128 4206352 28 9 128509384 128476616
+    TEXT V2_3 4 2 8192 62 128 4174048 0 8 128476616 128476616
+    TEXT V2_3 16 1 16384 17 128 16791856 8 9 128509384 128476616
+    TEXT V2_3 16 2 8192 17 128 16755872 0 8 128476616 128476616
+2026-12-13T07:08:33Z
+ .../src/encodings/logical/primitive.rs             | 18 ++---
+ .../src/encodings/logical/primitive/field.rs       |  1 +
+ .../encodings/logical/primitive/fullzip_decode.rs  |  3 +-
+ rust/lance-file/src/reader.rs                      | 82 ++++++++++++++++++++++
+ 4 files changed, 88 insertions(+), 16 deletions(-)
+c760afc24631d45996169b4bd530382c76da6fcb8e3f12e1236c8ad672d9a660  Cargo.lock
+c15a2b4b1c50a4d731df9bba57ef16972ad54c230bcfa2da7f3c6079b17fe2ed  rust/lance-file/src/reader.rs
+cargo nextest run --cargo-profile ci --locked -p lance-file --lib --test-threads 1 --no-fail-fast --success-output final -E test\(test_large_text_disjoint_ranges_at_default_cutoff\) 
+    TEXT V2_2 1 1 16384 251 128 2008464 29 9 128509384 128476616
+    TEXT V2_2 1 2 8192 244 128 4015456 4 8 128476616 128476616
+    TEXT V2_2 4 1 16384 62 128 5523696 30 9 128509384 128476616
+    TEXT V2_2 4 2 8192 60 128 6651504 3 8 128476616 128476616
+    TEXT V2_2 16 1 16384 16 128 16790464 6 9 128509384 128476616
+    TEXT V2_2 16 2 8192 15 128 16755872 0 8 128476616 128476616
+    TEXT V2_3 1 1 16384 251 128 2008464 29 9 128509384 128476616
+    TEXT V2_3 1 2 8192 244 128 4015456 4 8 128476616 128476616
+    TEXT V2_3 4 1 16384 62 128 5523696 30 9 128509384 128476616
+    TEXT V2_3 4 2 8192 60 128 6651504 3 8 128476616 128476616
+    TEXT V2_3 16 1 16384 16 128 16790464 6 9 128509384 128476616
+    TEXT V2_3 16 2 8192 15 128 16755872 0 8 128476616 128476616
+2026-12-13T07:09:36Z

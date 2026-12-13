@@ -1,0 +1,1 @@
+set -euo pipefail; cd /data/workspaces/wide; export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"; date -u +%FT%TZ; ( python3 -u wire_layout.py --tag layout --reps 5 2>&1 |tee logs/wire/layout.log ); date -u +%FT%TZ

@@ -1,0 +1,816 @@
+diff --git a/rust/lance-encoding/src/encodings/logical/primitive.rs b/rust/lance-encoding/src/encodings/logical/primitive.rs
+index 16c291f456cbc320eeb50cbc8ff28f91c3c34510..0f6edc751804955cf8d7e5742569a82842d11eb4 100644
+--- a/rust/lance-encoding/src/encodings/logical/primitive.rs
++++ b/rust/lance-encoding/src/encodings/logical/primitive.rs
+@@ -85,6 +85,9 @@ const MAX_LEGACY_RLE_LEVELS: u64 = ((u16::MAX as u64 - std::mem::size_of::<u64>(
+     / (std::mem::size_of::<u16>() as u64 + std::mem::size_of::<u8>() as u64))
+     * u8::MAX as u64;
+ 
++/// Target stored bytes per load for oversized structural pages.
++const LARGE_PAGE_LOAD_BYTES: u64 = 32 * 1024 * 1024;
++
+ struct PageLoadTask {
+     decoder_fut: BoxFuture<'static, Result<Box<dyn StructuralPageDecoder>>>,
+     num_rows: u64,
+@@ -253,26 +256,13 @@ trait StructuralPageScheduler: std::fmt::Debug + Send + Sync {
+ 
+ /// A chunk that has been loaded by the miniblock scheduler (but not
+ /// yet decoded)
+-#[derive(Debug)]
++#[derive(Debug, Clone)]
+ struct LoadedChunk {
+     data: LanceBuffer,
+     items_in_chunk: u64,
+-    byte_range: Range<u64>,
+     chunk_idx: usize,
+ }
+ 
+-impl Clone for LoadedChunk {
+-    fn clone(&self) -> Self {
+-        Self {
+-            // Safe as we always create borrowed buffers here
+-            data: self.data.clone(),
+-            items_in_chunk: self.items_in_chunk,
+-            byte_range: self.byte_range.clone(),
+-            chunk_idx: self.chunk_idx,
+-        }
+-    }
+-}
+-
+ pub trait CachedPageData: Any + Send + Sync + DeepSizeOf + 'static {
+     fn as_arc_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync + 'static>;
+ }
+diff --git a/rust/lance-encoding/src/encodings/logical/primitive/field.rs b/rust/lance-encoding/src/encodings/logical/primitive/field.rs
+index 7b3b4c004d010064ca6156f10c15f1feacec9731..4d88e5d57c02dac32a21bfffbcef4ec55464ff3a 100644
+--- a/rust/lance-encoding/src/encodings/logical/primitive/field.rs
++++ b/rust/lance-encoding/src/encodings/logical/primitive/field.rs
+@@ -1037,6 +1037,7 @@ impl StructuralPrimitiveFieldScheduler {
+                     mini_block,
+                     decompressors,
+                 )?;
++                scheduler.allow_sharding = allow_simple_sharding && list_read_mode.is_none();
+                 scheduler.structural_projection = list_read_mode.map(|mode| StructuralProjection {
+                     mode,
+                     data_type: target_field.data_type(),
+diff --git a/rust/lance-encoding/src/encodings/logical/primitive/fullzip_decode.rs b/rust/lance-encoding/src/encodings/logical/primitive/fullzip_decode.rs
+index 6cb0850019419847f130b8d78a5e6c1e7059f456..6448c8bf28a48803775fc1d9d5f739d2fe6e0790 100644
+--- a/rust/lance-encoding/src/encodings/logical/primitive/fullzip_decode.rs
++++ b/rust/lance-encoding/src/encodings/logical/primitive/fullzip_decode.rs
+@@ -36,6 +36,7 @@ use crate::repdef::{
+ };
+ use crate::utils::bytepack::ByteUnpacker;
+ 
++use super::LARGE_PAGE_LOAD_BYTES;
+ use super::structure::{StructuralMetadataIo, StructuralProjection};
+ use super::{
+     CachedPageData, NoCachedPageData, PageInitialization, PageInitializationBuffers, PageLoadTask,
+@@ -73,8 +74,6 @@ impl ZippedCachePolicy {
+     }
+ }
+ 
+-/// Bytes of a page loaded per task when the page is larger.
+-const LARGE_PAGE_LOAD_BYTES: u64 = 32 * 1024 * 1024;
+ /// Minimum simple full-zip shard size under tight process cgroup limits.
+ const MIN_SIMPLE_PAGE_LOAD_BYTES: u64 = 1024 * 1024;
+ const CGROUP_SAMPLE_INTERVAL: std::time::Duration = std::time::Duration::from_secs(1);
+diff --git a/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs b/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+index 40f651863497d3455554cce8686bbd14ca8f960b..f8c2f8ea582dcda332953c2626160d793d00aaf0 100644
+--- a/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
++++ b/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode.rs
+@@ -41,6 +41,7 @@ use crate::format::{EncodingUtils, metadata};
+ use crate::repdef::{DefinitionInterpretation, LevelBuffer, RepDefUnraveler, max_visible_level};
+ 
+ mod binary_slices;
++mod load;
+ mod structure;
+ 
+ use super::chunk_index::{ItemCounts, MiniBlockChunkIndex, PrefixSums, RowMapping};
+@@ -2246,6 +2247,8 @@ impl CachedPageData for MiniBlockCacheableState {
+ /// `ChunkDrainInstructions`.
+ #[derive(Debug)]
+ pub struct MiniBlockScheduler {
++    // Blob descriptors and sparse item streams are consumed as a unit by their wrapper.
++    pub(super) allow_sharding: bool,
+     pub(super) structural_projection: Option<StructuralProjection>,
+     structural_cache: Option<WeakLanceCache>,
+     // These come from the protobuf
+@@ -2388,6 +2391,7 @@ impl MiniBlockScheduler {
+ 
+         Ok(Self {
+             buffers,
++            allow_sharding: false,
+             structural_projection: None,
+             structural_cache: None,
+             rep_decompressor,
+@@ -2403,19 +2407,6 @@ impl MiniBlockScheduler {
+             has_large_chunk: layout.has_large_chunk,
+         })
+     }
+-
+-    fn lookup_chunks(&self, chunk_indices: &[usize]) -> Vec<LoadedChunk> {
+-        let chunk_index = &self.page_meta.as_ref().unwrap().chunk_index;
+-        chunk_indices
+-            .iter()
+-            .map(|&chunk_idx| LoadedChunk {
+-                byte_range: chunk_index.byte_range(chunk_idx),
+-                items_in_chunk: chunk_index.items_in_chunk(chunk_idx),
+-                chunk_idx,
+-                data: LanceBuffer::empty(),
+-            })
+-            .collect()
+-    }
+ }
+ 
+ #[derive(Debug, PartialEq, Eq, Clone, Copy)]
+@@ -3151,6 +3142,50 @@ impl StructuralPageScheduler for MiniBlockScheduler {
+ 
+         ensure_scheduled_rows(num_rows, &chunk_instructions)?;
+ 
++        let mut boundary = None;
++        if self.allow_sharding
++            && num_rows > 1
++            && self.buffers.chunk_data.1 > 2 * super::LARGE_PAGE_LOAD_BYTES
++        {
++            let loads = load::plan(
++                &page_meta.chunk_index,
++                chunk_instructions,
++                super::LARGE_PAGE_LOAD_BYTES,
++                load::follow_up_bytes(self.buffers.chunk_data.1, io.io_buffer_size()),
++            );
++            return Ok(loads
++                .into_iter()
++                .enumerate()
++                .map(|(i, load)| self.schedule_load(page_meta, load, io, i == 0, &mut boundary))
++                .collect());
++        }
++
++        let load = load::Load {
++            rows: num_rows,
++            instructions: chunk_instructions,
++            shares_last: false,
++        };
++        Ok(vec![self.schedule_load(
++            page_meta,
++            load,
++            io,
++            true,
++            &mut boundary,
++        )])
++    }
++}
++
++impl MiniBlockScheduler {
++    fn schedule_load(
++        &self,
++        page_meta: &Arc<MiniBlockCacheableState>,
++        load: load::Load,
++        io: &Arc<dyn EncodingsIo>,
++        first: bool,
++        boundary: &mut Option<load::Boundary>,
++    ) -> PageLoadTask {
++        let num_rows = load.rows;
++        let chunk_instructions = load.instructions;
+         let mut chunks_needed = Vec::with_capacity(chunk_instructions.len());
+         for ci in &chunk_instructions {
+             if chunks_needed.last().copied() != Some(ci.chunk_idx) {
+@@ -3158,10 +3193,12 @@ impl StructuralPageScheduler for MiniBlockScheduler {
+             }
+         }
+ 
+-        let mut loaded_chunks = self.lookup_chunks(&chunks_needed);
+-        let chunk_ranges = loaded_chunks
++        let prefix = boundary.take();
++        let skip = usize::from(prefix.is_some());
++        let chunk_ranges = chunks_needed
+             .iter()
+-            .map(|c| c.byte_range.clone())
++            .skip(skip)
++            .map(|&i| page_meta.chunk_index.byte_range(i))
+             .collect::<Vec<_>>();
+         let loaded_chunk_data = if self.structural_projection.is_some() {
+             structure::read_chunks(
+@@ -3173,8 +3210,24 @@ impl StructuralPageScheduler for MiniBlockScheduler {
+                 self.has_large_chunk,
+                 self.priority,
+             )
+-        } else {
++        } else if chunk_ranges.is_empty() {
++            futures::future::ready(Ok(Vec::new())).boxed()
++        } else if first {
+             io.submit_request(chunk_ranges, self.priority)
++        } else {
++            // As in FullZip, only a consumer waiting for this batch polls
++            // a follow-up load. It must make progress even when a sibling
++            // holds all the I/O buffer space until the batch is complete.
++            let io = io.with_bypass_backpressure().unwrap_or_else(|| io.clone());
++            let priority = self.priority;
++            async move { io.submit_request(chunk_ranges, priority).await }.boxed()
++        };
++        let loaded_chunk_data = if load.shares_last {
++            let (read, last) = load::share_last(loaded_chunk_data);
++            *boundary = Some(last);
++            read
++        } else {
++            loaded_chunk_data
+         };
+         let structural_projection = self.structural_projection.clone();
+ 
+@@ -3183,17 +3236,31 @@ impl StructuralPageScheduler for MiniBlockScheduler {
+         let value_decompressor = self.value_decompressor.clone();
+         let num_buffers = self.num_buffers;
+         let has_large_chunk = self.has_large_chunk;
+-        let dictionary = page_meta
+-            .dictionary
+-            .as_ref()
+-            .map(|dictionary| dictionary.clone());
++        let page_meta = page_meta.clone();
+         let def_meaning = self.def_meaning.clone();
+ 
+         let res = async move {
++            let prefix = match prefix {
++                Some(prefix) => Some(prefix.await?),
++                None => None,
++            };
+             let loaded_chunk_data = loaded_chunk_data.await?;
+-            for (loaded_chunk, chunk_data) in loaded_chunks.iter_mut().zip(loaded_chunk_data) {
+-                loaded_chunk.data = LanceBuffer::from_bytes(chunk_data, 1);
++            if loaded_chunk_data.len() != chunks_needed.len() - skip {
++                return Err(Error::internal(
++                    "Wrong number of mini-block chunks returned by I/O",
++                ));
+             }
++            // Don't reserve a LoadedChunk and an empty buffer for every chunk
++            // of every pending load. Build the decoder only when its data arrives.
++            let loaded_chunks = chunks_needed
++                .into_iter()
++                .zip(prefix.into_iter().chain(loaded_chunk_data))
++                .map(|(chunk_idx, data)| LoadedChunk {
++                    chunk_idx,
++                    items_in_chunk: page_meta.chunk_index.items_in_chunk(chunk_idx),
++                    data: LanceBuffer::from_bytes(data, 1),
++                })
++                .collect();
+ 
+             Ok(Box::new(MiniBlockDecoder {
+                 structural_projection,
+@@ -3201,10 +3268,10 @@ impl StructuralPageScheduler for MiniBlockScheduler {
+                 def_decompressor,
+                 value_decompressor,
+                 def_meaning,
+-                loaded_chunks: VecDeque::from_iter(loaded_chunks),
++                loaded_chunks,
+                 instructions: VecDeque::from(chunk_instructions),
+                 offset_in_current_chunk: 0,
+-                dictionary,
++                dictionary: page_meta.dictionary.clone(),
+                 num_rows,
+                 num_buffers,
+                 dictionary_max_value_size: Default::default(),
+@@ -3212,11 +3279,10 @@ impl StructuralPageScheduler for MiniBlockScheduler {
+             }) as Box<dyn StructuralPageDecoder>)
+         }
+         .boxed();
+-        let page_load_task = PageLoadTask {
++        PageLoadTask {
+             decoder_fut: res,
+             num_rows,
+-        };
+-        Ok(vec![page_load_task])
++        }
+     }
+ }
+ 
+@@ -3305,7 +3371,6 @@ mod tests {
+                 DefinitionInterpretation::AllValidItem
+             }]),
+             loaded_chunks: VecDeque::from([LoadedChunk {
+-                byte_range: 0..stored_bytes,
+                 data: chunk,
+                 items_in_chunk: 4,
+                 chunk_idx: 0,
+@@ -3434,7 +3499,6 @@ mod tests {
+             },
+             loaded_chunks: (0..num_chunks)
+                 .map(|chunk_idx| LoadedChunk {
+-                    byte_range: 0..chunk.len() as u64,
+                     data: LanceBuffer::from(chunk.clone()),
+                     items_in_chunk: 32,
+                     chunk_idx,
+@@ -3560,7 +3624,6 @@ mod tests {
+             loaded_chunks: VecDeque::from([LoadedChunk {
+                 data: LanceBuffer::reinterpret_slice(owner),
+                 items_in_chunk: if disjoint_selections { 3 } else { 2 },
+-                byte_range: 0..16,
+                 chunk_idx: 0,
+             }]),
+             instructions,
+@@ -3645,7 +3708,6 @@ mod tests {
+                     preamble_action: PreambleAction::Absent,
+                 },
+                 LoadedChunk {
+-                    byte_range: 0..chunk_data.len() as u64,
+                     data: LanceBuffer::from(chunk_data),
+                     items_in_chunk: num_rows,
+                     chunk_idx: 0,
+@@ -3777,7 +3839,6 @@ mod tests {
+                     preamble_action: PreambleAction::Absent,
+                 },
+                 LoadedChunk {
+-                    byte_range: 0..chunk.len() as u64,
+                     data: chunk,
+                     items_in_chunk: 1,
+                     chunk_idx: 0,
+@@ -3846,7 +3907,6 @@ mod tests {
+             ),
+             def_meaning: Arc::from([]),
+             loaded_chunks: VecDeque::from([LoadedChunk {
+-                byte_range: 0..chunk.len() as u64,
+                 data: chunk,
+                 items_in_chunk: 2,
+                 chunk_idx: 0,
+@@ -3930,7 +3990,6 @@ mod tests {
+             loaded_chunks: VecDeque::from([LoadedChunk {
+                 data: chunk_data,
+                 items_in_chunk: values.len() as u64,
+-                byte_range: 0..0,
+                 chunk_idx: 0,
+             }]),
+             instructions: VecDeque::from([ChunkInstructions {
+@@ -4077,7 +4136,6 @@ mod tests {
+                 }
+                 chunk.resize(chunk.len().next_multiple_of(MINIBLOCK_ALIGNMENT), 0);
+                 chunks.push_back(LoadedChunk {
+-                    byte_range: 0..chunk.len() as u64,
+                     data: LanceBuffer::from(chunk),
+                     items_in_chunk: 4,
+                     chunk_idx,
+@@ -4204,7 +4262,6 @@ mod tests {
+                 };
+                 let data = miniblock_chunk(&buffer, has_large_chunk);
+                 LoadedChunk {
+-                    byte_range: 0..data.len() as u64,
+                     data,
+                     items_in_chunk: chunk_items,
+                     chunk_idx,
+@@ -4336,7 +4393,6 @@ mod tests {
+                 })
+                 .collect(),
+             loaded_chunks: VecDeque::from([LoadedChunk {
+-                byte_range: 0..data.len() as u64,
+                 data,
+                 items_in_chunk: 3,
+                 chunk_idx: 0,
+@@ -4397,7 +4453,6 @@ mod tests {
+                 .into(),
+             def_meaning: Arc::from([]),
+             loaded_chunks: VecDeque::from([LoadedChunk {
+-                byte_range: 0..data.len() as u64,
+                 data,
+                 items_in_chunk: 64,
+                 chunk_idx: 0,
+@@ -4519,7 +4574,6 @@ mod tests {
+                 row_offset += num_rows;
+                 byte_offset += size;
+                 LoadedChunk {
+-                    byte_range: 0..data.len() as u64,
+                     data,
+                     items_in_chunk: num_rows,
+                     chunk_idx,
+@@ -4616,7 +4670,6 @@ mod tests {
+                 }
+                 let data = miniblock_chunk(&values, large_header);
+                 LoadedChunk {
+-                    byte_range: 0..data.len() as u64,
+                     data,
+                     items_in_chunk: 4,
+                     chunk_idx,
+@@ -4722,7 +4775,6 @@ mod tests {
+                 }
+                 chunk.resize(chunk.len().next_multiple_of(MINIBLOCK_ALIGNMENT), 0);
+                 LoadedChunk {
+-                    byte_range: 0..chunk.len() as u64,
+                     data: LanceBuffer::from(chunk),
+                     items_in_chunk: indices.len() as u64,
+                     chunk_idx,
+@@ -5548,7 +5600,6 @@ mod tests {
+                     preamble_action: PreambleAction::Absent,
+                 },
+                 LoadedChunk {
+-                    byte_range: 0..data.len() as u64,
+                     data,
+                     items_in_chunk,
+                     chunk_idx,
+@@ -5668,7 +5719,6 @@ mod tests {
+                     preamble_action: PreambleAction::Absent,
+                 },
+                 LoadedChunk {
+-                    byte_range: 0..data.len() as u64,
+                     data,
+                     items_in_chunk,
+                     chunk_idx,
+diff --git a/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs b/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3262e903b1e7bd7fbeaf29cea14ad6f44f216825
+--- /dev/null
++++ b/rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs
+@@ -0,0 +1,400 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: Copyright The Lance Authors
++
++use bytes::Bytes;
++use futures::{FutureExt, channel::oneshot, future::BoxFuture};
++use lance_core::{Error, Result, error::CloneableError};
++
++use super::{ChunkInstructions, MiniBlockChunkIndex, PreambleAction};
++
++pub(super) struct Load {
++    pub rows: u64,
++    pub instructions: Vec<ChunkInstructions>,
++    pub shares_last: bool,
++}
++
++/// Start small so a caller that stops early does not fetch a whole page.
++/// A scan that keeps consuming can use a wider request to keep parallel
++/// range reads busy. Limit subsequent groups to a quarter of the stored
++/// page and the scan's I/O window, with a floor of one normal load. A
++/// scheduler with a zero buffer imposes no limit. Do not speculate on a
++/// larger window if the scheduler does not advertise one.
++pub(super) fn follow_up_bytes(page: u64, io_window: Option<u64>) -> u64 {
++    use super::super::LARGE_PAGE_LOAD_BYTES as LOAD;
++    let window = match io_window {
++        Some(0) => u64::MAX,
++        Some(bytes) => bytes,
++        None => LOAD,
++    };
++    (page / 4).min(window).clamp(LOAD, 8 * LOAD)
++}
++
++/// Count stored bytes once per selected chunk. A load must end at a complete
++/// top-level row, even if that row spans many more bytes than the target.
++pub(super) fn plan(
++    index: &MiniBlockChunkIndex,
++    instructions: Vec<ChunkInstructions>,
++    first_target: u64,
++    follow_target: u64,
++) -> Vec<Load> {
++    let mut target = first_target;
++    let mut loads = Vec::new();
++    let mut current = Vec::new();
++    let mut rows = 0;
++    let mut bytes = 0_u64;
++    let mut previous = None;
++    let mut last_start = None;
++    for instruction in instructions {
++        if previous != Some(instruction.chunk_idx) {
++            // A row can continue for many chunks. Remember the last safe
++            // cut so those bytes count before we decide which load owns it.
++            if rows > 0 && instruction.rows_to_take > 0 {
++                last_start = Some((current.len(), rows, bytes));
++            }
++            let range = index.byte_range(instruction.chunk_idx);
++            bytes = bytes.saturating_add(range.end - range.start);
++            previous = Some(instruction.chunk_idx);
++        }
++        rows += instruction.rows_to_take;
++        current.push(instruction);
++        if bytes > target
++            && let Some((cut, load_rows, load_bytes)) = last_start.take()
++        {
++            let mut next = current.split_off(cut);
++            // One chunk can finish the previous list and start the next.
++            let first = &mut next[0];
++            let shares_last = first.preamble == PreambleAction::Take;
++            if shares_last {
++                current.push(ChunkInstructions {
++                    rows_to_take: 0,
++                    take_trailer: false,
++                    ..first.clone()
++                });
++                first.preamble = PreambleAction::Skip;
++            }
++            loads.push(Load {
++                rows: load_rows,
++                instructions: std::mem::replace(&mut current, next),
++                shares_last,
++            });
++            target = follow_target;
++            rows -= load_rows;
++            bytes -= load_bytes;
++        }
++    }
++    loads.push(Load {
++        rows,
++        instructions: current,
++        shares_last: false,
++    });
++    loads
++}
++
++type Chunks = BoxFuture<'static, Result<Vec<Bytes>>>;
++pub(super) type Boundary = BoxFuture<'static, Result<Bytes>>;
++
++/// Both loads can be polled independently. Only the last chunk crosses the
++/// boundary: cloning its slice would pin the entire coalesced I/O allocation
++/// until the following load is consumed.
++pub(super) fn share_last(read: Chunks) -> (Chunks, Boundary) {
++    let (send, receive) = oneshot::channel();
++    let last = async move {
++        let chunks = read.await.map_err(CloneableError::new)?;
++        let last = chunks.last().ok_or_else(|| {
++            CloneableError::new(Error::internal("Missing shared mini-block chunk"))
++        })?;
++        let boundary = Bytes::copy_from_slice(last);
++        let _ = send.send(chunks);
++        Ok::<_, CloneableError>(boundary)
++    }
++    .boxed()
++    .shared();
++    let other = last.clone();
++    let chunks = async move {
++        last.await.map_err(CloneableError::into_inner)?;
++        receive
++            .await
++            .map_err(|_| Error::internal("Dropped mini-block load"))
++    };
++    let boundary = async move { other.await.map_err(CloneableError::into_inner) };
++    (chunks.boxed(), boundary.boxed())
++}
++
++#[cfg(test)]
++mod tests {
++    use super::super::{MiniBlockBuffers, MiniBlockCacheableState, MiniBlockScheduler};
++    use super::*;
++    use crate::EncodingsIo;
++    use crate::encodings::logical::primitive::{
++        StructuralPageScheduler,
++        chunk_index::{PrefixSums, RowMapping},
++    };
++    use crate::encodings::physical::value::ValueDecompressor;
++    use crate::format::metadata;
++    use std::{
++        ops::Range,
++        sync::{Arc, Mutex},
++    };
++
++    #[test]
++    fn test_miniblock_follow_up_respects_page_and_io_window() {
++        const MIB: u64 = 1024 * 1024;
++        for (page, budget, target) in [
++            (128, Some(512), 32),
++            (800, Some(256), 200),
++            (800, Some(64), 64),
++            (800, Some(8), 32),
++            (800, None, 32),
++            (4096, Some(0), 256),
++        ] {
++            assert_eq!(
++                follow_up_bytes(page * MIB, budget.map(|b| b * MIB)),
++                target * MIB
++            );
++        }
++
++        let scheduler = large_page();
++        let index = &scheduler.page_meta.as_ref().unwrap().chunk_index;
++        let instructions =
++            ChunkInstructions::schedule_instructions(index, std::slice::from_ref(&(0..24)));
++        let groups = plan(index, instructions, CHUNK, 3 * CHUNK);
++        assert_eq!(
++            groups.iter().map(|l| l.rows).collect::<Vec<_>>(),
++            [4, 12, 8]
++        );
++    }
++
++    #[test]
++    fn test_miniblock_loads_preserve_disjoint_ranges() {
++        // The second list spans three chunks. Two of the chunks both end a
++        // previous list and start the next one. Each test chunk is eight bytes.
++        let rep: Vec<_> = [1_u64, 2, 0, 3, 3, 5, 2, 0, 2, 0]
++            .into_iter()
++            .flat_map(u64::to_le_bytes)
++            .collect();
++        let index = MiniBlockChunkIndex::new_nested_for_test(&rep, 2);
++        for bits in 1..256 {
++            let selected: Vec<_> = (0..8)
++                .filter(|i| bits & (1 << i) != 0)
++                .map(|i| i..i + 1)
++                .collect();
++            let instructions = ChunkInstructions::schedule_instructions(&index, &selected);
++            for (target, follow) in [
++                (8, 8),
++                (16, 16),
++                (24, 24),
++                (32, 32),
++                (40, 40),
++                (8, 24),
++                (16, 40),
++            ] {
++                let loads = plan(&index, instructions.clone(), target, follow);
++                let mut rows = 0;
++                let mut previous = None;
++                let mut share = false;
++                for load in loads {
++                    assert!(load.rows > 0);
++                    let until = rows + load.rows as usize;
++                    let expected =
++                        ChunkInstructions::schedule_instructions(&index, &selected[rows..until]);
++                    assert_eq!(load.instructions, expected, "{bits:08b} at {target}");
++                    assert_eq!(previous == Some(load.instructions[0].chunk_idx), share);
++                    previous = load.instructions.last().map(|ci| ci.chunk_idx);
++                    share = load.shares_last;
++                    rows = until;
++                }
++                assert_eq!(rows, selected.len());
++                assert!(!share);
++            }
++        }
++    }
++
++    #[test]
++    fn test_miniblock_loads_charge_continuation_chunks() {
++        // The middle row needs three complete chunks, exactly one target.
++        // Ending the load only when the next row starts would take four.
++        let rep: Vec<_> = [1_u64, 0, 0, 1, 0, 2, 1, 0, 1, 0]
++            .into_iter()
++            .flat_map(u64::to_le_bytes)
++            .collect();
++        let index = MiniBlockChunkIndex::new_nested_for_test(&rep, 2);
++        let instructions =
++            ChunkInstructions::schedule_instructions(&index, std::slice::from_ref(&(0..3)));
++        let loads = plan(&index, instructions, 24, 24);
++        let chunks = loads
++            .iter()
++            .map(|l| l.instructions.len())
++            .collect::<Vec<_>>();
++        assert_eq!(chunks, [1, 3, 1]);
++    }
++
++    #[tokio::test]
++    async fn test_miniblock_boundary_does_not_pin_the_previous_load() {
++        let owner: Arc<[u8]> = Arc::from([1, 2, 3, 4]);
++        let weak = Arc::downgrade(&owner);
++        let bytes = Bytes::from_owner(owner);
++        let (read, next) =
++            share_last(async move { Ok(vec![bytes.slice(..2), bytes.slice(2..)]) }.boxed());
++        let chunks = read.await.unwrap();
++        assert!(weak.upgrade().is_some());
++        drop(chunks);
++        assert!(weak.upgrade().is_none());
++        assert_eq!(next.await.unwrap().as_ref(), &[3, 4]);
++    }
++
++    #[tokio::test]
++    async fn test_miniblock_boundary_cancellation_and_error() {
++        // Polling the second load first must not require the previous decoder
++        // to remain live. Errors must reach either consumer in either order.
++        let (first, next) = share_last(async { Ok(vec![Bytes::from_static(b"last")]) }.boxed());
++        drop(first);
++        assert_eq!(next.await.unwrap().as_ref(), b"last");
++        let (first, next) =
++            share_last(async { Err(Error::execution("injected read failure")) }.boxed());
++        assert!(
++            next.await
++                .unwrap_err()
++                .to_string()
++                .contains("injected read failure")
++        );
++        assert!(
++            first
++                .await
++                .unwrap_err()
++                .to_string()
++                .contains("injected read failure")
++        );
++    }
++
++    #[derive(Debug, Default)]
++    struct RecordingIo(Mutex<Vec<Vec<Range<u64>>>>);
++
++    impl EncodingsIo for RecordingIo {
++        fn submit_request(&self, ranges: Vec<Range<u64>>, _priority: u64) -> Chunks {
++            // Test only admission and cancellation. No chunk needs decoding.
++            let n = ranges.len();
++            self.0.lock().unwrap().push(ranges);
++            async move { Ok(vec![Bytes::new(); n]) }.boxed()
++        }
++    }
++
++    const CHUNK: u64 = 16 * 1024 * 1024;
++
++    fn large_page() -> MiniBlockScheduler {
++        let index = MiniBlockChunkIndex::new(
++            0,
++            PrefixSums::from_deltas(std::iter::repeat_n(CHUNK, 6), 6, CHUNK * 6),
++            RowMapping::UniformFlat {
++                values_per_chunk: 4,
++                last_chunk_values: 4,
++            },
++        );
++        MiniBlockScheduler {
++            allow_sharding: true,
++            structural_projection: None,
++            structural_cache: None,
++            buffers: MiniBlockBuffers {
++                chunk_data: (0, CHUNK * 6),
++                chunk_metadata: (CHUNK * 6, 24),
++                dictionary: None,
++                repetition_index: None,
++                metadata_word_bytes: 4,
++            },
++            priority: 0,
++            items_in_page: 24,
++            repetition_index: None,
++            num_buffers: 1,
++            rep_decompressor: None,
++            def_decompressor: None,
++            value_decompressor: Arc::new(ValueDecompressor::from_flat(&metadata::Flat {
++                bits_per_value: 8,
++                data: None,
++            })),
++            def_meaning: Arc::from([]),
++            dictionary: None,
++            page_meta: Some(Arc::new(MiniBlockCacheableState {
++                chunk_index: index,
++                dictionary: None,
++            })),
++            has_large_chunk: true,
++        }
++    }
++
++    #[tokio::test]
++    async fn test_miniblock_loads_follow_demand() {
++        let scheduler = large_page();
++        let log = Arc::new(RecordingIo::default());
++        let io: Arc<dyn EncodingsIo> = log.clone();
++        let mut tasks = scheduler
++            .schedule_ranges(std::slice::from_ref(&(0..24)), &io)
++            .unwrap()
++            .into_iter();
++        assert_eq!(tasks.len(), 3);
++        assert_eq!(log.0.lock().unwrap().len(), 1);
++        for expected in 1..=2 {
++            let task = tasks.next().unwrap();
++            assert_eq!(task.num_rows, 8);
++            drop(task.decoder_fut.await.unwrap());
++            assert_eq!(log.0.lock().unwrap().len(), expected);
++        }
++        drop(tasks);
++        assert_eq!(
++            log.0.lock().unwrap().as_slice(),
++            &[
++                vec![0..CHUNK, CHUNK..2 * CHUNK],
++                vec![2 * CHUNK..3 * CHUNK, 3 * CHUNK..4 * CHUNK],
++            ]
++        );
++        let sparse = scheduler
++            .schedule_ranges(&[1..2, 3..4, 23..24], &io)
++            .unwrap();
++        assert_eq!(sparse.len(), 1);
++        assert_eq!(sparse[0].num_rows, 3);
++        assert_eq!(
++            log.0.lock().unwrap()[2],
++            vec![0..CHUNK, 5 * CHUNK..6 * CHUNK]
++        );
++    }
++
++    #[tokio::test]
++    async fn test_miniblock_follow_up_with_full_io_buffer() {
++        // Earlier-priority sibling responses can occupy the entire I/O
++        // buffer until we finish the batch waiting for this second load.
++        #[derive(Debug, Default)]
++        struct FullBuffer {
++            bypass: Arc<RecordingIo>,
++        }
++
++        impl EncodingsIo for FullBuffer {
++            fn submit_request(&self, ranges: Vec<Range<u64>>, _priority: u64) -> Chunks {
++                if ranges[0].start > 0 {
++                    return futures::future::pending().boxed();
++                }
++                futures::future::ready(Ok(vec![Bytes::new(); ranges.len()])).boxed()
++            }
++
++            fn with_bypass_backpressure(&self) -> Option<Arc<dyn EncodingsIo>> {
++                Some(self.bypass.clone())
++            }
++        }
++
++        let buffer = Arc::new(FullBuffer::default());
++        let io: Arc<dyn EncodingsIo> = buffer.clone();
++        let mut tasks = large_page()
++            .schedule_ranges(std::slice::from_ref(&(0..24)), &io)
++            .unwrap()
++            .into_iter();
++        drop(tasks.next().unwrap().decoder_fut.await.unwrap());
++        assert!(buffer.bypass.0.lock().unwrap().is_empty());
++        drop(
++            tasks
++                .next()
++                .unwrap()
++                .decoder_fut
++                .now_or_never()
++                .expect("the next batch must make progress with a full I/O buffer")
++                .unwrap(),
++        );
++        assert_eq!(buffer.bypass.0.lock().unwrap().len(), 1);
++    }
++}

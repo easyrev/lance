@@ -1,0 +1,10 @@
+2026-12-13T08:09:13Z
+## HEAD (no branch)
+bc6b83f fix(substrait): decode PyArrow filters on unsigned and large string columns (#12517)
+bf3ff60 fix(ci): bound raw profile growth in daily coverage (#12513)
+6bbcda6 chore(java): deprecate ineffective IVF useResidual option (#12514)
+ .github/workflows/daily-code-coverage.yml          |   2 +
+ .../org/lance/index/vector/IvfBuildParams.java     |  14 +-
+ python/python/tests/test_integration.py            |  26 +-
+ rust/lance-datafusion/src/substrait.rs             | 337 ++++++++++++++++++++-
+ 4 files changed, 343 insertions(+), 36 deletions(-)
