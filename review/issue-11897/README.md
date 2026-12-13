@@ -6,8 +6,8 @@
 
 | 用途 | 分支 | 提交 |
 | --- | --- | --- |
-| 实现 | `fix/11897-wide-list-groups` | `4029fd944d3fc563ced8fca4ce21cbb9a8a389b7` |
-| 计时 | `fix/11897-wide-list-groups` 的被测版本 | `544e46338a758d5519986b9d576deaf72ceabb9f` |
+| 实现 | `perf/11897-wide-list-groups` | `4029fd944d3fc563ced8fca4ce21cbb9a8a389b7` |
+| 计时 | `perf/11897-wide-list-groups` 的被测版本 | `544e46338a758d5519986b9d576deaf72ceabb9f` |
 | 审查 | `review/11897-wide-list-groups` | 本提交，可用 `git rev-parse HEAD` 读取 |
 | 上游基线 | `lance-format/lance main` | `4b90340970d88fe350d812c5fc41d05cad321a51` |
 | 配套审查 | `review/11897-miniblock-stream` | 对应另一实现 |
