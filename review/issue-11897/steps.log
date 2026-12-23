@@ -1,0 +1,80 @@
++ source /home/salamanca/.cargo/env
+++ case ":${PATH}:" in
+++ export PATH=/home/salamanca/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+++ PATH=/home/salamanca/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++ cd /home/salamanca/src
+++ cat /home/salamanca/base
++ base=4dfe9c6093fc95b0ac140b3397a4b5ea696132ef
++ export CARGO_BUILD_JOBS=28
++ CARGO_BUILD_JOBS=28
++ out=/home/salamanca/out/a3
+++ git rev-parse HEAD
++ test 4dfe9c6093fc95b0ac140b3397a4b5ea696132ef = 4dfe9c6093fc95b0ac140b3397a4b5ea696132ef
+++ git status --porcelain
++ test -z ''
++ git apply /home/salamanca/a3.patch
++ leaf=rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode
++ sed -i 's/while let arrow_schema::DataType::FixedSizeList(item, _) = leaf/while let arrow_schema::DataType::FixedSizeList(item, 1..) = leaf/' rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/scheduler.rs
++ sed -i '/DataType::new_fixed_size_list(DataType::Boolean, 3, true),/a\            DataType::new_fixed_size_list(DataType::Int32, 0, true),' rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs
++ git diff --check
++ git diff --stat
+ .../logical/primitive/miniblock_decode/load.rs     | 36 +++++++++++++++++-----
+ .../primitive/miniblock_decode/scheduler.rs        |  7 ++++-
+ 2 files changed, 35 insertions(+), 8 deletions(-)
++ check fmt cargo fmt --all -- --check
++ local log=/home/salamanca/out/a3/fmt.log
++ shift
++ echo 'cargo fmt --all -- --check'
++ cargo fmt --all -- --check
++ echo 'exit 0'
++ check clippy cargo clippy --all --tests --benches -- -D warnings
++ local log=/home/salamanca/out/a3/clippy.log
++ shift
++ echo 'cargo clippy --all --tests --benches -- -D warnings'
++ cargo clippy --all --tests --benches -- -D warnings
++ echo 'exit 0'
++ check nextest cargo nextest run --workspace -E 'package(lance-encoding)'
++ local log=/home/salamanca/out/a3/nextest.log
++ shift
++ echo 'cargo nextest run --workspace -E package(lance-encoding)'
++ cargo nextest run --workspace -E 'package(lance-encoding)'
++ echo 'exit 0'
++ git diff --exit-code Cargo.lock
++ git add rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/scheduler.rs rust/lance-encoding/src/encodings/logical/primitive/miniblock_decode/load.rs
++ git commit -m 'perf(encoding): shard MiniBlock reads for fixed-size lists of primitives' -m 'Follow positive list dimensions to the physical leaf when deciding whether to split a page. Keep zero dimensions and variable-width leaves together.'
+[detached HEAD 9578b01] perf(encoding): shard MiniBlock reads for fixed-size lists of primitives
+ 2 files changed, 35 insertions(+), 8 deletions(-)
++ git format-patch -1 --stdout
++ git checkout --detach 4dfe9c6093fc95b0ac140b3397a4b5ea696132ef
+Warning: you are leaving 1 commit behind, not connected to
+any of your branches:
+
+  9578b01 perf(encoding): shard MiniBlock reads for fixed-size lists of primitives
+
+If you want to keep it by creating a new branch, this may be a good time
+to do so with:
+
+ git branch <new-branch-name> 9578b01
+
+HEAD is now at 4dfe9c6 feat(java): add Dataset.prewarmIndex (#13571)
+++ git status --porcelain
++ test -z ''
++ sed -i '/^\[dev-dependencies\]$/a tokio = { workspace = true, features = ["time"] }' rust/lance-encoding/Cargo.toml
++ git diff
++ check tokio-test-compile cargo test -p lance-encoding --no-run
++ local log=/home/salamanca/out/a3/tokio-test-compile.log
++ shift
++ echo 'cargo test -p lance-encoding --no-run'
++ cargo test -p lance-encoding --no-run
++ echo 'exit 0'
++ check tokio-clippy cargo clippy --all --tests --benches -- -D warnings
++ local log=/home/salamanca/out/a3/tokio-clippy.log
++ shift
++ echo 'cargo clippy --all --tests --benches -- -D warnings'
++ cargo clippy --all --tests --benches -- -D warnings
++ echo 'exit 0'
++ git diff --exit-code Cargo.lock
++ git restore rust/lance-encoding/Cargo.toml
+++ git status --porcelain
++ test -z ''
++ touch /home/salamanca/checked

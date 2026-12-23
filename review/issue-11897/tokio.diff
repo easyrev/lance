@@ -1,0 +1,12 @@
+diff --git a/rust/lance-encoding/Cargo.toml b/rust/lance-encoding/Cargo.toml
+index d43868c..447809e 100644
+--- a/rust/lance-encoding/Cargo.toml
++++ b/rust/lance-encoding/Cargo.toml
+@@ -43,6 +43,7 @@ zstd = { version = "0.14", optional = true }
+ pco = { version = "~1.0.4", optional = true }
+ 
+ [dev-dependencies]
++tokio = { workspace = true, features = ["time"] }
+ lance-datagen.workspace = true
+ arrow-ord.workspace = true
+ rand.workspace = true
