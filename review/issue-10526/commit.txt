@@ -1,0 +1,7 @@
+4d50e1c1eaff8426eae10bedafa27a7aed614ea6
+4dfe9c6093fc95b0ac140b3397a4b5ea696132ef
+125315f0ff10aa5c8fe439324aa59a546dc94b68
+perf(file): bound in-flight structural page encodes
+
+Buffer lazy page encodes in write order, counting completed pages waiting for earlier work against the window. Limit the window to the compute concurrency or 16 pages, whichever is smaller. Keep eager batch scheduling and failure draining intact.
+

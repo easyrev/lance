@@ -1,0 +1,25 @@
+Project <gcp-project>
+Only the temporary Spot instance was created and deleted.
+pre vm inventory (UTC 2026-12-23T11:19:57.479516+00:00)
+  <existing-vm-1> TERMINATED us-central1-a e2-standard-16 STANDARD
+  <existing-vm-2> TERMINATED northamerica-northeast2-a g2-standard-16 STANDARD
+during vm inventory (UTC 2026-12-23T11:23:51.085577+00:00)
+  lance-slim-1223-cbee45 RUNNING us-central1-a n2-standard-64 SPOT
+  <existing-vm-1> TERMINATED us-central1-a e2-standard-16 STANDARD
+  <existing-vm-2> TERMINATED northamerica-northeast2-a g2-standard-16 STANDARD
+post vm inventory (UTC 2026-12-23T12:17:20.972841+00:00)
+  <existing-vm-1> TERMINATED us-central1-a e2-standard-16 STANDARD
+  <existing-vm-2> TERMINATED northamerica-northeast2-a g2-standard-16 STANDARD
+PASS: original resource IDs and states unchanged, temporary vm absent.
+pre disk inventory (UTC 2026-12-23T11:19:59.172185+00:00)
+  <existing-vm-1> READY us-central1-a pd-ssd 150 GB
+  <existing-vm-2> READY northamerica-northeast2-a pd-ssd 250 GB
+during disk inventory (UTC 2026-12-23T11:23:52.748277+00:00)
+  lance-slim-1223-cbee45 READY us-central1-a pd-ssd 100 GB
+  <existing-vm-1> READY us-central1-a pd-ssd 150 GB
+  <existing-vm-2> READY northamerica-northeast2-a pd-ssd 250 GB
+post disk inventory (UTC 2026-12-23T12:17:22.645252+00:00)
+  <existing-vm-1> READY us-central1-a pd-ssd 150 GB
+  <existing-vm-2> READY northamerica-northeast2-a pd-ssd 250 GB
+PASS: original resource IDs and states unchanged, temporary disk absent.
+PASS: boot disk autoDelete enabled at creation.

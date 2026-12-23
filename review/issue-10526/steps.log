@@ -1,0 +1,49 @@
++ source /home/salamanca/.cargo/env
+++ case ":${PATH}:" in
+++ export PATH=/home/salamanca/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+++ PATH=/home/salamanca/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++ cd /home/salamanca/src
+++ cat /home/salamanca/base
++ base=4dfe9c6093fc95b0ac140b3397a4b5ea696132ef
++ export CARGO_BUILD_JOBS=56
++ CARGO_BUILD_JOBS=56
++ out=/home/salamanca/out/a1
+++ git rev-parse HEAD
++ test 4dfe9c6093fc95b0ac140b3397a4b5ea696132ef = 4dfe9c6093fc95b0ac140b3397a4b5ea696132ef
+++ git status --porcelain
++ test -z ''
++ git apply /home/salamanca/a1.patch
++ p=rust/lance-file/src/writer/structural.rs
++ sed -i 's/\.min(MAX_IN_FLIGHT_PAGES)/.clamp(1, MAX_IN_FLIGHT_PAGES)/' rust/lance-file/src/writer/structural.rs
++ case "$1" in
++ sed -i 's/MAX_IN_FLIGHT_PAGES: usize = 8;/MAX_IN_FLIGHT_PAGES: usize = 16;/;s/about 256 MiB at the default/about 512 MiB at the default/' rust/lance-file/src/writer/structural.rs
++ grep 'clamp(1, MAX_IN_FLIGHT_PAGES)' rust/lance-file/src/writer/structural.rs
+    let window = get_num_compute_intensive_cpus().clamp(1, MAX_IN_FLIGHT_PAGES);
++ git diff --check
++ check fmt cargo fmt --all -- --check
++ local log=/home/salamanca/out/a1/fmt.log
++ shift
++ echo 'cargo fmt --all -- --check'
++ cargo fmt --all -- --check
++ echo 'exit 0'
++ check clippy cargo clippy --all --tests --benches -- -D warnings
++ local log=/home/salamanca/out/a1/clippy.log
++ shift
++ echo 'cargo clippy --all --tests --benches -- -D warnings'
++ cargo clippy --all --tests --benches -- -D warnings
++ echo 'exit 0'
++ check nextest cargo nextest run -p lance-file -p lance-encoding
++ local log=/home/salamanca/out/a1/nextest.log
++ shift
++ echo 'cargo nextest run -p lance-file -p lance-encoding'
++ cargo nextest run -p lance-file -p lance-encoding
++ echo 'exit 0'
++ git diff --exit-code Cargo.lock
++ git diff --binary
++ git status -sb
+## HEAD (no branch)
+ M rust/lance-file/src/versions/v2_1/writer.rs
+ M rust/lance-file/src/versions/v2_2/writer.rs
+ M rust/lance-file/src/versions/v2_3/writer.rs
+ M rust/lance-file/src/writer/structural.rs
++ touch /home/salamanca/finished

@@ -1,0 +1,37 @@
++ source /home/salamanca/.cargo/env
+++ case ":${PATH}:" in
++ mkdir -p /home/salamanca/out/a1 /home/salamanca/out/a3 /home/salamanca/src
++ cd /home/salamanca/src
++ git init -q
++ git index-pack --stdin
+pack	7516e4bf914e83552b1474186c759192d56f331f
+++ cat /home/salamanca/base
++ base=4dfe9c6093fc95b0ac140b3397a4b5ea696132ef
+++ git hash-object -w -t commit /home/salamanca/base.commit
++ test 4dfe9c6093fc95b0ac140b3397a4b5ea696132ef = 4dfe9c6093fc95b0ac140b3397a4b5ea696132ef
++ echo 4dfe9c6093fc95b0ac140b3397a4b5ea696132ef
++ git checkout --detach 4dfe9c6093fc95b0ac140b3397a4b5ea696132ef
+HEAD is now at 4dfe9c6 feat(java): add Dataset.prewarmIndex (#13571)
++ git config user.name 'Lance Benchmark'
++ git config user.email benchmark@localhost
++ git worktree add --detach ../bench 4dfe9c6093fc95b0ac140b3397a4b5ea696132ef
+Preparing worktree (detached HEAD 4dfe9c6)
+HEAD is now at 4dfe9c6 feat(java): add Dataset.prewarmIndex (#13571)
++ cd ../bench
++ mkdir -p rust/lance-file/src/bin
++ cp /home/salamanca/a1.rs rust/lance-file/src/bin/a1.rs
++ export CARGO_BUILD_JOBS=40
++ CARGO_BUILD_JOBS=40
++ cargo build --profile release-with-debug --locked -p lance-file --bin a1
++ cp target/release-with-debug/a1 /home/salamanca/main
++ git apply /home/salamanca/a1.patch
++ sed -i 's/\.min(MAX_IN_FLIGHT_PAGES)/.clamp(1, std::env::var("A1_WINDOW").map_or(MAX_IN_FLIGHT_PAGES, |s| s.parse().unwrap()))/' rust/lance-file/src/writer/structural.rs
++ grep A1_WINDOW rust/lance-file/src/writer/structural.rs
+    let window = get_num_compute_intensive_cpus().clamp(1, std::env::var("A1_WINDOW").map_or(MAX_IN_FLIGHT_PAGES, |s| s.parse().unwrap()));
++ git diff
++ cargo build --profile release-with-debug --locked -p lance-file --bin a1
++ cp target/release-with-debug/a1 /home/salamanca/window
++ sha256sum /home/salamanca/main /home/salamanca/window
+bc92bf8266da232b22c5b635c9fa9a6e80e3e11a0436aab252237c8dc766d2ec  /home/salamanca/main
+f0e2b138122c8807f721d4c04607297f26504570bfcea2dd0455175e51129f9b  /home/salamanca/window
++ touch /home/salamanca/built
