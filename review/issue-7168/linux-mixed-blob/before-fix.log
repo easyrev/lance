@@ -1,0 +1,134 @@
+warning: lance-linalg@17.0.0-beta.4: fp16kernels feature is not enabled, skipping build of fp16 kernels
+warning: lance-linalg@17.0.0-beta.4: fp16kernels feature is not enabled, skipping build of bf16 kernels
+warning: lance-linalg@17.0.0-beta.4: fp16kernels feature is not enabled, skipping build of fp16 kernels
+warning: lance-linalg@17.0.0-beta.4: fp16kernels feature is not enabled, skipping build of bf16 kernels
+    Finished `test` profile [unoptimized] target(s) in 0.51s
+────────────
+ Nextest run ID 38cf69c6-2471-4acf-ae19-e0302c17aeed with nextest profile: default
+    Starting 6 tests across 24 binaries (19852 tests skipped)
+        FAIL [   0.049s] (1/6) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_1_false
+  stdout ───
+
+    running 1 test
+    test dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_1_false ... FAILED
+
+    failures:
+
+    failures:
+        dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_1_false
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19342 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_1_false' (42399) panicked at rust/lance/src/dataset/schema_evolution.rs:3654:13:
+    assertion `left == right` failed
+      left: Struct([Field { name: "position", data_type: UInt64, nullable: true }, Field { name: "size", data_type: UInt64, nullable: true }])
+     right: LargeBinary
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 5 tests still running
+        FAIL [   0.050s] (2/6) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_1_false
+  stdout ───
+
+    running 1 test
+    test dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_1_false ... FAILED
+
+    failures:
+
+    failures:
+        dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_1_false
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19342 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_1_false' (42398) panicked at rust/lance/src/dataset/schema_evolution.rs:3654:13:
+    assertion `left == right` failed
+      left: Struct([Field { name: "position", data_type: UInt64, nullable: true }, Field { name: "size", data_type: UInt64, nullable: true }])
+     right: LargeBinary
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.050s] (3/6) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_2_true
+  stdout ───
+
+    running 1 test
+    test dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_2_true ... FAILED
+
+    failures:
+
+    failures:
+        dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_2_true
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19342 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_2_true' (42401) panicked at rust/lance/src/dataset/schema_evolution.rs:3654:13:
+    assertion `left == right` failed
+      left: Struct([Field { name: "position", data_type: UInt64, nullable: true }, Field { name: "size", data_type: UInt64, nullable: true }])
+     right: LargeBinary
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.050s] (4/6) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_2_true
+  stdout ───
+
+    running 1 test
+    test dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_2_true ... FAILED
+
+    failures:
+
+    failures:
+        dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_2_true
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19342 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_2_true' (42397) panicked at rust/lance/src/dataset/schema_evolution.rs:3654:13:
+    assertion `left == right` failed
+      left: Struct([Field { name: "position", data_type: UInt64, nullable: true }, Field { name: "size", data_type: UInt64, nullable: true }])
+     right: LargeBinary
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.053s] (5/6) lance dataset::schema_evolution::test::test_add_columns_sql_mixed_blob_inputs::case_1_top_level
+  stdout ───
+
+    running 1 test
+    test dataset::schema_evolution::test::test_add_columns_sql_mixed_blob_inputs::case_1_top_level ... FAILED
+
+    failures:
+
+    failures:
+        dataset::schema_evolution::test::test_add_columns_sql_mixed_blob_inputs::case_1_top_level
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19342 filtered out; finished in 0.02s
+
+  stderr ───
+    Error: Arrow { message: "Invalid argument error: column types must match schema types, expected LargeBinary but found Struct(\"position\": UInt64, \"size\": UInt64) at column index 0", location: Location { file: "rust/lance/src/dataset/schema_evolution.rs", line: 584, column: 29 }, backtrace: MaybeBacktrace }
+
+        FAIL [   0.053s] (6/6) lance dataset::schema_evolution::test::test_add_columns_sql_mixed_blob_inputs::case_2_nested
+  stdout ───
+
+    running 1 test
+    test dataset::schema_evolution::test::test_add_columns_sql_mixed_blob_inputs::case_2_nested ... FAILED
+
+    failures:
+
+    failures:
+        dataset::schema_evolution::test::test_add_columns_sql_mixed_blob_inputs::case_2_nested
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19342 filtered out; finished in 0.02s
+
+  stderr ───
+    Error: Arrow { message: "Invalid argument error: column types must match schema types, expected LargeBinary but found Struct(\"position\": UInt64, \"size\": UInt64) at column index 0", location: Location { file: "rust/lance/src/dataset/schema_evolution.rs", line: 584, column: 29 }, backtrace: MaybeBacktrace }
+
+────────────
+     Summary [   0.073s] 6 tests run: 0 passed, 6 failed, 19852 skipped
+        FAIL [   0.049s] (1/6) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_1_false
+        FAIL [   0.050s] (2/6) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_1_false
+        FAIL [   0.050s] (3/6) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_2_true
+        FAIL [   0.050s] (4/6) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_2_true
+        FAIL [   0.053s] (5/6) lance dataset::schema_evolution::test::test_add_columns_sql_mixed_blob_inputs::case_1_top_level
+        FAIL [   0.053s] (6/6) lance dataset::schema_evolution::test::test_add_columns_sql_mixed_blob_inputs::case_2_nested
+error: test run failed

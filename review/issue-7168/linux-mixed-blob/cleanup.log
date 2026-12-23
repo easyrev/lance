@@ -1,0 +1,28 @@
+gcloud compute instances list and gcloud compute disks list before provisioning
+Wed Dec 23 12:19:23 UTC 2026
+NAME               ZONE                       STATUS      MACHINE_TYPE    PROVISIONING_MODEL  AUTO_DELETE
+<existing-vm-1>         us-central1-a              TERMINATED  e2-standard-16  STANDARD            True
+<existing-vm-2>  northamerica-northeast2-a  TERMINATED  g2-standard-16  STANDARD            True
+NAME               ZONE                       SIZE_GB  TYPE    STATUS
+<existing-vm-1>         us-central1-a              150      pd-ssd  READY
+<existing-vm-2>  northamerica-northeast2-a  250      pd-ssd  READY
+Temporary instance and auto-delete boot disk
+Wed Dec 23 12:19:41 UTC 2026
+NAME                          ZONE                       STATUS      MACHINE_TYPE    PROVISIONING_MODEL  AUTO_DELETE
+lance-a2-mixed-blob-77496879  us-central1-a              RUNNING     n2-standard-64  SPOT                True
+<existing-vm-1>                    us-central1-a              TERMINATED  e2-standard-16  STANDARD            True
+<existing-vm-2>             northamerica-northeast2-a  TERMINATED  g2-standard-16  STANDARD            True
+NAME                          ZONE                       SIZE_GB  TYPE    STATUS
+lance-a2-mixed-blob-77496879  us-central1-a              100      pd-ssd  READY
+<existing-vm-1>                    us-central1-a              150      pd-ssd  READY
+<existing-vm-2>             northamerica-northeast2-a  250      pd-ssd  READY
+gcloud compute instances delete
+Deleted [https://www.googleapis.com/compute/v1/projects/<gcp-project>/zones/us-central1-a/instances/lance-a2-mixed-blob-77496879].
+gcloud compute instances list and gcloud compute disks list after deletion
+Wed Dec 23 12:38:12 UTC 2026
+NAME               ZONE                       STATUS      MACHINE_TYPE    PROVISIONING_MODEL  AUTO_DELETE
+<existing-vm-1>         us-central1-a              TERMINATED  e2-standard-16  STANDARD            True
+<existing-vm-2>  northamerica-northeast2-a  TERMINATED  g2-standard-16  STANDARD            True
+NAME               ZONE                       SIZE_GB  TYPE    STATUS
+<existing-vm-1>         us-central1-a              150      pd-ssd  READY
+<existing-vm-2>  northamerica-northeast2-a  250      pd-ssd  READY

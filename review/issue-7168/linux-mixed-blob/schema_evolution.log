@@ -1,0 +1,341 @@
+warning: lance-linalg@17.0.0-beta.4: fp16kernels feature is not enabled, skipping build of fp16 kernels
+warning: lance-linalg@17.0.0-beta.4: fp16kernels feature is not enabled, skipping build of bf16 kernels
+warning: lance-linalg@17.0.0-beta.4: fp16kernels feature is not enabled, skipping build of fp16 kernels
+warning: lance-linalg@17.0.0-beta.4: fp16kernels feature is not enabled, skipping build of bf16 kernels
+   Compiling lance v17.0.0-beta.4 (/home/lanceverify/lance/rust/lance)
+    Finished `test` profile [unoptimized] target(s) in 2m 50s
+────────────
+ Nextest run ID ec9c93a0-0e28-4d6e-af52-aafff5129916 with nextest profile: default
+    Starting 330 tests across 24 binaries (19528 tests skipped)
+        PASS [   0.058s] (  1/330) lance dataset::schema_evolution::test::test_add_columns_rejects_zero_batch_size
+        PASS [   0.063s] (  2/330) lance dataset::merge_join::tests::test_empty_dataset_preserves_schema_evolution_and_empty_rhs_error::strategy_1_MergeJoinStrategy__Hash
+        PASS [   0.062s] (  3/330) lance dataset::schema_evolution::test::test_add_columns_cleans_blob_v2_files_on_declared_schema_merge_error
+        PASS [   0.062s] (  4/330) lance dataset::schema_evolution::test::alter_columns_on_a_mem_wal_table_refuses_renaming_the_key
+        PASS [   0.062s] (  5/330) lance dataset::schema_evolution::test::test_add_column_all_nulls_legacy
+        PASS [   0.062s] (  6/330) lance dataset::schema_evolution::test::drop_columns_on_a_mem_wal_table_preserves_sharding_sources
+        PASS [   0.062s] (  7/330) lance dataset::schema_evolution::test::test_add_columns_cleans_up_blob_v2_data_on_stream_error::blob_case_4____external___b__external___to_vec___
+        PASS [   0.063s] (  8/330) lance dataset::schema_evolution::test::alter_columns_on_a_mem_wal_table_refuses_only_what_it_must
+        PASS [   0.063s] (  9/330) lance dataset::schema_evolution::test::initialize_mem_wal_after_a_concurrent_drop
+        PASS [   0.066s] ( 10/330) lance dataset::schema_evolution::optimize::test::test_sql_to_all_null_transform
+        PASS [   0.071s] ( 11/330) lance dataset::schema_evolution::test::test_add_columns_cleans_up_blob_v2_data_on_stream_error::blob_case_1____inline___b__inline___to_vec___
+        PASS [   0.072s] ( 12/330) lance dataset::schema_evolution::test::schema_changes_reject_reserved_column_names::case_2_row_address
+        PASS [   0.071s] ( 13/330) lance dataset::schema_evolution::test::drop_columns_on_a_mem_wal_table_refuses_dropping_the_key
+        PASS [   0.072s] ( 14/330) lance dataset::schema_evolution::test::schema_changes_reject_reserved_column_names::case_3_row_offset
+        PASS [   0.074s] ( 15/330) lance dataset::schema_evolution::test::test_add_columns_cleans_finished_blob_v2_writer_on_checkpoint_insert_error
+        PASS [   0.075s] ( 16/330) lance dataset::schema_evolution::test::test_add_columns_udf_reads_json_as_text::case_1_selected_columns
+        PASS [   0.077s] ( 17/330) lance dataset::schema_evolution::test::schema_changes_reject_reserved_column_names::case_4_created_version
+        PASS [   0.077s] ( 18/330) lance dataset::schema_evolution::test::schema_changes_allow_nested_system_column_names
+        PASS [   0.079s] ( 19/330) lance dataset::schema_evolution::test::schema_changes_reject_reserved_column_names::case_1_row_id
+        PASS [   0.078s] ( 20/330) lance dataset::schema_evolution::test::test_add_columns_udf_reads_json_as_text::case_2_all_columns
+        PASS [   0.079s] ( 21/330) lance dataset::schema_evolution::test::schema_changes_reject_reserved_column_names::case_5_updated_version
+        PASS [   0.081s] ( 22/330) lance dataset::schema_evolution::test::test_add_columns_cleans_up_blob_v2_data_on_stream_error::blob_case_3____dedicated___vec__2u85_1024_1024__
+        PASS [   0.081s] ( 23/330) lance dataset::schema_evolution::test::test_add_columns_cleans_up_blob_v2_data_on_stream_error::blob_case_2____packed___vec__1u8128_1024__
+        PASS [   0.081s] ( 24/330) lance dataset::schema_evolution::test::add_columns_on_a_fragment_of_a_mem_wal_table_is_refused
+        PASS [   0.081s] ( 25/330) lance dataset::schema_evolution::test::test_add_columns_promotes_legacy_blob_input_at_v2_2
+        PASS [   0.082s] ( 26/330) lance dataset::schema_evolution::test::nested_drop_uses_only_affected_file_versions::case_2
+        PASS [   0.082s] ( 27/330) lance dataset::merge_join::tests::test_empty_dataset_preserves_schema_evolution_and_empty_rhs_error::strategy_2_MergeJoinStrategy__SortMerge
+        PASS [   0.089s] ( 28/330) lance dataset::schema_evolution::test::test_add_columns_cleans_current_blob_v2_writer_on_udf_error
+        PASS [   0.088s] ( 29/330) lance dataset::schema_evolution::test::mixed_exact_versions_reject_ambiguous_nested_drop
+        PASS [   0.088s] ( 30/330) lance dataset::schema_evolution::test::test_add_columns_preserves_checkpointed_blob_v2_fragment_after_later_failure
+        PASS [   0.090s] ( 31/330) lance dataset::schema_evolution::test::test_add_column_all_nulls_nested
+        PASS [   0.091s] ( 32/330) lance dataset::schema_evolution::test::test_add_column_all_nulls
+        PASS [   0.092s] ( 33/330) lance dataset::schema_evolution::test::test_add_columns_preserves_checkpointed_blob_v2_fragment_on_checkpoint_lookup_error
+        PASS [   0.080s] ( 34/330) lance dataset::schema_evolution::test::test_add_columns_legacy_trailing_deleted_batch_errors
+        PASS [   0.093s] ( 35/330) lance dataset::schema_evolution::test::nested_drop_uses_only_affected_file_versions::case_1
+        PASS [   0.096s] ( 36/330) lance dataset::schema_evolution::test::test_add_columns_udf_reads_blob_v2_descriptors::case_2_all_columns
+        PASS [   0.098s] ( 37/330) lance dataset::schema_evolution::test::add_columns_without_a_mem_wal_is_untouched_by_the_guard
+        PASS [   0.099s] ( 38/330) lance dataset::schema_evolution::test::test_add_columns_chunks_trailing_deleted_run
+        PASS [   0.100s] ( 39/330) lance dataset::schema_evolution::test::test_add_columns_chunks_nested_and_variable_width_blanks
+        PASS [   0.103s] ( 40/330) lance dataset::schema_evolution::test::test_add_columns_udf_reads_blob_v2_descriptors::case_1_selected_columns
+        PASS [   0.103s] ( 41/330) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_1_false
+        PASS [   0.104s] ( 42/330) lance dataset::schema_evolution::test::test_add_columns_sql_reads_blob_v2_descriptors
+        PASS [   0.107s] ( 43/330) lance dataset::schema_evolution::test::test_add_columns_legacy_blanks_round_trip
+        PASS [   0.108s] ( 44/330) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_2_true
+        PASS [   0.108s] ( 45/330) lance dataset::schema_evolution::test::test_add_columns_sql_reads_literal_column_names
+        PASS [   0.109s] ( 46/330) lance dataset::schema_evolution::test::test_add_columns_sql_mixed_blob_inputs::case_1_top_level
+        PASS [   0.112s] ( 47/330) lance dataset::schema_evolution::test::test_add_columns_stream_batches_preserve_deleted_row_alignment
+        PASS [   0.112s] ( 48/330) lance dataset::schema_evolution::test::test_add_columns_null_blank_types_round_trip::case_2_v2_3
+        PASS [   0.112s] ( 49/330) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_1_false
+        PASS [   0.114s] ( 50/330) lance dataset::schema_evolution::test::test_add_columns_sql_mixed_blob_inputs::case_2_nested
+        PASS [   0.115s] ( 51/330) lance dataset::schema_evolution::test::test_add_columns_json_blanks_survive_encoding
+        PASS [   0.116s] ( 52/330) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_2_true
+        PASS [   0.108s] ( 53/330) lance dataset::schema_evolution::test::test_add_columns_null_blank_types_round_trip::case_1_v2_2
+        PASS [   0.067s] ( 54/330) lance dataset::schema_evolution::test::test_add_columns_via_stream_rejects_unsupported_nulls::case_1_reader
+        PASS [   0.065s] ( 55/330) lance dataset::schema_evolution::test::test_add_columns_via_stream_rejects_unsupported_nulls::case_2_stream
+        PASS [   0.136s] ( 56/330) lance dataset::schema_evolution::test::test_add_columns_blob_blanks_round_trip::case_1_nullable
+        PASS [   0.067s] ( 57/330) lance dataset::schema_evolution::test::test_alter_columns_cannot_make_a_primary_key_nullable
+        PASS [   0.044s] ( 58/330) lance dataset::schema_evolution::test::test_cast_column_ignores_list_items_outside_the_slice
+        PASS [   0.144s] ( 59/330) lance dataset::schema_evolution::test::test_add_columns_blob_blanks_round_trip::case_2_non_nullable
+        PASS [   0.073s] ( 60/330) lance dataset::schema_evolution::test::test_alter_columns_cast_fails_with_covering_index::case_1_suffix
+        PASS [   0.155s] ( 61/330) lance dataset::schema_evolution::test::test_add_columns_reader_non_nullable_fixed_size_list_under_nullable_struct_compacts::enable_stable_row_ids_2_true::values_nullable_2_true
+        PASS [   0.079s] ( 62/330) lance dataset::schema_evolution::test::test_alter_columns_cast_fails_with_covering_index::case_2_keys_only
+        PASS [   0.090s] ( 63/330) lance dataset::schema_evolution::test::test_add_nested_child_under_parent_nullability::case_1_required_parent
+        PASS [   0.160s] ( 64/330) lance dataset::schema_evolution::test::add_columns_on_a_mem_wal_table_allows_only_an_always_null_value
+        PASS [   0.097s] ( 65/330) lance dataset::schema_evolution::test::test_add_columns_with_fully_deleted_batch::case_3_trailing::new_column_nullable_1_true
+        PASS [   0.148s] ( 66/330) lance dataset::schema_evolution::test::test_add_columns_reader_non_nullable_fixed_size_list_under_nullable_struct_compacts::enable_stable_row_ids_1_false::values_nullable_1_false
+        PASS [   0.089s] ( 67/330) lance dataset::schema_evolution::test::test_append_columns_udf_cache
+        PASS [   0.106s] ( 68/330) lance dataset::schema_evolution::test::test_add_columns_with_fully_deleted_batch::case_2_middle::new_column_nullable_2_false
+        PASS [   0.105s] ( 69/330) lance dataset::schema_evolution::test::test_add_columns_view_type_blanks_round_trip
+        PASS [   0.171s] ( 70/330) lance dataset::schema_evolution::test::test_add_columns_reader_non_nullable_fixed_size_list_under_nullable_struct_compacts::enable_stable_row_ids_2_true::values_nullable_1_false
+        PASS [   0.100s] ( 71/330) lance dataset::schema_evolution::test::test_add_nested_child_under_parent_nullability::case_3_required_struct_wrapper
+        PASS [   0.112s] ( 72/330) lance dataset::schema_evolution::test::test_add_columns_with_fully_deleted_batch::case_1_leading::new_column_nullable_2_false
+        PASS [   0.103s] ( 73/330) lance dataset::schema_evolution::test::test_add_nested_child_under_parent_nullability::case_2_nullable_parent
+        PASS [   0.102s] ( 74/330) lance dataset::schema_evolution::test::test_append_columns_udf::data_storage_version_1_LanceFileVersion__Legacy
+        PASS [   0.118s] ( 75/330) lance dataset::schema_evolution::test::test_add_columns_with_fully_deleted_batch::case_2_middle::new_column_nullable_1_true
+        PASS [   0.098s] ( 76/330) lance dataset::schema_evolution::test::test_cast_beside_list_keeps_deleted_items::data_storage_version_1_LanceFileVersion__V2_1::delete_first_1_false
+        PASS [   0.077s] ( 77/330) lance dataset::schema_evolution::test::test_cast_column_keeps_representable_values::case_05_local_midnight_to_date
+        PASS [   0.099s] ( 78/330) lance dataset::schema_evolution::test::test_cast_and_rename_same_column::case_1_combined
+        PASS [   0.117s] ( 79/330) lance dataset::schema_evolution::test::test_add_columns_with_fully_deleted_batch::case_3_trailing::new_column_nullable_2_false
+        PASS [   0.090s] ( 80/330) lance dataset::schema_evolution::test::test_cast_column_casts_one_struct_field
+        PASS [   0.103s] ( 81/330) lance dataset::schema_evolution::test::test_append_columns_udf::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   0.102s] ( 82/330) lance dataset::schema_evolution::test::test_append_readded_column_after_dropping_only_physical_column::case_2_multi_fragment
+        PASS [   0.076s] ( 83/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unrepresentable_values::case_01_int_overflow
+        PASS [   0.094s] ( 84/330) lance dataset::schema_evolution::test::test_cast_column_ignores_items_of_a_null_list_slot
+        PASS [   0.090s] ( 85/330) lance dataset::schema_evolution::test::test_cast_column_keeps_representable_values::case_01_whole_seconds
+        PASS [   0.189s] ( 86/330) lance dataset::mem_wal::write::writer::tests::blob::test_blob_v2_takeover_after_schema_evolution_flushes_fresh_generation::case_3_add
+        PASS [   0.111s] ( 87/330) lance dataset::schema_evolution::test::test_append_columns_exprs
+        PASS [   0.188s] ( 88/330) lance dataset::schema_evolution::test::test_add_columns_reader_non_nullable_fixed_size_list_under_nullable_struct_compacts::enable_stable_row_ids_1_false::values_nullable_2_true
+        PASS [   0.100s] ( 89/330) lance dataset::schema_evolution::test::test_cast_beside_list_keeps_deleted_items::data_storage_version_2_LanceFileVersion__Stable::delete_first_2_true
+        PASS [   0.075s] ( 90/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unrepresentable_values::case_02_float_overflow
+        PASS [   0.101s] ( 91/330) lance dataset::schema_evolution::test::test_cast_beside_list_keeps_deleted_items::data_storage_version_2_LanceFileVersion__Stable::delete_first_1_false
+        PASS [   0.131s] ( 92/330) lance dataset::schema_evolution::test::test_add_columns_with_fully_deleted_batch::case_1_leading::new_column_nullable_1_true
+        PASS [   0.077s] ( 93/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unrepresentable_values::case_04_nested_float_overflow
+        PASS [   0.084s] ( 94/330) lance dataset::schema_evolution::test::test_cast_column_keeps_representable_values::case_11_dictionary_value
+        PASS [   0.091s] ( 95/330) lance dataset::schema_evolution::test::test_cast_column_keeps_representable_values::case_06_whole_decimal
+        PASS [   0.094s] ( 96/330) lance dataset::schema_evolution::test::test_cast_column_keeps_representable_values::case_04_midnight_to_date
+        PASS [   0.198s] ( 97/330) lance dataset::mem_wal::write::writer::tests::blob::test_blob_v2_takeover_after_schema_evolution_flushes_fresh_generation::case_2_drop
+        PASS [   0.111s] ( 98/330) lance dataset::schema_evolution::test::test_cast_beside_list_keeps_deleted_items::data_storage_version_1_LanceFileVersion__V2_1::delete_first_2_true
+        PASS [   0.122s] ( 99/330) lance dataset::schema_evolution::test::test_cast_and_rename_same_column::case_3_separate_calls
+        PASS [   0.073s] (100/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unrepresentable_values::case_08_decimal_scale_round_up
+        PASS [   0.209s] (101/330) lance dataset::mem_wal::write::writer::tests::blob::test_blob_v2_takeover_after_schema_evolution_flushes_fresh_generation::case_1_rename
+        PASS [   0.108s] (102/330) lance dataset::schema_evolution::test::test_cast_column_keeps_representable_values::case_03_remove_timezone
+        PASS [   0.100s] (103/330) lance dataset::schema_evolution::test::test_cast_column_keeps_representable_values::case_09_vector_to_half_float
+        PASS [   0.110s] (104/330) lance dataset::schema_evolution::test::test_cast_column_keeps_representable_values::case_02_add_timezone
+        PASS [   0.100s] (105/330) lance dataset::schema_evolution::test::test_cast_column_keeps_representable_values::case_08_nested_float_precision
+        PASS [   0.128s] (106/330) lance dataset::schema_evolution::test::test_cast_and_rename_same_column::case_2_rename_then_cast
+        PASS [   0.085s] (107/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unrepresentable_values::case_06_timestamp_to_date
+        PASS [   0.090s] (108/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unrepresentable_values::case_05_timestamp_unit
+        PASS [   0.099s] (109/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unrepresentable_values::case_03_half_float_overflow
+        PASS [   0.087s] (110/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unrepresentable_values::case_07_decimal_scale
+        PASS [   0.082s] (111/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unrepresentable_values::case_09_date64_time_of_day
+        PASS [   0.111s] (112/330) lance dataset::schema_evolution::test::test_cast_column_keeps_representable_values::case_12_dictionary_unused_value
+        PASS [   0.082s] (113/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unsafe_reserved_metadata::case_01_legacy_blob_on_field
+        PASS [   0.226s] (114/330) lance dataset::schema_evolution::test::test_add_columns_preserves_files_when_commit_status_is_unknown
+        PASS [   0.150s] (115/330) lance dataset::schema_evolution::test::test_append_readded_column_after_dropping_only_physical_column::case_1_single_fragment
+        PASS [   0.123s] (116/330) lance dataset::schema_evolution::test::test_cast_column_keeps_representable_values::case_10_date64_whole_days
+        PASS [   0.130s] (117/330) lance dataset::schema_evolution::test::test_cast_column_keeps_representable_values::case_07_float_precision
+        PASS [   0.097s] (118/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unrepresentable_values::case_10_dictionary_value
+        PASS [   0.077s] (119/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unsafe_reserved_metadata::case_08_unknown_lance_schema
+        PASS [   0.080s] (120/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unsafe_reserved_metadata::case_06_blob_v2
+        PASS [   0.147s] (121/330) lance dataset::schema_evolution::test::test_cast_column_casts_struct_siblings
+        PASS [   0.090s] (122/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unsafe_reserved_metadata::case_03_arrow_extension_on_field
+        PASS [   0.098s] (123/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unsafe_reserved_metadata::case_02_legacy_blob_on_ancestor
+        PASS [   0.092s] (124/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unsafe_reserved_metadata::case_05_arrow_extension_metadata
+        PASS [   0.093s] (125/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unsafe_reserved_metadata::case_04_arrow_extension_on_ancestor
+        PASS [   0.089s] (126/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unsafe_reserved_metadata::case_10_unknown_arrow
+        PASS [   0.098s] (127/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unsafe_reserved_metadata::case_07_unknown_lance
+        PASS [   0.088s] (128/330) lance dataset::schema_evolution::test::test_cast_columns_reversed_order::data_storage_version_1_LanceFileVersion__Legacy
+        PASS [   0.088s] (129/330) lance dataset::schema_evolution::test::test_cast_dictionary_to_string::data_storage_version_1_LanceFileVersion__Legacy
+        PASS [   0.095s] (130/330) lance dataset::schema_evolution::test::test_cast_columns_reversed_order::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   0.201s] (131/330) lance dataset::schema_evolution::test::test_alter_columns_cast_fails_with_attached_index::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   0.210s] (132/330) lance dataset::schema_evolution::test::test_alter_columns_cast_fails_with_attached_index::data_storage_version_1_LanceFileVersion__Legacy
+        PASS [   0.117s] (133/330) lance dataset::schema_evolution::test::test_cast_column_rejects_unsafe_reserved_metadata::case_09_unknown_lance_encoding
+        PASS [   0.117s] (134/330) lance dataset::schema_evolution::test::test_cast_column_resets_write_only_metadata
+        PASS [   0.042s] (135/330) lance dataset::schema_evolution::test::test_check_field_conflict
+        PASS [   0.121s] (136/330) lance dataset::schema_evolution::test::test_cast_dictionary_to_string::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   0.065s] (137/330) lance dataset::schema_evolution::test::test_cast_string_to_dictionary::data_storage_version_1_LanceFileVersion__Legacy
+        PASS [   0.044s] (138/330) lance dataset::schema_evolution::test::test_check_field_conflict_packed_metadata::case_1_namespaced_false
+        PASS [   0.094s] (139/330) lance dataset::schema_evolution::test::test_cast_nested_column::data_storage_version_3_LanceFileVersion__V2_1
+        PASS [   0.094s] (140/330) lance dataset::schema_evolution::test::test_cast_nested_column::data_storage_version_4_LanceFileVersion__Stable
+        PASS [   0.052s] (141/330) lance dataset::schema_evolution::test::test_check_field_conflict_packed_metadata::case_2_namespaced_truthy
+        PASS [   0.102s] (142/330) lance dataset::schema_evolution::test::test_cast_list_struct_columns_with_swapped_names::case_3_fixed_size_list
+        PASS [   0.122s] (143/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_with_siblings::data_storage_version_1_LanceFileVersion__V2_0::large_1_false::in_struct_1_false
+        PASS [   0.052s] (144/330) lance dataset::schema_evolution::test::test_check_field_conflict_packed_metadata::case_3_legacy_truthy
+        PASS [   0.111s] (145/330) lance dataset::schema_evolution::test::test_cast_list_struct_columns_with_swapped_names::case_1_list
+        PASS [   0.112s] (146/330) lance dataset::schema_evolution::test::test_cast_nested_column::data_storage_version_2_LanceFileVersion__V2_0
+        PASS [   0.124s] (147/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_with_siblings::data_storage_version_2_LanceFileVersion__V2_1::large_2_true::in_struct_1_false
+        PASS [   0.116s] (148/330) lance dataset::schema_evolution::test::test_cast_nested_column::data_storage_version_1_LanceFileVersion__Legacy
+        PASS [   0.081s] (149/330) lance dataset::schema_evolution::test::test_cast_then_alter_same_column::case_2_nullability::is_nested_2_true
+        PASS [   0.117s] (150/330) lance dataset::schema_evolution::test::test_cast_list_struct_columns_with_swapped_names::case_2_large_list
+        PASS [   0.093s] (151/330) lance dataset::schema_evolution::test::test_cast_then_alter_same_column::case_1_rename::is_nested_1_false
+        PASS [   0.093s] (152/330) lance dataset::schema_evolution::test::test_cast_then_alter_same_column::case_1_rename::is_nested_2_true
+        PASS [   0.086s] (153/330) lance dataset::schema_evolution::test::test_cast_then_alter_same_column::case_3_cast::is_nested_1_false
+        PASS [   0.096s] (154/330) lance dataset::schema_evolution::test::test_cast_string_to_dictionary::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   0.153s] (155/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_after_delete::data_storage_version_2_LanceFileVersion__Stable::enable_stable_row_ids_1_false::update_1_false
+        PASS [   0.148s] (156/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_with_siblings::data_storage_version_1_LanceFileVersion__V2_0::large_1_false::in_struct_2_true
+        PASS [   0.089s] (157/330) lance dataset::schema_evolution::test::test_cast_then_alter_same_column::case_3_cast::is_nested_2_true
+        PASS [   0.098s] (158/330) lance dataset::schema_evolution::test::test_cast_then_alter_same_column::case_2_nullability::is_nested_1_false
+        PASS [   0.115s] (159/330) lance dataset::schema_evolution::test::test_cast_nested_columns_with_swapped_names::data_storage_version_1_LanceFileVersion__V2_0::reverse_alterations_2_true
+        PASS [   0.113s] (160/330) lance dataset::schema_evolution::test::test_cast_nested_columns_with_swapped_names::data_storage_version_2_LanceFileVersion__Stable::reverse_alterations_2_true
+        PASS [   0.128s] (161/330) lance dataset::schema_evolution::test::test_cast_nested_column_with_siblings::case_1_v2_0
+        PASS [   0.114s] (162/330) lance dataset::schema_evolution::test::test_cast_nested_columns_with_swapped_names::data_storage_version_2_LanceFileVersion__Stable::reverse_alterations_1_false
+        PASS [   0.129s] (163/330) lance dataset::schema_evolution::test::test_cast_nested_column_with_siblings::case_2_v2_1
+        PASS [   0.156s] (164/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_with_siblings::data_storage_version_1_LanceFileVersion__V2_0::large_2_true::in_struct_1_false
+        PASS [   0.135s] (165/330) lance dataset::schema_evolution::test::test_cast_nested_column_with_siblings::case_3_stable
+        PASS [   0.167s] (166/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_after_delete::data_storage_version_2_LanceFileVersion__Stable::enable_stable_row_ids_2_true::update_1_false
+        PASS [   0.153s] (167/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_with_siblings::data_storage_version_3_LanceFileVersion__Stable::large_1_false::in_struct_1_false
+        PASS [   0.159s] (168/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_with_siblings::data_storage_version_2_LanceFileVersion__V2_1::large_1_false::in_struct_2_true
+        PASS [   0.058s] (169/330) lance dataset::schema_evolution::test::test_drop_list_struct_sub_columns_legacy::version_3_LanceFileVersion__V2_1
+        PASS [   0.182s] (170/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_after_delete::data_storage_version_1_LanceFileVersion__V2_1::enable_stable_row_ids_1_false::update_2_true
+        PASS [   0.058s] (171/330) lance dataset::schema_evolution::test::test_is_upcast_downcast_dictionary
+        PASS [   0.188s] (172/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_after_delete::data_storage_version_1_LanceFileVersion__V2_1::enable_stable_row_ids_2_true::update_1_false
+        PASS [   0.173s] (173/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_with_siblings::data_storage_version_2_LanceFileVersion__V2_1::large_2_true::in_struct_2_true
+        PASS [   0.140s] (174/330) lance dataset::schema_evolution::test::test_cast_one_fixed_size_list_struct_child::case_1_two_fragments
+        PASS [   0.066s] (175/330) lance dataset::schema_evolution::test::test_fragment_add_columns_cleanup_owns_only_staged_files
+        PASS [   0.154s] (176/330) lance dataset::schema_evolution::test::test_cast_nested_columns_with_swapped_names::data_storage_version_1_LanceFileVersion__V2_0::reverse_alterations_1_false
+        PASS [   0.199s] (177/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_after_delete::data_storage_version_2_LanceFileVersion__Stable::enable_stable_row_ids_1_false::update_2_true
+        PASS [   0.187s] (178/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_with_siblings::data_storage_version_1_LanceFileVersion__V2_0::large_2_true::in_struct_2_true
+        PASS [   0.149s] (179/330) lance dataset::schema_evolution::test::test_cast_one_fixed_size_list_struct_child::case_2_delete_middle_row
+        PASS [   0.198s] (180/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_after_delete::data_storage_version_2_LanceFileVersion__Stable::enable_stable_row_ids_2_true::update_2_true
+        PASS [   0.119s] (181/330) lance dataset::schema_evolution::test::test_cleanup_preserves_checkpointed_fragment_files
+        PASS [   0.197s] (182/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_with_siblings::data_storage_version_2_LanceFileVersion__V2_1::large_1_false::in_struct_1_false
+        PASS [   0.081s] (183/330) lance dataset::schema_evolution::test::test_merge_introduces_required_field
+        PASS [   0.092s] (184/330) lance dataset::schema_evolution::test::test_drop_list_struct_sub_columns_legacy::version_2_LanceFileVersion__V2_0
+        PASS [   0.196s] (185/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_with_siblings::data_storage_version_3_LanceFileVersion__Stable::large_1_false::in_struct_2_true
+        PASS [   0.111s] (186/330) lance dataset::schema_evolution::test::test_drop_columns_literal_field_names::case_1_literal_backtick
+        PASS [   0.222s] (187/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_after_delete::data_storage_version_1_LanceFileVersion__V2_1::enable_stable_row_ids_2_true::update_2_true
+        PASS [   0.117s] (188/330) lance dataset::schema_evolution::test::test_drop_columns_literal_field_names::case_2_quoted_name
+        PASS [   0.126s] (189/330) lance dataset::schema_evolution::test::test_drop_columns::data_storage_version_1_LanceFileVersion__Legacy
+        PASS [   0.113s] (190/330) lance dataset::schema_evolution::test::test_drop_list_struct_sub_columns::version_1_LanceFileVersion__V2_2
+        PASS [   0.232s] (191/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_after_delete::data_storage_version_1_LanceFileVersion__V2_1::enable_stable_row_ids_1_false::update_1_false
+        PASS [   0.232s] (192/330) lance dataset::schema_evolution::test::test_cast_list_element_indexed_key_requires_drop
+        PASS [   0.111s] (193/330) lance dataset::schema_evolution::test::test_drop_list_struct_sub_columns_legacy::version_1_LanceFileVersion__Legacy
+        PASS [   0.210s] (194/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_with_siblings::data_storage_version_3_LanceFileVersion__Stable::large_2_true::in_struct_1_false
+        PASS [   0.089s] (195/330) lance dataset::schema_evolution::test::test_plan_drop_columns_validates_without_committing
+        PASS [   0.096s] (196/330) lance dataset::schema_evolution::test::test_new_column_sql_to_all_nulls_transform_optimizer_legacy
+        PASS [   0.078s] (197/330) lance dataset::schema_evolution::test::test_set_not_null_fails_with_nulls_nested::data_storage_version_1_LanceFileVersion__Stable
+        PASS [   0.086s] (198/330) lance dataset::schema_evolution::test::test_scan_all_null_column_after_dropping_only_physical_column::case_1_single_fragment
+        PASS [   0.134s] (199/330) lance dataset::schema_evolution::test::test_drop_columns::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   0.102s] (200/330) lance dataset::schema_evolution::test::test_new_column_sql_to_all_nulls_transform_optimizer
+        PASS [   0.091s] (201/330) lance dataset::schema_evolution::test::test_set_not_null_fails_with_nulls::data_storage_version_1_LanceFileVersion__Stable
+        PASS [   0.096s] (202/330) lance dataset::schema_evolution::test::test_scan_all_null_column_after_dropping_only_physical_column::case_2_multi_fragment
+        PASS [   0.156s] (203/330) lance dataset::schema_evolution::test::test_drop_add_columns::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   0.224s] (204/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_with_siblings::data_storage_version_3_LanceFileVersion__Stable::large_2_true::in_struct_2_true
+        PASS [   0.099s] (205/330) lance dataset::schema_evolution::test::test_schema_evolution_with_transaction_properties
+        PASS [   0.110s] (206/330) lance dataset::schema_evolution::test::test_rename_columns::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   0.171s] (207/330) lance dataset::schema_evolution::test::test_drop_add_columns::data_storage_version_1_LanceFileVersion__Legacy
+        PASS [   0.093s] (208/330) lance dataset::schema_evolution::test::test_set_not_null_succeeds_nested::data_storage_version_1_LanceFileVersion__Legacy
+        PASS [   0.073s] (209/330) lance dataset::tests::dataset_schema_evolution::decimal32_and_decimal64_set_a_sticky_feature_flag
+        PASS [   0.077s] (210/330) lance dataset::tests::dataset_schema_evolution::add_decimal32_and_decimal64_columns_requires_2_3::case_1_v2_2::is_all_nulls_2_true
+        PASS [   0.095s] (211/330) lance dataset::schema_evolution::test::test_set_not_null_succeeds_nested::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   0.119s] (212/330) lance dataset::schema_evolution::test::test_rename_columns::data_storage_version_1_LanceFileVersion__Legacy
+        PASS [   0.106s] (213/330) lance dataset::schema_evolution::test::test_set_not_null_nested_with_nulls_in_deleted_rows::case_1_null_child
+        PASS [   0.079s] (214/330) lance dataset::tests::dataset_schema_evolution::add_decimal32_and_decimal64_columns_requires_2_3::case_2_v2_3::is_all_nulls_2_true
+        PASS [   0.105s] (215/330) lance dataset::schema_evolution::test::test_set_not_null_succeeds::data_storage_version_1_LanceFileVersion__Legacy
+        PASS [   0.123s] (216/330) lance dataset::schema_evolution::test::test_scan_file_less_fragments_with_deletions_after_dropping_only_physical_column::case_1_single_fragment
+        PASS [   0.093s] (217/330) lance dataset::tests::dataset_schema_evolution::add_decimal32_and_decimal64_columns_requires_2_3::case_1_v2_2::is_all_nulls_1_false
+        PASS [   0.096s] (218/330) lance dataset::tests::dataset_schema_evolution::add_decimal32_and_decimal64_columns_requires_2_3::case_2_v2_3::is_all_nulls_1_false
+        PASS [   0.070s] (219/330) lance dataset::tests::dataset_schema_evolution::test_add_columns_all_nulls_rejects_non_nullable_nested_child::case_6_non_nullable_nested_struct::version_2_LanceFileVersion__V2_3
+        PASS [   0.127s] (220/330) lance dataset::schema_evolution::test::test_set_not_null_nested_with_nulls_in_deleted_rows::case_2_null_parent
+        PASS [   0.122s] (221/330) lance dataset::schema_evolution::test::test_set_not_null_succeeds::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   0.088s] (222/330) lance dataset::tests::dataset_schema_evolution::test_add_columns_all_nulls_rejects_non_nullable_nested_child::case_2_list_struct_child::version_2_LanceFileVersion__V2_3
+        PASS [   0.088s] (223/330) lance dataset::tests::dataset_schema_evolution::test_add_columns_all_nulls_rejects_non_nullable_nested_child::case_3_list_struct_renamed_item_child::version_2_LanceFileVersion__V2_3
+        PASS [   0.093s] (224/330) lance dataset::tests::dataset_schema_evolution::test_add_columns_all_nulls_rejects_non_nullable_nested_child::case_3_list_struct_renamed_item_child::version_1_LanceFileVersion__V2_2
+        PASS [   0.142s] (225/330) lance dataset::schema_evolution::test::test_scan_file_less_fragments_with_deletions_after_dropping_only_physical_column::case_2_multi_fragment
+        PASS [   0.157s] (226/330) lance dataset::schema_evolution::test::test_non_nullable_blob_blanks_add_no_sidecar_bytes
+        PASS [   0.140s] (227/330) lance dataset::schema_evolution::test::test_set_not_null_fails_with_nulls_in_deleted_rows::case_2_stable
+        PASS [   0.085s] (228/330) lance dataset::tests::dataset_schema_evolution::test_add_columns_all_nulls_rejects_non_nullable_nested_child::case_5_fixed_size_list_struct_child::version_1_LanceFileVersion__V2_2
+        PASS [   0.113s] (229/330) lance dataset::schema_evolution::test::test_set_not_null_with_overlaid_base_values::case_3_base_not_null
+        PASS [   0.168s] (230/330) lance dataset::schema_evolution::test::test_list_element_unindexed_sibling_preserves_index::case_1_drop
+        PASS [   0.104s] (231/330) lance dataset::tests::dataset_schema_evolution::test_add_columns_all_nulls_rejects_non_nullable_nested_child::case_2_list_struct_child::version_1_LanceFileVersion__V2_2
+        PASS [   0.090s] (232/330) lance dataset::tests::dataset_schema_evolution::test_add_columns_all_nulls_rejects_non_nullable_nested_child::case_6_non_nullable_nested_struct::version_1_LanceFileVersion__V2_2
+        PASS [   0.112s] (233/330) lance dataset::tests::dataset_schema_evolution::test_add_columns_all_nulls_rejects_non_nullable_nested_child::case_1_struct_child::version_2_LanceFileVersion__V2_3
+        PASS [   0.118s] (234/330) lance dataset::tests::dataset_schema_evolution::test_add_columns_all_nulls_rejects_non_nullable_nested_child::case_1_struct_child::version_1_LanceFileVersion__V2_2
+        PASS [   0.179s] (235/330) lance dataset::schema_evolution::test::test_list_element_unindexed_sibling_preserves_index::case_2_cast
+        PASS [   0.111s] (236/330) lance dataset::tests::dataset_schema_evolution::test_add_columns_all_nulls_rejects_non_nullable_nested_child::case_4_large_list_struct_child::version_1_LanceFileVersion__V2_2
+        PASS [   0.104s] (237/330) lance dataset::tests::dataset_schema_evolution::test_add_columns_all_nulls_rejects_non_nullable_nested_child::case_5_fixed_size_list_struct_child::version_2_LanceFileVersion__V2_3
+        PASS [   0.107s] (238/330) lance dataset::tests::dataset_schema_evolution::test_add_columns_all_nulls_rejects_non_nullable_nested_child::case_4_large_list_struct_child::version_2_LanceFileVersion__V2_3
+        PASS [   0.167s] (239/330) lance dataset::schema_evolution::test::test_set_not_null_with_overlaid_base_values::case_1_live_row
+        PASS [   0.181s] (240/330) lance dataset::schema_evolution::test::test_set_not_null_fails_with_nulls_in_deleted_rows::case_3_stable_row_ids
+        PASS [   0.173s] (241/330) lance dataset::schema_evolution::test::test_set_not_null_with_overlaid_base_values::case_2_deleted_row
+        PASS [   0.195s] (242/330) lance dataset::schema_evolution::test::test_set_not_null_fails_with_nulls_in_deleted_rows::case_1_v2_0
+        PASS [   0.053s] (243/330) lance dataset::tests::dataset_schema_evolution::test_add_sub_column_to_packed_struct_col::version_1_LanceFileVersion__V2_2
+        PASS [   0.054s] (244/330) lance dataset::tests::dataset_schema_evolution::test_add_sub_column_to_struct_col_unsupported::version_1_LanceFileVersion__Legacy
+        PASS [   0.075s] (245/330) lance dataset::tests::dataset_schema_evolution::test_add_sub_column_to_list_struct_col::version_1_LanceFileVersion__V2_2
+        PASS [   0.065s] (246/330) lance dataset::tests::dataset_schema_evolution::test_add_sub_column_to_struct_col_unsupported::version_3_LanceFileVersion__V2_1
+        PASS [   0.091s] (247/330) lance dataset::tests::dataset_schema_evolution::test_add_sub_column_to_struct_col::version_1_LanceFileVersion__V2_2
+        PASS [   0.070s] (248/330) lance dataset::tests::dataset_schema_evolution::test_add_sub_column_to_struct_col_unsupported::version_2_LanceFileVersion__V2_0
+        PASS [   0.069s] (249/330) lance dataset::tests::dataset_schema_evolution::test_cast_field_metadata_list_child_extension_rejected
+        PASS [   0.094s] (250/330) lance dataset::tests::dataset_schema_evolution::test_cast_field_metadata_general_option
+        PASS [   0.086s] (251/330) lance dataset::tests::dataset_schema_evolution::test_cast_field_metadata_list_child_preserved
+        PASS [   0.247s] (252/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_01_struct_child::num_fragments_1_1::with_data_1_false
+        PASS [   0.231s] (253/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_04_list_struct_in_struct::num_fragments_1_1::with_data_1_false
+        PASS [   0.240s] (254/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_02_struct_in_struct::num_fragments_1_1::with_data_1_false
+        PASS [   0.572s] (255/330) lance dataset::schema_evolution::test::test_cast_column::data_storage_version_1_LanceFileVersion__Legacy
+        PASS [   0.249s] (256/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_03_list_struct::num_fragments_1_1::with_data_1_false
+        PASS [   0.099s] (257/330) lance dataset::tests::dataset_schema_evolution::test_cast_field_metadata_list_to_fixed_size_list::case_1_without_metadata
+        PASS [   0.250s] (258/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_02_struct_in_struct::num_fragments_2_2::with_data_1_false
+        PASS [   0.080s] (259/330) lance dataset::tests::dataset_schema_evolution::test_cast_field_metadata_unrepresented_list_child_rejected::case_1_ordinary_metadata
+        PASS [   0.080s] (260/330) lance dataset::tests::dataset_schema_evolution::test_cast_field_metadata_unrepresented_list_child_rejected::case_2_extension_metadata
+        PASS [   0.263s] (261/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_01_struct_child::num_fragments_1_1::with_data_2_true
+        PASS [   0.248s] (262/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_04_list_struct_in_struct::num_fragments_1_1::with_data_2_true
+        PASS [   0.143s] (263/330) lance dataset::tests::dataset_schema_evolution::test_alter_columns_cast_keeps_key_columns
+        PASS [   0.095s] (264/330) lance dataset::tests::dataset_schema_evolution::test_cast_field_metadata_list_to_fixed_size_list::case_2_writer_only_metadata
+        PASS [   0.254s] (265/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_06_list_struct_string_leaves::num_fragments_1_1::with_data_1_false
+        PASS [   0.247s] (266/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_07_list_list_struct::num_fragments_1_1::with_data_1_false
+        PASS [   0.087s] (267/330) lance dataset::tests::dataset_schema_evolution::test_commit_append_rejects_missing_non_nullable_nested_child::case_1_struct_v2_0
+        PASS [   0.228s] (268/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_10_fixed_size_list_struct::num_fragments_1_1::with_data_2_true
+        PASS [   0.292s] (269/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_02_struct_in_struct::num_fragments_1_1::with_data_2_true
+        PASS [   0.275s] (270/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_05_list_struct_three_deep::num_fragments_1_1::with_data_1_false
+        PASS [   0.300s] (271/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_01_struct_child::num_fragments_2_2::with_data_2_true
+        PASS [   0.242s] (272/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_10_fixed_size_list_struct::num_fragments_1_1::with_data_1_false
+        PASS [   0.305s] (273/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_01_struct_child::num_fragments_2_2::with_data_1_false
+        PASS [   0.272s] (274/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_06_list_struct_string_leaves::num_fragments_1_1::with_data_2_true
+        PASS [   0.272s] (275/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_06_list_struct_string_leaves::num_fragments_2_2::with_data_1_false
+        PASS [   0.301s] (276/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_03_list_struct::num_fragments_2_2::with_data_1_false
+        PASS [   0.275s] (277/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_07_list_list_struct::num_fragments_1_1::with_data_2_true
+        PASS [   0.305s] (278/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_03_list_struct::num_fragments_1_1::with_data_2_true
+        PASS [   0.633s] (279/330) lance dataset::schema_evolution::test::test_cast_column::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   0.268s] (280/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_08_struct_list_struct_in_struct::num_fragments_1_1::with_data_2_true
+        PASS [   0.098s] (281/330) lance dataset::tests::dataset_schema_evolution::test_commit_append_rejects_missing_non_nullable_nested_child::case_2_struct_v2_1
+        PASS [   0.075s] (282/330) lance dataset::tests::dataset_schema_evolution::test_commit_composite_rejects_unstored_non_nullable_nested_child
+        PASS [   0.304s] (283/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_04_list_struct_in_struct::num_fragments_2_2::with_data_1_false
+        PASS [   0.284s] (284/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_08_struct_list_struct_in_struct::num_fragments_1_1::with_data_1_false
+        PASS [   0.094s] (285/330) lance dataset::tests::dataset_schema_evolution::test_commit_append_rejects_missing_non_nullable_nested_child::case_3_struct_v2_2
+        PASS [   0.307s] (286/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_04_list_struct_in_struct::num_fragments_2_2::with_data_2_true
+        PASS [   0.085s] (287/330) lance dataset::tests::dataset_schema_evolution::test_commit_append_rejects_missing_non_nullable_nested_child::case_5_list_struct_v2_2
+        PASS [   0.086s] (288/330) lance dataset::tests::dataset_schema_evolution::test_commit_append_rejects_missing_non_nullable_nested_child::case_4_struct_v2_3
+        PASS [   0.074s] (289/330) lance dataset::tests::dataset_schema_evolution::test_filter_on_added_struct_child::columns_1_vec____id___::style_2_crate__dataset__scanner__MaterializationStyle__AllEarly
+        PASS [   0.075s] (290/330) lance dataset::tests::dataset_schema_evolution::test_filter_on_added_struct_child::columns_1_vec____id___::style_1_crate__dataset__scanner__MaterializationStyle__Heuristic
+        PASS [   0.070s] (291/330) lance dataset::tests::dataset_schema_evolution::test_filtered_scan_list_fixed_size_list_struct::case_1_list
+        PASS [   0.275s] (292/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_09_list_struct_list_struct::num_fragments_1_1::with_data_2_true
+        PASS [   0.081s] (293/330) lance dataset::tests::dataset_schema_evolution::test_drop_columns_from_packed_struct::version_2_LanceFileVersion__V2_2
+        PASS [   0.085s] (294/330) lance dataset::tests::dataset_schema_evolution::test_drop_columns_from_packed_struct::version_1_LanceFileVersion__V2_1
+        PASS [   0.314s] (295/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_05_list_struct_three_deep::num_fragments_1_1::with_data_2_true
+        PASS [   0.076s] (296/330) lance dataset::tests::dataset_schema_evolution::test_filter_on_added_struct_child::columns_2_vec____id_____payload___::style_2_crate__dataset__scanner__MaterializationStyle__AllEarly
+        PASS [   0.290s] (297/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_08_struct_list_struct_in_struct::num_fragments_2_2::with_data_1_false
+        PASS [   0.068s] (298/330) lance dataset::tests::dataset_schema_evolution::test_filtered_scan_list_fixed_size_list_struct::case_2_large_list
+        PASS [   0.336s] (299/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_02_struct_in_struct::num_fragments_2_2::with_data_2_true
+        PASS [   0.081s] (300/330) lance dataset::tests::dataset_schema_evolution::test_filter_on_added_struct_child::columns_1_vec____id___::style_3_crate__dataset__scanner__MaterializationStyle__AllLate
+        PASS [   0.286s] (301/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_09_list_struct_list_struct::num_fragments_2_2::with_data_1_false
+        PASS [   0.310s] (302/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_06_list_struct_string_leaves::num_fragments_2_2::with_data_2_true
+        PASS [   0.276s] (303/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_11_struct_fixed_size_list_struct::num_fragments_1_1::with_data_2_true
+        PASS [   0.287s] (304/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_09_list_struct_list_struct::num_fragments_1_1::with_data_1_false
+        PASS [   0.270s] (305/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_12_list_fixed_size_list_struct::num_fragments_1_1::with_data_1_false
+        PASS [   0.322s] (306/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_05_list_struct_three_deep::num_fragments_2_2::with_data_1_false
+        PASS [   0.087s] (307/330) lance dataset::tests::dataset_schema_evolution::test_filter_on_added_struct_child::columns_2_vec____id_____payload___::style_1_crate__dataset__scanner__MaterializationStyle__Heuristic
+        PASS [   0.270s] (308/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_12_list_fixed_size_list_struct::num_fragments_1_1::with_data_2_true
+        PASS [   0.309s] (309/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_07_list_list_struct::num_fragments_2_2::with_data_2_true
+        PASS [   0.067s] (310/330) lance dataset::tests::dataset_schema_evolution::test_filtered_scan_list_fixed_size_list_struct::case_3_fixed_size_list
+        PASS [   0.058s] (311/330) lance dataset::tests::dataset_schema_evolution::test_scan_with_null_typed_struct_subfield_across_fragments
+        PASS [   0.301s] (312/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_08_struct_list_struct_in_struct::num_fragments_2_2::with_data_2_true
+        PASS [   0.096s] (313/330) lance dataset::tests::dataset_schema_evolution::test_filter_on_added_struct_child::columns_2_vec____id_____payload___::style_3_crate__dataset__scanner__MaterializationStyle__AllLate
+        PASS [   0.297s] (314/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_09_list_struct_list_struct::num_fragments_2_2::with_data_2_true
+        PASS [   0.279s] (315/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_12_list_fixed_size_list_struct::num_fragments_2_2::with_data_1_false
+        PASS [   0.289s] (316/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_11_struct_fixed_size_list_struct::num_fragments_1_1::with_data_1_false
+        PASS [   0.326s] (317/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_07_list_list_struct::num_fragments_2_2::with_data_1_false
+        PASS [   0.283s] (318/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_12_list_fixed_size_list_struct::num_fragments_2_2::with_data_2_true
+        PASS [   0.298s] (319/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_11_struct_fixed_size_list_struct::num_fragments_2_2::with_data_2_true
+        PASS [   0.341s] (320/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_05_list_struct_three_deep::num_fragments_2_2::with_data_2_true
+        PASS [   0.302s] (321/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_10_fixed_size_list_struct::num_fragments_2_2::with_data_1_false
+        PASS [   0.305s] (322/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_11_struct_fixed_size_list_struct::num_fragments_2_2::with_data_1_false
+        PASS [   0.375s] (323/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_03_list_struct::num_fragments_2_2::with_data_2_true
+        PASS [   0.330s] (324/330) lance dataset::tests::dataset_schema_evolution::test_add_nested_child_reads_null_then_round_trips::case_10_fixed_size_list_struct::num_fragments_2_2::with_data_2_true
+        PASS [   2.265s] (325/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_byte_sized_batches::case_1_automatic::data_storage_version_1_LanceFileVersion__V2_1
+        PASS [   2.274s] (326/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_byte_sized_batches::case_1_automatic::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   2.595s] (327/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_byte_sized_batches::case_3_medium::data_storage_version_1_LanceFileVersion__V2_1
+        PASS [   2.716s] (328/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_byte_sized_batches::case_3_medium::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   2.932s] (329/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_byte_sized_batches::case_2_small::data_storage_version_2_LanceFileVersion__Stable
+        PASS [   2.973s] (330/330) lance dataset::schema_evolution::test::test_cast_list_struct_child_byte_sized_batches::case_2_small::data_storage_version_1_LanceFileVersion__V2_1
+────────────
+     Summary [   3.171s] 330 tests run: 330 passed, 19528 skipped

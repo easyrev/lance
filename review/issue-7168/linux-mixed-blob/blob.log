@@ -1,0 +1,944 @@
+warning: lance-linalg@17.0.0-beta.4: fp16kernels feature is not enabled, skipping build of fp16 kernels
+warning: lance-linalg@17.0.0-beta.4: fp16kernels feature is not enabled, skipping build of bf16 kernels
+warning: lance-linalg@17.0.0-beta.4: fp16kernels feature is not enabled, skipping build of fp16 kernels
+warning: lance-linalg@17.0.0-beta.4: fp16kernels feature is not enabled, skipping build of bf16 kernels
+    Finished `test` profile [unoptimized] target(s) in 0.51s
+────────────
+ Nextest run ID 27d96174-a6fb-4bcf-a37b-854080bfbdb2 with nextest profile: default
+    Starting 934 tests across 24 binaries (18924 tests skipped)
+        PASS [   0.055s] (  1/934) lance dataset::blob::file_tests::sequential_small_reads_reuse_prefetch
+        PASS [   0.064s] (  2/934) lance dataset::blob::evacuation::tests::mixed_version_rejects_unsupported_default_before_copy
+        PASS [   0.064s] (  3/934) lance dataset::blob::evacuation::tests::nested_base_is_rejected_for_sources_and_pins
+        PASS [   0.069s] (  4/934) lance dataset::blob::evacuation::tests::replacement_rejects_wrong_footer_count
+        PASS [   0.057s] (  5/934) lance dataset::blob::file_tests::seek_outside_prefetch_drops_it
+        PASS [   0.070s] (  6/934) lance dataset::blob::file_tests::zero_buffer_size_fetches_each_sequential_read
+        PASS [   0.075s] (  7/934) lance dataset::blob::file_tests::read_after_read_up_to_reuses_prefetch::case_2_small_tail_is_appended
+        PASS [   0.076s] (  8/934) lance dataset::blob::file_tests::read_after_read_up_to_reuses_prefetch::case_1_window_covers_the_rest
+        PASS [   0.063s] (  9/934) lance dataset::blob::file_tests::read_past_eof_leaves_the_cursor
+        PASS [   0.078s] ( 10/934) lance dataset::blob::file_tests::read_range_does_not_use_or_advance_prefetch
+        PASS [   0.078s] ( 11/934) lance dataset::blob::file_tests::default_sequential_buffer_uses_512_kib_windows
+        PASS [   0.067s] ( 12/934) lance dataset::blob::file_tests::changing_buffer_size_drops_unused_prefetch
+        PASS [   0.082s] ( 13/934) lance dataset::blob::evacuation::tests::symlinked_base_combines_live_ranges
+        PASS [   0.069s] ( 14/934) lance dataset::blob::file_tests::read_after_read_up_to_reuses_prefetch::case_3_large_tail_is_read_from_cursor
+        PASS [   0.086s] ( 15/934) lance dataset::blob::evacuation::tests::sibling_blob_producer_liveness::separate_base_1_false::packed_sibling_2_true
+        PASS [   0.086s] ( 16/934) lance dataset::blob::evacuation::tests::failed_second_rewrite_reclaims_staged_files
+        PASS [   0.089s] ( 17/934) lance dataset::blob::file_tests::seek_inside_prefetch_does_not_refetch
+        PASS [   0.093s] ( 18/934) lance dataset::blob::compaction::tests::sidecar_compaction_copy_failure_does_not_publish_fragments
+        PASS [   0.093s] ( 19/934) lance dataset::blob::compaction::tests::sidecar_compaction_prepares_descriptors_without_payload_reads
+        PASS [   0.093s] ( 20/934) lance dataset::blob::evacuation::pipeline_test::discovery::mixed_store_prefetch_shares_primary_budget_with_pack_rotation
+        PASS [   0.095s] ( 21/934) lance dataset::blob::evacuation::tests::primary_alias_combines_live_ranges
+        PASS [   0.096s] ( 22/934) lance dataset::blob::evacuation::pipeline_test::evacuation_streams_oversized_blob_without_coalescing_buffer
+        PASS [   0.084s] ( 23/934) lance dataset::blob::file_tests::read_up_to_fills_across_prefetch_boundary
+        PASS [   0.101s] ( 24/934) lance dataset::blob::evacuation::tests::missing_empty_object
+        PASS [   0.101s] ( 25/934) lance dataset::blob::evacuation::tests::projected_siblings::version_1_LanceFileVersion__V2_2::list_1_false
+        PASS [   0.105s] ( 26/934) lance dataset::blob::evacuation::tests::nested_shared_pack_across_fragments::case_1_list
+        PASS [   0.106s] ( 27/934) lance dataset::blob::evacuation::tests::sibling_blob_producer_liveness::separate_base_2_true::packed_sibling_2_true
+        PASS [   0.107s] ( 28/934) lance dataset::blob::evacuation::tests::projected_siblings::version_1_LanceFileVersion__V2_2::list_2_true
+        PASS [   0.107s] ( 29/934) lance dataset::blob::evacuation::tests::unchanged_retained_column_is_read_once
+        PASS [   0.099s] ( 30/934) lance dataset::blob::evacuation::tests::sibling_blob_producer_liveness::separate_base_1_false::packed_sibling_1_false
+        PASS [   0.114s] ( 31/934) lance dataset::blob::evacuation::tests::commit_failure::case_4_absent
+        PASS [   0.116s] ( 32/934) lance dataset::blob::compaction::tests::sidecar_compaction_reclaims_deleted_packed_bytes::version_1_LanceFileVersion__V2_2::batch_size_2_128::live_rows_1_1
+        PASS [   0.116s] ( 33/934) lance dataset::blob::evacuation::tests::projected_siblings::version_2_LanceFileVersion__V2_3::list_2_true
+        PASS [   0.052s] ( 34/934) lance dataset::blob::locate_tests::policies::test_explicit_base_store_params_override_same_store_and_pick_longest_prefix
+        PASS [   0.117s] ( 35/934) lance dataset::blob::evacuation::tests::nested_shared_pack_across_fragments::case_2_large_list
+        PASS [   0.117s] ( 36/934) lance dataset::blob::evacuation::tests::sibling_blob_producer_liveness::separate_base_2_true::packed_sibling_1_false
+        PASS [   0.117s] ( 37/934) lance dataset::blob::evacuation::tests::deleted_non_target_slot_protects_alias
+        PASS [   0.063s] ( 38/934) lance dataset::blob::locate_tests::policies::test_cross_store_base_denied_by_default_and_never_inherits_primary_credentials
+        PASS [   0.120s] ( 39/934) lance dataset::blob::compaction::tests::sidecar_compaction_reclaims_deleted_packed_bytes::version_2_LanceFileVersion__V2_3::batch_size_2_128::live_rows_1_1
+        PASS [   0.058s] ( 40/934) lance dataset::blob::locate_tests::policies::test_explicit_ingest_keeps_its_source_access_under_deny
+        PASS [   0.123s] ( 41/934) lance dataset::blob::evacuation::tests::disabled_managed_writes_preserve_policy
+        PASS [   0.046s] ( 42/934) lance dataset::blob::locate_tests::policies::test_external_write_denies_filtered_providers::case_1_file::allow_outside_2_true
+        PASS [   0.046s] ( 43/934) lance dataset::blob::locate_tests::policies::test_external_write_denies_filtered_providers::case_1_file::allow_outside_1_false
+        PASS [   0.126s] ( 44/934) lance dataset::blob::evacuation::pipeline_test::discovery::evacuation_serializes_reference_lists_at_io_limit_one
+        PASS [   0.126s] ( 45/934) lance dataset::blob::evacuation::tests::projected_siblings::version_2_LanceFileVersion__V2_3::list_1_false
+        PASS [   0.130s] ( 46/934) lance dataset::blob::evacuation::tests::commit_failure::case_3_delayed
+        PASS [   0.130s] ( 47/934) lance dataset::blob::compaction::tests::sidecar_compaction_reclaims_deleted_packed_bytes::version_1_LanceFileVersion__V2_2::batch_size_2_128::live_rows_2_4
+        PASS [   0.130s] ( 48/934) lance dataset::blob::evacuation::pipeline_test::evacuation_coalesces_sparse_pack_gets_and_preserves_pack_rotation::case_1_dead_50_pct
+        PASS [   0.050s] ( 49/934) lance dataset::blob::locate_tests::policies::test_external_write_denies_filtered_providers::case_2_object_store::allow_outside_1_false
+        PASS [   0.130s] ( 50/934) lance dataset::blob::compaction::tests::sidecar_compaction_reclaims_deleted_packed_bytes::version_2_LanceFileVersion__V2_3::batch_size_2_128::live_rows_2_4
+        PASS [   0.051s] ( 51/934) lance dataset::blob::locate_tests::policies::test_external_write_denies_filtered_providers::case_2_object_store::allow_outside_2_true
+        PASS [   0.133s] ( 52/934) lance dataset::blob::evacuation::tests::tag_protects_only_deleted_reference
+        PASS [   0.134s] ( 53/934) lance dataset::blob::evacuation::tests::concurrent_delete_rejects_staged_replacements
+        PASS [   0.134s] ( 54/934) lance dataset::blob::evacuation::pipeline_test::evacuation_coalesces_sparse_pack_gets_and_preserves_pack_rotation::case_2_dead_80_pct
+        PASS [   0.052s] ( 55/934) lance dataset::blob::locate_tests::policies::test_external_write_denies_filtered_providers::case_3_uring::allow_outside_1_false
+        PASS [   0.136s] ( 56/934) lance dataset::blob::compaction::tests::sidecar_compaction_copies_objects_across_batches_and_rollover
+        PASS [   0.136s] ( 57/934) lance dataset::blob::evacuation::tests::commit_failure::case_2_verified
+        PASS [   0.051s] ( 58/934) lance dataset::blob::locate_tests::policies::test_external_write_denies_filtered_providers::case_3_uring::allow_outside_2_true
+        PASS [   0.048s] ( 59/934) lance dataset::blob::locate_tests::policies::test_external_write_denies_filtered_providers::case_5_relative::allow_outside_2_true
+        PASS [   0.055s] ( 60/934) lance dataset::blob::locate_tests::policies::test_external_write_denies_filtered_providers::case_4_bare::allow_outside_1_false
+        PASS [   0.050s] ( 61/934) lance dataset::blob::locate_tests::policies::test_external_write_policy_and_error::case_1_local_reject::is_append_1_false
+        PASS [   0.051s] ( 62/934) lance dataset::blob::locate_tests::policies::test_external_write_denies_filtered_providers::case_5_relative::allow_outside_1_false
+        PASS [   0.056s] ( 63/934) lance dataset::blob::locate_tests::policies::test_external_write_denies_filtered_providers::case_4_bare::allow_outside_2_true
+        PASS [   0.146s] ( 64/934) lance dataset::blob::evacuation::tests::forced_purge::nested_1_false
+        PASS [   0.078s] ( 65/934) lance dataset::blob::locate_tests::policies::test_external_bypasses_cache_and_managed_keeps_cache::case_2_absolute_uri::prefetch_1_false
+        PASS [   0.150s] ( 66/934) lance dataset::blob::evacuation::tests::forced_purge::nested_2_true
+        PASS [   0.076s] ( 67/934) lance dataset::blob::locate_tests::policies::test_external_bypasses_cache_and_managed_keeps_cache::case_2_absolute_uri::prefetch_2_true
+        PASS [   0.084s] ( 68/934) lance dataset::blob::locate_tests::policies::test_external_bypasses_cache_and_managed_keeps_cache::case_1_exact_binding::prefetch_1_false
+        PASS [   0.053s] ( 69/934) lance dataset::blob::locate_tests::policies::test_external_write_policy_and_error::case_3_controlled_reject::is_append_1_false
+        PASS [   0.085s] ( 70/934) lance dataset::blob::locate_tests::policies::test_external_bypasses_cache_and_managed_keeps_cache::case_1_exact_binding::prefetch_2_true
+        PASS [   0.155s] ( 71/934) lance dataset::blob::evacuation::tests::snapshot_pins::pin_1___branch__
+        PASS [   0.157s] ( 72/934) lance dataset::blob::evacuation::tests::mixed_values_and_shared_ranges
+        PASS [   0.159s] ( 73/934) lance dataset::blob::evacuation::tests::snapshot_pins::pin_3___detached__
+        PASS [   0.064s] ( 74/934) lance dataset::blob::locate_tests::policies::test_external_write_policy_and_error::case_1_local_reject::is_append_2_true
+        PASS [   0.083s] ( 75/934) lance dataset::blob::locate_tests::policies::test_external_preserves_runtime_base_store::is_wrapped_1_false
+        PASS [   0.058s] ( 76/934) lance dataset::blob::locate_tests::policies::test_external_write_policy_and_error::case_4_controlled_overrides_local_opt_in::is_append_2_true
+        PASS [   0.060s] ( 77/934) lance dataset::blob::locate_tests::policies::test_external_write_policy_and_error::case_4_controlled_overrides_local_opt_in::is_append_1_false
+        PASS [   0.059s] ( 78/934) lance dataset::blob::locate_tests::policies::test_loaded_hf_base_inherits_primary_revision
+        PASS [   0.065s] ( 79/934) lance dataset::blob::locate_tests::policies::test_external_write_policy_and_error::case_3_controlled_reject::is_append_2_true
+        PASS [   0.090s] ( 80/934) lance dataset::blob::locate_tests::policies::test_external_preserves_runtime_base_store::is_wrapped_2_true
+        PASS [   0.063s] ( 81/934) lance dataset::blob::locate_tests::policies::test_remote_dataset_rejects_local_base_and_external_blob_unconditionally
+        PASS [   0.077s] ( 82/934) lance dataset::blob::locate_tests::policies::test_external_write_policy_and_error::case_2_local_opt_in::is_append_1_false
+        PASS [   0.048s] ( 83/934) lance dataset::blob::managed::tests::local_scheme_alias_names_one_store
+        PASS [   0.177s] ( 84/934) lance dataset::blob::evacuation::tests::snapshot_pins::pin_2___tag__
+        PASS [   0.064s] ( 85/934) lance dataset::blob::locate_tests::test_blob_locator_rejects_unknown_base
+        PASS [   0.066s] ( 86/934) lance dataset::blob::locate_tests::policies::test_unregistered_external_blob_policy::case_1_unknown_size
+        PASS [   0.071s] ( 87/934) lance dataset::blob::locate_tests::policies::test_same_store_shallow_clone_chained_clone_and_branch_work_without_grants
+        PASS [   0.086s] ( 88/934) lance dataset::blob::locate_tests::policies::test_external_write_policy_and_error::case_2_local_opt_in::is_append_2_true
+        PASS [   0.068s] ( 89/934) lance dataset::blob::locate_tests::test_blob_locator_locates_each_kind
+        PASS [   0.069s] ( 90/934) lance dataset::blob::locate_tests::policies::test_unregistered_external_blob_policy::case_3_prefetched_unknown_size
+        PASS [   0.070s] ( 91/934) lance dataset::blob::locate_tests::test_take_blob_v2_from_non_default_base_packed
+        PASS [   0.075s] ( 92/934) lance dataset::blob::locate_tests::policies::test_unregistered_external_blob_denied_by_default_and_opt_in_works::case_2_wrapped
+        PASS [   0.080s] ( 93/934) lance dataset::blob::locate_tests::policies::test_unregistered_external_blob_policy::case_2_known_size
+        PASS [   0.068s] ( 94/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_1_false::maximum_base_id_1_false::primary_write_2_true::version_2_LanceFileVersion__V2_3
+        PASS [   0.071s] ( 95/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_1_false::maximum_base_id_1_false::primary_write_2_true::version_1_LanceFileVersion__V2_2
+        PASS [   0.068s] ( 96/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_2_true::maximum_base_id_1_false::primary_write_1_false::version_1_LanceFileVersion__V2_2
+        PASS [   0.089s] ( 97/934) lance dataset::blob::locate_tests::policies::test_unregistered_external_blob_denied_by_default_and_opt_in_works::case_1_plain
+        PASS [   0.087s] ( 98/934) lance dataset::blob::locate_tests::test_take_blob_v2_from_data_only_base
+        PASS [   0.082s] ( 99/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_1_false::maximum_base_id_1_false::primary_write_1_false::version_1_LanceFileVersion__V2_2
+        PASS [   0.083s] (100/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_1_false::maximum_base_id_1_false::primary_write_1_false::version_2_LanceFileVersion__V2_3
+        PASS [   0.074s] (101/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_2_true::maximum_base_id_2_true::primary_write_1_false::version_1_LanceFileVersion__V2_2
+        PASS [   0.077s] (102/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_2_true::maximum_base_id_2_true::primary_write_2_true::version_1_LanceFileVersion__V2_2
+        PASS [   0.081s] (103/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_1_false::maximum_base_id_2_true::primary_write_2_true::version_2_LanceFileVersion__V2_3
+        PASS [   0.082s] (104/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_2_true::maximum_base_id_1_false::primary_write_2_true::version_1_LanceFileVersion__V2_2
+        PASS [   0.087s] (105/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_1_false::maximum_base_id_2_true::primary_write_1_false::version_2_LanceFileVersion__V2_3
+        PASS [   0.087s] (106/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_1_false::maximum_base_id_2_true::primary_write_2_true::version_1_LanceFileVersion__V2_2
+        PASS [   0.090s] (107/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_1_false::maximum_base_id_2_true::primary_write_1_false::version_1_LanceFileVersion__V2_2
+        PASS [   0.086s] (108/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_2_true::maximum_base_id_2_true::primary_write_1_false::version_2_LanceFileVersion__V2_3
+        PASS [   0.089s] (109/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_2_true::maximum_base_id_1_false::primary_write_1_false::version_2_LanceFileVersion__V2_3
+        PASS [   0.088s] (110/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_2_true::maximum_base_id_1_false::primary_write_2_true::version_2_LanceFileVersion__V2_3
+        PASS [   0.083s] (111/934) lance dataset::blob::managed::tests::managed_write_read::case_1_inline::enabled_2_true::maximum_base_id_2_true::primary_write_2_true::version_2_LanceFileVersion__V2_3
+        PASS [   0.073s] (112/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_2_true::maximum_base_id_1_false::primary_write_1_false::version_1_LanceFileVersion__V2_2
+        PASS [   0.082s] (113/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_1_false::maximum_base_id_1_false::primary_write_2_true::version_2_LanceFileVersion__V2_3
+        PASS [   0.087s] (114/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_1_false::maximum_base_id_1_false::primary_write_1_false::version_1_LanceFileVersion__V2_2
+        PASS [   0.085s] (115/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_1_false::maximum_base_id_1_false::primary_write_2_true::version_1_LanceFileVersion__V2_2
+        PASS [   0.083s] (116/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_1_false::maximum_base_id_2_true::primary_write_1_false::version_1_LanceFileVersion__V2_2
+        PASS [   0.089s] (117/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_1_false::maximum_base_id_1_false::primary_write_1_false::version_2_LanceFileVersion__V2_3
+        PASS [   0.077s] (118/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_2_true::maximum_base_id_1_false::primary_write_1_false::version_2_LanceFileVersion__V2_3
+        PASS [   0.073s] (119/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_2_true::maximum_base_id_2_true::primary_write_2_true::version_2_LanceFileVersion__V2_3
+        PASS [   0.085s] (120/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_1_false::maximum_base_id_2_true::primary_write_1_false::version_2_LanceFileVersion__V2_3
+        PASS [   0.069s] (121/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_1_false::maximum_base_id_1_false::primary_write_2_true::version_1_LanceFileVersion__V2_2
+        PASS [   0.070s] (122/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_1_false::maximum_base_id_1_false::primary_write_1_false::version_1_LanceFileVersion__V2_2
+        PASS [   0.070s] (123/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_1_false::maximum_base_id_1_false::primary_write_1_false::version_2_LanceFileVersion__V2_3
+        PASS [   0.079s] (124/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_2_true::maximum_base_id_1_false::primary_write_2_true::version_2_LanceFileVersion__V2_3
+        PASS [   0.086s] (125/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_1_false::maximum_base_id_2_true::primary_write_2_true::version_1_LanceFileVersion__V2_2
+        PASS [   0.070s] (126/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_1_false::maximum_base_id_2_true::primary_write_1_false::version_1_LanceFileVersion__V2_2
+        PASS [   0.070s] (127/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_1_false::maximum_base_id_1_false::primary_write_2_true::version_2_LanceFileVersion__V2_3
+        PASS [   0.084s] (128/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_2_true::maximum_base_id_2_true::primary_write_1_false::version_1_LanceFileVersion__V2_2
+        PASS [   0.087s] (129/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_2_true::maximum_base_id_2_true::primary_write_1_false::version_2_LanceFileVersion__V2_3
+        PASS [   0.088s] (130/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_2_true::maximum_base_id_2_true::primary_write_2_true::version_1_LanceFileVersion__V2_2
+        PASS [   0.068s] (131/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_2_true::maximum_base_id_1_false::primary_write_2_true::version_2_LanceFileVersion__V2_3
+        PASS [   0.102s] (132/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_1_false::maximum_base_id_2_true::primary_write_2_true::version_2_LanceFileVersion__V2_3
+        PASS [   0.082s] (133/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_1_false::maximum_base_id_2_true::primary_write_2_true::version_2_LanceFileVersion__V2_3
+        PASS [   0.100s] (134/934) lance dataset::blob::managed::tests::managed_write_read::case_2_packed::enabled_2_true::maximum_base_id_1_false::primary_write_2_true::version_1_LanceFileVersion__V2_2
+        PASS [   0.075s] (135/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_2_true::maximum_base_id_1_false::primary_write_1_false::version_2_LanceFileVersion__V2_3
+        PASS [   0.071s] (136/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_2_true::maximum_base_id_2_true::primary_write_2_true::version_1_LanceFileVersion__V2_2
+        PASS [   0.088s] (137/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_1_false::maximum_base_id_2_true::primary_write_2_true::version_1_LanceFileVersion__V2_2
+        PASS [   0.091s] (138/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_1_false::maximum_base_id_2_true::primary_write_1_false::version_2_LanceFileVersion__V2_3
+        PASS [   0.085s] (139/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_2_true::maximum_base_id_1_false::primary_write_1_false::version_1_LanceFileVersion__V2_2
+        PASS [   0.078s] (140/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_2_true::maximum_base_id_2_true::primary_write_1_false::version_2_LanceFileVersion__V2_3
+        PASS [   0.087s] (141/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_2_true::maximum_base_id_1_false::primary_write_2_true::version_1_LanceFileVersion__V2_2
+        PASS [   0.043s] (142/934) lance dataset::blob::tests::test_logical_blob_field::case_2_non_nullable
+        PASS [   0.060s] (143/934) lance dataset::blob::rewrite_tests::a_blob_column_already_in_logical_layout_needs_no_rewrite
+        PASS [   0.086s] (144/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_2_true::maximum_base_id_2_true::primary_write_2_true::version_2_LanceFileVersion__V2_3
+        PASS [   0.049s] (145/934) lance dataset::blob::tests::test_logical_blob_field::case_1_nullable
+        PASS [   0.278s] (146/934) lance dataset::blob::evacuation::tests::commit_failure::case_1_unverified
+        PASS [   0.048s] (147/934) lance dataset::blob::write::tests::test_complete_blob_v2_rejects_invalid_representation::case_2_both_packed
+        PASS [   0.097s] (148/934) lance dataset::blob::managed::tests::managed_write_read::case_3_dedicated::enabled_2_true::maximum_base_id_2_true::primary_write_1_false::version_1_LanceFileVersion__V2_2
+        PASS [   0.052s] (149/934) lance dataset::blob::write::tests::test_complete_blob_v2_rejects_invalid_representation::case_1_both_small
+        PASS [   0.076s] (150/934) lance dataset::blob::read_tests::test_read_blob_ranges_avoids_whole_value_read_amplification_end_to_end::case_1_inline
+        PASS [   0.285s] (151/934) lance dataset::blob::evacuation::pipeline_test::evacuation_concurrent_rewrite_failure_reclaims_completed_and_in_flight_files
+        PASS [   0.039s] (152/934) lance dataset::cleanup::file_verdict::tests::classify::case_09_blob_directly_in_data
+        PASS [   0.038s] (153/934) lance dataset::cleanup::file_verdict::tests::classify::case_10_blob_nested_too_deep
+        PASS [   0.047s] (154/934) lance dataset::cleanup::file_verdict::tests::classify::case_08_blob_sidecar
+        PASS [   0.057s] (155/934) lance dataset::blob::write::tests::test_complete_blob_v2_rejects_invalid_representation::case_3_neither
+        PASS [   0.063s] (156/934) lance dataset::blob::write::tests::test_blob_v2_append_accepts_explicit_default_inline_threshold
+        PASS [   0.083s] (157/934) lance dataset::blob::read_tests::test_read_blob_ranges_avoids_whole_value_read_amplification_end_to_end::case_2_packed
+        PASS [   0.082s] (158/934) lance dataset::blob::read_tests::test_read_blob_ranges_avoids_whole_value_read_amplification_end_to_end::case_3_dedicated
+        PASS [   0.076s] (159/934) lance dataset::blob::rewrite_tests::a_list_of_descriptor_blobs_is_rewritten_not_passed_through
+        PASS [   0.074s] (160/934) lance dataset::blob::rewrite_tests::a_list_of_structs_containing_a_blob_is_rewritten_not_passed_through
+        PASS [   0.044s] (161/934) lance dataset::cleanup::file_verdict::tests::classify::case_11_managed_blob
+        PASS [   0.039s] (162/934) lance dataset::cleanup::managed_blobs::representative_growth_checks_peak_before_reserving
+        PASS [   0.039s] (163/934) lance dataset::cleanup::file_verdict::tests::classify::case_12_blob_outside_managed_dirs
+        PASS [   0.080s] (164/934) lance dataset::blob::rewrite_tests::a_large_list_of_descriptor_blobs_is_rewritten_not_passed_through
+        PASS [   0.043s] (165/934) lance dataset::cleanup::file_verdict::tests::manifests_do_not_reference_other_keys::case_03_managed_blob
+        PASS [   0.110s] (166/934) lance dataset::blob::read_tests::prepared_managed_sharing_reuses_physical_ranges::base_id_1_None::version_2_LanceFileVersion__V2_3
+        PASS [   0.096s] (167/934) lance dataset::blob::read_tests::test_read_blob_ranges_avoids_whole_value_read_amplification_end_to_end::case_4_managed
+        PASS [   0.077s] (168/934) lance dataset::blob::write::tests::test_locate_list_blob_v2_items::version_2_LanceFileVersion__V2_3
+        PASS [   0.091s] (169/934) lance dataset::blob::rewrite_tests::retain_row_addresses_controls_only_the_output_column
+        PASS [   0.085s] (170/934) lance dataset::blob::write::tests::test_blob_v2_external_ingest_packed
+        PASS [   0.082s] (171/934) lance dataset::blob::write::tests::test_locate_list_blob_v2_items::version_1_LanceFileVersion__V2_2
+        PASS [   0.057s] (172/934) lance dataset::cleanup::tests::base_paths::nested_data_base_accepts_independent_blob_references::case_1_external
+        PASS [   0.116s] (173/934) lance dataset::blob::read_tests::prepared_managed_sharing_reuses_physical_ranges::base_id_3_Some_u32__MAX_::version_2_LanceFileVersion__V2_3
+        PASS [   0.129s] (174/934) lance dataset::blob::read_tests::prepared_managed_sharing_reuses_physical_ranges::base_id_1_None::version_1_LanceFileVersion__V2_2
+        PASS [   0.115s] (175/934) lance dataset::blob::read_tests::test_blob_v1_files_read_source_base_after_shallow_clone
+        PASS [   0.123s] (176/934) lance dataset::blob::read_tests::prepared_managed_sharing_reuses_physical_ranges::base_id_2_Some_7_::version_1_LanceFileVersion__V2_2
+        PASS [   0.109s] (177/934) lance dataset::blob::rewrite_tests::a_full_dataset_ordered_struct_keeps_every_child_payload
+        PASS [   0.066s] (178/934) lance dataset::cleanup::tests::base_paths::nested_data_base_accepts_independent_blob_references::case_2_managed_sibling
+        PASS [   0.065s] (179/934) lance dataset::cleanup::tests::detached::blob_descriptors_are_removed_only_when_every_file_is_gone
+        PASS [   0.107s] (180/934) lance dataset::blob::rewrite_tests::the_output_schema_is_known_before_any_batch_and_every_batch_matches_it
+        PASS [   0.133s] (181/934) lance dataset::blob::read_tests::prepared_managed_sharing_reuses_physical_ranges::base_id_2_Some_7_::version_2_LanceFileVersion__V2_3
+        PASS [   0.099s] (182/934) lance dataset::blob::write::tests::test_write_and_take_nested_complete_blob_v2::version_1_LanceFileVersion__V2_2
+        PASS [   0.139s] (183/934) lance dataset::blob::read_tests::prepared_managed_sharing_reuses_physical_ranges::base_id_3_Some_u32__MAX_::version_1_LanceFileVersion__V2_2
+        PASS [   0.106s] (184/934) lance dataset::blob::write::tests::test_write_and_take_nested_blob_v2::version_1_LanceFileVersion__V2_2
+        PASS [   0.084s] (185/934) lance dataset::cleanup::tests::base_paths::nested_base_commit_reads_only_new_blob_files
+        PASS [   0.106s] (186/934) lance dataset::blob::write::tests::test_write_and_take_nested_complete_blob_v2::version_2_LanceFileVersion__V2_3
+        PASS [   0.047s] (187/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_01::base_id_1_None
+        PASS [   0.109s] (188/934) lance dataset::blob::write::tests::test_write_and_take_nested_blob_v2::version_2_LanceFileVersion__V2_3
+        PASS [   0.050s] (189/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_01::base_id_2_Some_7_
+        PASS [   0.127s] (190/934) lance dataset::blob::rewrite_tests::a_same_dataset_rewrite_keeps_its_preserved_payload_through_cleanup
+        PASS [   0.350s] (191/934) lance dataset::blob::compaction::tests::sidecar_compaction_reclaims_deleted_packed_bytes::version_2_LanceFileVersion__V2_3::batch_size_1_1::live_rows_1_1
+        PASS [   0.061s] (192/934) lance dataset::cleanup::tests::managed_blobs::lineage_charges_rejected_multi_column_summary::tight_plan_2_true
+        PASS [   0.049s] (193/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_02::base_id_1_None
+        PASS [   0.073s] (194/934) lance dataset::cleanup::tests::managed_blobs::cleanup_applies_sidecar_directory_retention_policy::case_2_delete_unverified
+        PASS [   0.064s] (195/934) lance dataset::cleanup::tests::managed_blobs::lineage_charges_rejected_multi_column_summary::tight_plan_1_false
+        PASS [   0.048s] (196/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_02::base_id_2_Some_7_
+        PASS [   0.078s] (197/934) lance dataset::cleanup::tests::managed_blobs::cleanup_applies_sidecar_directory_retention_policy::case_3_old_empty_directory
+        PASS [   0.051s] (198/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_03::base_id_1_None
+        PASS [   0.085s] (199/934) lance dataset::cleanup::tests::managed_blobs::cleanup_applies_sidecar_directory_retention_policy::case_1_default_policy
+        PASS [   0.048s] (200/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_06::base_id_1_None
+        PASS [   0.052s] (201/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_04::base_id_1_None
+        PASS [   0.053s] (202/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_03::base_id_2_Some_7_
+        PASS [   0.049s] (203/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_05::base_id_1_None
+        PASS [   0.051s] (204/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_04::base_id_2_Some_7_
+        PASS [   0.051s] (205/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_05::base_id_2_Some_7_
+        PASS [   0.371s] (206/934) lance dataset::blob::compaction::tests::sidecar_compaction_reclaims_deleted_packed_bytes::version_2_LanceFileVersion__V2_3::batch_size_1_1::live_rows_2_4
+        PASS [   0.050s] (207/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_07::base_id_1_None
+        PASS [   0.373s] (208/934) lance dataset::blob::evacuation::pipeline_test::evacuation_respects_tighter_registered_base_io_parallelism
+        PASS [   0.053s] (209/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_06::base_id_2_Some_7_
+        PASS [   0.051s] (210/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_07::base_id_2_Some_7_
+        PASS [   0.047s] (211/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_08::base_id_1_None
+        PASS [   0.084s] (212/934) lance dataset::cleanup::tests::managed_blobs::fast_path_reads_footer_without_manifest_file_size
+        PASS [   0.114s] (213/934) lance dataset::cleanup::tests::detached::managed_cleanup_with_split_blob_files::case_1_added_column
+        PASS [   0.047s] (214/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_09::base_id_1_None
+        PASS [   0.050s] (215/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_08::base_id_2_Some_7_
+        PASS [   0.150s] (216/934) lance dataset::blob::write::tests::test_blob_v2_external_ingest_dedicated
+        PASS [   0.098s] (217/934) lance dataset::cleanup::tests::managed_blobs::cleanup_recent_blob_v2_sidecar_files_when_verified
+        PASS [   0.150s] (218/934) lance dataset::blob::write::tests::test_write_and_scan_list_blob_v2_descriptions::version_2_LanceFileVersion__V2_3
+        PASS [   0.049s] (219/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_10::base_id_1_None
+        PASS [   0.152s] (220/934) lance dataset::blob::write::tests::test_write_and_scan_list_blob_v2_descriptions::version_1_LanceFileVersion__V2_2
+        PASS [   0.387s] (221/934) lance dataset::blob::compaction::tests::sidecar_compaction_reclaims_deleted_packed_bytes::version_1_LanceFileVersion__V2_2::batch_size_1_1::live_rows_2_4
+        PASS [   0.165s] (222/934) lance dataset::blob::rewrite_tests::a_reordered_rewrite_with_stable_row_ids_keeps_every_row_id_on_its_blob
+        PASS [   0.057s] (223/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_09::base_id_2_Some_7_
+        PASS [   0.098s] (224/934) lance dataset::cleanup::tests::managed_blobs::fast_summary_cleanup::corrupt_2_true
+        PASS [   0.396s] (225/934) lance dataset::blob::compaction::tests::sidecar_compaction_reclaims_deleted_packed_bytes::version_1_LanceFileVersion__V2_2::batch_size_1_1::live_rows_1_1
+        PASS [   0.105s] (226/934) lance dataset::cleanup::tests::managed_blobs::fast_summary_cleanup::corrupt_1_false
+        PASS [   0.116s] (227/934) lance dataset::cleanup::tests::managed_blobs::cleanup_blob_v2_sidecar_files::case_1_packed
+        PASS [   0.064s] (228/934) lance dataset::cleanup::tests::managed_blobs::managed_blob_write_rejects_non_payload_paths::case_10::base_id_2_Some_7_
+        PASS [   0.124s] (229/934) lance dataset::cleanup::tests::managed_blobs::fast_cleanup_reads_shared_branch_summary_once_with_full_caches::payload_only_1_false
+        PASS [   0.143s] (230/934) lance dataset::cleanup::tests::detached::managed_cleanup_with_split_blob_files::case_3_both
+        PASS [   0.123s] (231/934) lance dataset::cleanup::tests::managed_blobs::fast_path_matches_encoded_sidecar_to_live_producer
+        PASS [   0.149s] (232/934) lance dataset::cleanup::tests::detached::managed_cleanup_with_split_blob_files::case_2_first_column
+        PASS [   0.134s] (233/934) lance dataset::cleanup::tests::managed_blobs::cleanup_blob_v2_sidecar_files::case_2_dedicated
+        PASS [   0.127s] (234/934) lance dataset::cleanup::tests::managed_blobs::fast_path_preserves_shared_pack_and_live_sidecar_producer
+        PASS [   0.064s] (235/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_ambiguous_store_protects_but_does_not_verify
+        PASS [   0.136s] (236/934) lance dataset::cleanup::tests::managed_blobs::fast_cleanup_reads_shared_branch_summary_once_with_full_caches::payload_only_2_true
+        PASS [   0.156s] (237/934) lance dataset::cleanup::tests::detached::managed_cleanup_with_split_blob_files::case_4_deletion_file
+        PASS [   0.057s] (238/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_reads_base_and_overlay_columns::missing_mapping_1_false
+        PASS [   0.311s] (239/934) lance dataset::blob::managed::tests::blob_v2_v23_adaptive_e2e_layouts_and_single_get_reads
+        PASS [   0.066s] (240/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_reads_base_and_overlay_columns::missing_mapping_2_true
+        PASS [   0.052s] (241/934) lance dataset::cleanup::tests::managed_blobs::opendal_preserves_live_blob_under_trailing_space_root
+        PASS [   0.096s] (242/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_aborts_on_legacy_non_payload_path::case_4_expired::fast_1_false
+        PASS [   0.061s] (243/934) lance dataset::cleanup::tests::managed_blobs::managed_table_no_op_reports_unresolved_local_reference
+        PASS [   0.090s] (244/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_distinguishes_column_projections::keep_old_1_false::fast_1_false
+        PASS [   0.064s] (245/934) lance dataset::cleanup::tests::managed_blobs::mismatched_packed_layout_scans_live_column_instead_of_adjacent_empty_summary
+        PASS [   0.057s] (246/934) lance dataset::cleanup::tests::managed_blobs::payload_join_respects_storage_encoding::case_2_opendal
+        PASS [   0.090s] (247/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_ignores_legacy_metadata_from_another_store
+        PASS [   0.116s] (248/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_aborts_on_legacy_non_payload_path::case_1_current::fast_1_false
+        PASS [   0.112s] (249/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_aborts_on_legacy_non_payload_path::case_4_expired::fast_2_true
+        PASS [   0.085s] (250/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_scan_budget_and_cancellation
+        PASS [   0.120s] (251/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_aborts_on_legacy_non_payload_path::case_1_current::fast_2_true
+        PASS [   0.055s] (252/934) lance dataset::cleanup::tests::managed_blobs::remapped_blob_summary_uses_physical_column
+        PASS [   0.111s] (253/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_distinguishes_column_projections::keep_old_1_false::fast_2_true
+        PASS [   0.095s] (254/934) lance dataset::cleanup::tests::managed_blobs::managed_directory_symlink_preserves_live_target::case_1_direct
+        PASS [   0.095s] (255/934) lance dataset::cleanup::tests::managed_blobs::managed_directory_symlink_preserves_live_target::case_3_external
+        PASS [   0.111s] (256/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_distinguishes_column_projections::keep_old_2_true::fast_1_false
+        PASS [   0.111s] (257/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_distinguishes_column_projections::keep_old_2_true::fast_2_true
+        PASS [   0.095s] (258/934) lance dataset::cleanup::tests::managed_blobs::managed_directory_symlink_preserves_live_target::case_5_cycle
+        PASS [   0.103s] (259/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_releases_replaced_column_in_shared_file::fast_1_false
+        PASS [   0.096s] (260/934) lance dataset::cleanup::tests::managed_blobs::managed_directory_symlink_preserves_live_target::case_4_dangling
+        PASS [   0.061s] (261/934) lance dataset::cleanup::tests::manifests::vanished_blob_representative::retained_2_false
+        PASS [   0.108s] (262/934) lance dataset::cleanup::tests::managed_blobs::managed_directory_symlink_preserves_live_target::case_2_alias
+        PASS [   0.130s] (263/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_deduplicates_reads_and_retries_failures
+        PASS [   0.368s] (264/934) lance dataset::blob::managed::tests::azure_account_comes_from_storage_options
+        PASS [   0.073s] (265/934) lance dataset::cleanup::tests::manifests::vanished_blob_representative::retained_1_true
+        PASS [   0.115s] (266/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_releases_replaced_column_in_shared_file::fast_2_true
+        PASS [   0.369s] (267/934) lance dataset::blob::managed::tests::distinct_buckets_are_different_stores
+        PASS [   0.135s] (268/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_preserves_protected_rows::case_1_unprotected::max_rows_per_file_1_1
+        PASS [   0.507s] (269/934) lance dataset::blob::evacuation::pipeline_test::discovery::evacuation_parallel_matches_serial_parity
+        PASS [   0.092s] (270/934) lance dataset::cleanup::tests::mem_wal_blobs::blobs_become_collectable_after_compaction
+        PASS [   0.147s] (271/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_preserves_protected_rows::case_2_tag::max_rows_per_file_1_1
+        PASS [   0.129s] (272/934) lance dataset::cleanup::tests::managed_blobs::nested_columns_share_one_summary_read
+        PASS [   0.130s] (273/934) lance dataset::cleanup::tests::managed_blobs::nested_managed_batches_bound_expanded_rows::case_1_list
+        PASS [   0.076s] (274/934) lance dataset::cleanup::tests::mem_wal_blobs::guard_reads_past_fence_sentinels::data_after_1_false
+        PASS [   0.088s] (275/934) lance dataset::cleanup::tests::mem_wal_blobs::fail_closed_keeps_blobs_but_collects_data::case_3_corrupt_shard_manifest
+        PASS [   0.075s] (276/934) lance dataset::cleanup::tests::mem_wal_blobs::guard_reads_past_gaps_up_to_the_pipeline_depth::case_1_serial
+        PASS [   0.075s] (277/934) lance dataset::cleanup::tests::mem_wal_blobs::guard_reads_past_gaps_up_to_the_pipeline_depth::case_2_pipelined
+        PASS [   0.180s] (278/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_aborts_on_legacy_non_payload_path::case_2_cascade_current::fast_2_true
+        PASS [   0.098s] (279/934) lance dataset::cleanup::tests::mem_wal_blobs::fail_closed_keeps_blobs_but_collects_data::case_2_unstamped_wal_entry
+        PASS [   0.080s] (280/934) lance dataset::cleanup::tests::mem_wal_blobs::guard_reads_past_fence_sentinels::data_after_2_true
+        PASS [   0.105s] (281/934) lance dataset::cleanup::tests::mem_wal_blobs::fail_closed_keeps_blobs_but_collects_data::case_1_unstamped_sstable
+        PASS [   0.183s] (282/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_aborts_on_legacy_non_payload_path::case_2_cascade_current::fast_1_false
+        PASS [   0.118s] (283/934) lance dataset::cleanup::tests::manifests::managed_blob_tables_read_old_expired_manifests
+        PASS [   0.163s] (284/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_preserves_protected_rows::case_4_detached::max_rows_per_file_1_1
+        PASS [   0.086s] (285/934) lance dataset::cleanup::tests::mem_wal_blobs::inventory_and_distributed_enforce_mem_wal_watermark::case_1_single_inventory
+        PASS [   0.078s] (286/934) lance dataset::cleanup::tests::mem_wal_blobs::no_memwal_index_keeps_recent_uploads
+        PASS [   0.074s] (287/934) lance dataset::cleanup::tests::mem_wal_blobs::uncompacted_wal_and_sstable_blobs_survive_cleanup::delete_unverified_2_true
+        PASS [   0.077s] (288/934) lance dataset::cleanup::tests::mem_wal_blobs::uncompacted_wal_and_sstable_blobs_survive_cleanup::delete_unverified_1_false
+        PASS [   0.067s] (289/934) lance dataset::delta::tests::test_changed_columns_reject_legacy_blob
+        PASS [   0.055s] (290/934) lance dataset::files::tests::test_tracked_files_legacy_blob_v1
+        PASS [   0.177s] (291/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_preserves_protected_rows::case_1_unprotected::max_rows_per_file_2_2
+        PASS [   0.083s] (292/934) lance dataset::cleanup::tests::mem_wal_blobs::tagged_version_of_replaced_mem_wal_does_not_block_blob_gc
+        PASS [   0.198s] (293/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_aborts_on_legacy_non_payload_path::case_3_cascade_expired_parent::fast_2_true
+        PASS [   0.121s] (294/934) lance dataset::cleanup::tests::mem_wal_blobs::guard_reads_only_the_wal_entry_header::oversized_header_1_false
+        PASS [   0.064s] (295/934) lance dataset::files::tests::test_tracked_files_managed_blobs
+        PASS [   0.162s] (296/934) lance dataset::cleanup::tests::managed_blobs::nested_managed_batches_bound_expanded_rows::case_2_large_list
+        PASS [   0.080s] (297/934) lance dataset::cleanup::tests::rooted_base_paths::cleanup_keeps_blob_sidecar_directory_aliases::case_1_primary_listing_alias
+        PASS [   0.041s] (298/934) lance dataset::mem_wal::memtable::batch_store::tests::oldest_blob_write_covers_only_puts_in_range
+        PASS [   0.184s] (299/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_preserves_protected_rows::case_3_branch::max_rows_per_file_1_1
+        PASS [   0.299s] (300/934) lance dataset::cleanup::tests::base_paths::cleanup_reclaims_a_parent_blob_named_only_by_a_foreign_root
+        PASS [   0.099s] (301/934) lance dataset::cleanup::tests::mem_wal_blobs::inventory_and_distributed_enforce_mem_wal_watermark::case_3_distributed_inventory
+        PASS [   0.053s] (302/934) lance dataset::mem_wal::api::tests::invalid_writer_defaults_fail_before_commit::case_09_short_blob_deadline
+        PASS [   0.064s] (303/934) lance dataset::files::tests::test_tracked_files_unmanaged_sidecar_blobs
+        PASS [   0.098s] (304/934) lance dataset::cleanup::tests::mem_wal_blobs::stale_handle_protects_compacted_and_late_mem_wal_blobs
+        PASS [   0.043s] (305/934) lance dataset::mem_wal::tests::a_blob_held_as_descriptors_is_refused
+        PASS [   0.042s] (306/934) lance dataset::mem_wal::tests::a_prepared_blob_without_field_ids_stays_prepared
+        PASS [   0.083s] (307/934) lance dataset::files::tests::test_emit_manifest_blob_files_cancels_remaining_columns
+        PASS [   0.196s] (308/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_preserves_protected_rows::case_2_tag::max_rows_per_file_2_2
+        PASS [   0.045s] (309/934) lance dataset::mem_wal::tests::a_struct_shaped_like_a_blob_still_resolves_its_children
+        PASS [   0.074s] (310/934) lance dataset::files::tests::test_tracked_files_nested_and_external_blobs
+        PASS [   0.049s] (311/934) lance dataset::mem_wal::tests::a_prepared_blob_stays_prepared_wherever_it_sits
+        PASS [   0.041s] (312/934) lance dataset::mem_wal::write::writer::tests::blob::test_batches_without_replaced_columns_are_not_copied
+        PASS [   0.094s] (313/934) lance dataset::cleanup::tests::mem_wal_blobs::verified_blob_waits_for_the_memwal::fast_2_true
+        PASS [   0.223s] (314/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_aborts_on_legacy_non_payload_path::case_3_cascade_expired_parent::fast_1_false
+        PASS [   0.046s] (315/934) lance dataset::mem_wal::write::schema::tests::test_pressure_freeze_validates_blob_using_writer_metadata
+        PASS [   0.102s] (316/934) lance dataset::cleanup::tests::mem_wal_blobs::verified_blob_waits_for_the_memwal::fast_1_false
+        PASS [   0.098s] (317/934) lance dataset::cleanup::tests::rooted_base_paths::cleanup_keeps_blob_sidecar_directory_aliases::case_2_external_base_alias
+        PASS [   0.122s] (318/934) lance dataset::cleanup::tests::mem_wal_blobs::inventory_and_distributed_enforce_mem_wal_watermark::case_2_distributed_listing
+        PASS [   0.092s] (319/934) lance dataset::files::tests::test_tracked_files_blobs_shallow_clone
+        PASS [   0.080s] (320/934) lance dataset::fragment::write::tests::test_legacy_blob_input_is_promoted_at_v2_2::case_2_multiple_fragments
+        PASS [   0.052s] (321/934) lance dataset::mem_wal::wal::pipeline_tests::test_writer_teardown_cancels_blob_pack::case_2_drop
+        PASS [   0.203s] (322/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_preserves_protected_rows::case_4_detached::max_rows_per_file_2_2
+        PASS [   0.070s] (323/934) lance dataset::mem_wal::api::tests::writer_takes_blob_settings_from_the_table
+        PASS [   0.098s] (324/934) lance dataset::files::tests::test_tracked_files_blobs_versions_delete_and_drop_column
+        PASS [   0.090s] (325/934) lance dataset::fragment::write::tests::test_legacy_blob_input_is_promoted_at_v2_2::case_1_single_fragment
+        PASS [   0.070s] (326/934) lance dataset::mem_wal::memtable::flush::tests::flushed_sstable_counts_blob_sidecar_payloads
+        PASS [   0.152s] (327/934) lance dataset::cleanup::tests::mem_wal_blobs::guard_reads_only_the_wal_entry_header::oversized_header_2_true
+        PASS [   0.186s] (328/934) lance dataset::cleanup::tests::managed_blobs::payload_join_respects_storage_encoding::case_3_native_reference
+        PASS [   0.182s] (329/934) lance dataset::cleanup::tests::managed_blobs::payload_join_respects_storage_encoding::case_4_opendal_reference
+        PASS [   0.218s] (330/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_preserves_protected_rows::case_3_branch::max_rows_per_file_2_2
+        PASS [   0.070s] (331/934) lance dataset::mem_wal::wal::pipeline_tests::test_writer_teardown_cancels_blob_pack::case_1_abort
+        PASS [   0.084s] (332/934) lance dataset::mem_wal::write::writer::tests::blob::test_batch_limit_preserves_blob_writer
+        PASS [   0.054s] (333/934) lance dataset::mem_wal::write::writer::tests::blob::test_failed_shared_blob_pack_retry_cannot_enter_wal
+        PASS [   0.199s] (334/934) lance dataset::cleanup::tests::managed_blobs::payload_join_respects_storage_encoding::case_5_encoded_opendal_reference
+        PASS [   0.046s] (335/934) lance dataset::mem_wal::write::writer::tests::blob::test_replaced_batches_own_every_column
+        PASS [   0.141s] (336/934) lance dataset::files::tests::test_blob_column_cache_bounded_eviction_and_rescan
+        PASS [   0.069s] (337/934) lance dataset::mem_wal::write::writer::tests::blob::test_failed_shared_blob_pack_cannot_enter_wal
+        PASS [   0.052s] (338/934) lance dataset::mem_wal::write::writer::tests::blob::test_view_slices_copy_only_their_rows
+        PASS [   0.103s] (339/934) lance dataset::mem_wal::write::writer::tests::blob::test_blob_descriptor_filter_on_fresh_vector_scan
+        PASS [   0.059s] (340/934) lance dataset::mem_wal::write::writer::tests::blob::test_replay_rejects_generation_gap_on_empty_active
+        PASS [   0.104s] (341/934) lance dataset::mem_wal::write::writer::tests::blob::test_blob_v2_keeps_field_ids_through_put_and_flush::case_1_non_durable
+        PASS [   0.073s] (342/934) lance dataset::mem_wal::write::writer::tests::blob::test_prepared_batches_do_not_retain_dropped_payloads::layout_4_Layout__Mixed::durable_write_1_false
+        PASS [   0.089s] (343/934) lance dataset::mem_wal::write::writer::tests::blob::test_durable_blob_puts_share_pack_until_wal_flush
+        PASS [   0.071s] (344/934) lance dataset::mem_wal::write::writer::tests::blob::test_replay_rejects_legacy_sidecar_prepared_blobs::case_2_dedicated
+        PASS [   0.055s] (345/934) lance dataset::metadata::tests::test_update_field_metadata_rejects_dropping_blob_v2
+        PASS [   0.073s] (346/934) lance dataset::mem_wal::write::writer::tests::blob::test_replay_rejects_legacy_sidecar_prepared_blobs::case_1_packed
+        PASS [   0.092s] (347/934) lance dataset::mem_wal::write::writer::tests::blob::test_dictionary_capacity_rejection_preserves_shared_blob_pack
+        PASS [   0.101s] (348/934) lance dataset::mem_wal::write::writer::tests::blob::test_mem_wal_keeps_small_blobs_inline_without_sidecars
+        PASS [   0.081s] (349/934) lance dataset::merge_join::tests::test_hash_blob_key_lookup_chunks_by_blob_size_budget
+        PASS [   0.116s] (350/934) lance dataset::mem_wal::write::writer::tests::blob::test_cancelled_shared_blob_pack_rollover_cannot_ack_missing_payload
+        PASS [   0.184s] (351/934) lance dataset::files::tests::test_tracked_files_blobs_early_delivery_and_cancellation
+        PASS [   0.101s] (352/934) lance dataset::mem_wal::write::writer::tests::blob::test_prepared_batches_do_not_retain_dropped_payloads::layout_2_Layout__Packed::durable_write_1_false
+        PASS [   0.273s] (353/934) lance dataset::cleanup::tests::managed_blobs::payload_join_respects_storage_encoding::case_1_native
+        PASS [   0.101s] (354/934) lance dataset::mem_wal::write::writer::tests::blob::test_prepared_batches_do_not_retain_dropped_payloads::layout_5_Layout__Nested::durable_write_1_false
+        PASS [   0.088s] (355/934) lance dataset::metadata::tests::test_update_field_metadata_rejects_decoding_change::case_4_mark_binary_blob::version_1_LanceFileVersion__V2_0
+        PASS [   0.104s] (356/934) lance dataset::mem_wal::write::writer::tests::blob::test_rejected_blob_put_does_not_leave_sidecars
+        PASS [   0.090s] (357/934) lance dataset::optimize::tests::blob::test_compact_blob_columns
+        PASS [   0.119s] (358/934) lance dataset::mem_wal::write::writer::tests::blob::test_prepared_batches_do_not_retain_dropped_payloads::layout_3_Layout__Inline::durable_write_1_false
+        PASS [   0.099s] (359/934) lance dataset::metadata::tests::test_update_field_metadata_rejects_decoding_change::case_4_mark_binary_blob::version_2_LanceFileVersion__V2_1
+        PASS [   0.110s] (360/934) lance dataset::merge_join::tests::test_lance_blob_payload_and_key_parity::strategy_1_MergeJoinStrategy__Hash::version_1_LanceFileVersion__V2_0
+        PASS [   0.396s] (361/934) lance dataset::cleanup::tests::managed_blobs::fast_path_cascade_does_not_list_data_roots
+        PASS [   0.101s] (362/934) lance dataset::metadata::tests::test_update_field_metadata_rejects_decoding_change::case_4_mark_binary_blob::version_3_LanceFileVersion__V2_2
+        PASS [   0.132s] (363/934) lance dataset::mem_wal::write::writer::tests::blob::test_prepared_batches_do_not_retain_dropped_payloads::layout_1_Layout__Dedicated::durable_write_1_false
+        PASS [   0.153s] (364/934) lance dataset::mem_wal::write::writer::tests::blob::test_blob_v2_takeover_after_schema_evolution_flushes_fresh_generation::case_1_rename
+        PASS [   0.155s] (365/934) lance dataset::mem_wal::write::writer::tests::blob::test_blob_v2_takeover_after_schema_evolution_flushes_fresh_generation::case_2_drop
+        PASS [   0.122s] (366/934) lance dataset::merge_join::tests::test_lance_blob_payload_and_key_parity::strategy_1_MergeJoinStrategy__Hash::version_2_LanceFileVersion__Stable
+        PASS [   0.041s] (367/934) lance dataset::optimize::tests::repack::repack_merges_around_a_blob_column
+        PASS [   0.038s] (368/934) lance dataset::optimize::tests::repack::repack_merges_around_a_blob_outside_the_kept_file
+        PASS [   0.163s] (369/934) lance dataset::mem_wal::write::writer::tests::blob::test_blob_v2_takeover_after_schema_evolution_flushes_fresh_generation::case_3_add
+        PASS [   0.100s] (370/934) lance dataset::optimize::tests::blob::test_compact_blob_v2_all_null_and_all_external_fragments
+        PASS [   0.099s] (371/934) lance dataset::optimize::tests::blob::test_compact_blob_v2_blob_kind_reclassification
+        PASS [   0.126s] (372/934) lance dataset::merge_join::tests::test_lance_blob_payload_and_key_parity::strategy_2_MergeJoinStrategy__SortMerge::version_2_LanceFileVersion__Stable
+        PASS [   0.129s] (373/934) lance dataset::merge_join::tests::test_lance_blob_payload_and_key_parity::strategy_2_MergeJoinStrategy__SortMerge::version_1_LanceFileVersion__V2_0
+        PASS [   0.054s] (374/934) lance dataset::optimize::tests::repack::reclaim_selects_only_safe_primary_file_replacements::case_02_blob
+        PASS [   0.056s] (375/934) lance dataset::optimize::tests::planning::grouped_compaction_rejects_blob_v2_for_a_target_base
+        PASS [   0.101s] (376/934) lance dataset::optimize::tests::blob::test_compact_blob_v2_external_and_data_blob_mixed
+        PASS [   0.055s] (377/934) lance dataset::overlay::writer::tests::test_blob_field_is_rejected
+        PASS [   0.102s] (378/934) lance dataset::optimize::tests::blob::test_compact_blob_v2_external_and_null_mixed
+        PASS [   0.101s] (379/934) lance dataset::optimize::tests::blob::test_compact_blob_v2_external_with_multiple_base_ids
+        PASS [   0.455s] (380/934) lance dataset::cleanup::tests::managed_blobs::cascade_payload_error_preserves_all_descriptors_and_manifests::case_1_parent
+        PASS [   0.184s] (381/934) lance dataset::mem_wal::write::writer::tests::blob::test_delayed_wal_keeps_acknowledged_blob::case_1_unflushed_wal
+        PASS [   0.204s] (382/934) lance dataset::mem_wal::write::writer::tests::blob::test_blob_v2_keeps_field_ids_through_put_and_flush::case_2_durable
+        PASS [   0.130s] (383/934) lance dataset::optimize::tests::blob::test_compact_blob_v1_preserves_null_empty_and_payload_order
+        PASS [   0.188s] (384/934) lance dataset::mem_wal::write::writer::tests::blob::test_mem_wal_put_rejects_unregistered_external_blob_under_deny_policy
+        PASS [   0.466s] (385/934) lance dataset::cleanup::tests::managed_blobs::cascade_preparation_failure_precedes_payload_deletion::case_1_plan
+        PASS [   0.389s] (386/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_cascade_shares_scan_budget::case_2_explain
+        PASS [   0.052s] (387/934) lance dataset::schema_evolution::test::test_add_columns_cleans_blob_v2_files_on_declared_schema_merge_error
+        PASS [   0.129s] (388/934) lance dataset::optimize::tests::blob::test_compact_blob_v2_deleted_rows_not_resurrected
+        PASS [   0.196s] (389/934) lance dataset::mem_wal::write::writer::tests::blob::test_concurrent_blob_generation_takeover_writes_independent_dirs::case_1_same_index
+        PASS [   0.215s] (390/934) lance dataset::mem_wal::write::writer::tests::blob::test_blob_v2_keeps_field_ids_through_put_and_flush::case_3_replayed
+        PASS [   0.107s] (391/934) lance dataset::optimize::tests::blob::test_compact_blob_v2_preserves_external_references
+        PASS [   0.474s] (392/934) lance dataset::cleanup::tests::managed_blobs::cascade_payload_error_preserves_all_descriptors_and_manifests::case_2_sibling
+        PASS [   0.121s] (393/934) lance dataset::optimize::tests::blob::test_compact_blob_v2_multi_batch
+        PASS [   0.124s] (394/934) lance dataset::optimize::tests::blob::test_compact_blob_v2_large_blobs
+        PASS [   0.187s] (395/934) lance dataset::mem_wal::write::writer::tests::blob::test_prepared_batches_do_not_retain_dropped_payloads::layout_4_Layout__Mixed::durable_write_2_true
+        PASS [   0.117s] (396/934) lance dataset::optimize::tests::blob::test_compact_blob_v2_with_null_rows
+        PASS [   0.209s] (397/934) lance dataset::mem_wal::write::writer::tests::blob::test_concurrent_blob_generation_takeover_writes_independent_dirs::case_2_successor_removes_index
+        PASS [   0.243s] (398/934) lance dataset::mem_wal::wal::pipeline_tests::test_put_past_blob_upload_deadline_poisons_without_writing
+        PASS [   0.060s] (399/934) lance dataset::schema_evolution::test::test_add_columns_cleans_up_blob_v2_data_on_stream_error::blob_case_1____inline___b__inline___to_vec___
+        PASS [   0.060s] (400/934) lance dataset::schema_evolution::test::test_add_columns_cleans_up_blob_v2_data_on_stream_error::blob_case_2____packed___vec__1u8128_1024__
+        PASS [   0.059s] (401/934) lance dataset::schema_evolution::test::test_add_columns_cleans_up_blob_v2_data_on_stream_error::blob_case_4____external___b__external___to_vec___
+        PASS [   0.071s] (402/934) lance dataset::schema_evolution::test::test_add_columns_cleans_finished_blob_v2_writer_on_checkpoint_insert_error
+        PASS [   0.136s] (403/934) lance dataset::optimize::tests::blob::test_compact_blob_v2_multiple_blob_columns
+        PASS [   0.205s] (404/934) lance dataset::mem_wal::write::writer::tests::blob::test_prepared_batches_do_not_retain_dropped_payloads::layout_5_Layout__Nested::durable_write_2_true
+        PASS [   0.078s] (405/934) lance dataset::schema_evolution::test::test_add_columns_cleans_current_blob_v2_writer_on_udf_error
+        PASS [   0.071s] (406/934) lance dataset::schema_evolution::test::test_add_columns_preserves_checkpointed_blob_v2_fragment_after_later_failure
+        PASS [   0.223s] (407/934) lance dataset::mem_wal::write::writer::tests::blob::test_prepared_batches_do_not_retain_dropped_payloads::layout_2_Layout__Packed::durable_write_2_true
+        PASS [   0.076s] (408/934) lance dataset::schema_evolution::test::test_add_columns_preserves_checkpointed_blob_v2_fragment_on_checkpoint_lookup_error
+        PASS [   0.131s] (409/934) lance dataset::optimize::tests::commit::test_compaction_managed_blob_payloads_after_commit_failure::case_1_in_process
+        PASS [   0.228s] (410/934) lance dataset::mem_wal::write::writer::tests::blob::test_prepared_batches_do_not_retain_dropped_payloads::layout_1_Layout__Dedicated::durable_write_2_true
+        PASS [   0.792s] (411/934) lance dataset::blob::evacuation::pipeline_test::evacuation_overlaps_io_across_all_phases_within_store_cap
+        PASS [   0.239s] (412/934) lance dataset::mem_wal::write::writer::tests::blob::test_delayed_wal_keeps_acknowledged_blob::case_2_replayed_sstable
+        PASS [   0.151s] (413/934) lance dataset::optimize::tests::blob::test_compact_blob_v2_preserves_null_empty_and_payload_order
+        PASS [   0.083s] (414/934) lance dataset::schema_evolution::test::test_add_columns_promotes_legacy_blob_input_at_v2_2
+        PASS [   0.087s] (415/934) lance dataset::schema_evolution::test::test_add_columns_cleans_up_blob_v2_data_on_stream_error::blob_case_3____dedicated___vec__2u85_1024_1024__
+        PASS [   0.160s] (416/934) lance dataset::optimize::tests::commit::test_compaction_blob_v2_sidecars_after_commit_failure::case_1_in_process
+        PASS [   0.242s] (417/934) lance dataset::mem_wal::write::writer::tests::blob::test_prepared_batches_do_not_retain_dropped_payloads::layout_3_Layout__Inline::durable_write_2_true
+        PASS [   0.073s] (418/934) lance dataset::schema_evolution::test::test_cast_column_rejects_unsafe_reserved_metadata::case_01_legacy_blob_on_field
+        PASS [   0.158s] (419/934) lance dataset::optimize::tests::commit::test_compaction_managed_blob_payloads_after_commit_failure::case_2_replayed
+        PASS [   0.097s] (420/934) lance dataset::schema_evolution::test::test_add_columns_sql_reads_blob_v2_descriptors
+        PASS [   0.074s] (421/934) lance dataset::schema_evolution::test::test_cast_column_rejects_unsafe_reserved_metadata::case_06_blob_v2
+        PASS [   0.538s] (422/934) lance dataset::cleanup::tests::managed_blobs::cascade_preparation_failure_precedes_payload_deletion::case_2_spill
+        PASS [   0.094s] (423/934) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_1_false
+        PASS [   0.078s] (424/934) lance dataset::schema_evolution::test::test_cast_column_rejects_unsafe_reserved_metadata::case_02_legacy_blob_on_ancestor
+        PASS [   0.098s] (425/934) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_1_all_columns::nested_2_true
+        PASS [   0.062s] (426/934) lance dataset::staged::tests::append::test_staged_append_stream_mid_stream_failure_reclaims_managed_blob_payloads
+        PASS [   0.095s] (427/934) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_2_true
+        PASS [   0.135s] (428/934) lance dataset::schema_evolution::test::test_add_columns_blob_blanks_round_trip::case_2_non_nullable
+        PASS [   0.137s] (429/934) lance dataset::schema_evolution::test::test_add_columns_blob_blanks_round_trip::case_1_nullable
+        PASS [   0.073s] (430/934) lance dataset::staged::tests::append::test_repeated_appends_without_legacy_blob_never_rebuild_snapshot::case_2_v2_2
+        PASS [   0.076s] (431/934) lance dataset::staged::tests::append::test_repeated_appends_without_legacy_blob_never_rebuild_snapshot::case_1_v2_1
+        PASS [   0.061s] (432/934) lance dataset::take::test::test_projection_plan_accepts_unloaded_legacy_blob_schema
+        PASS [   0.188s] (433/934) lance dataset::optimize::tests::commit::test_compaction_blob_v2_sidecars_after_commit_failure::case_2_replayed
+        PASS [   0.106s] (434/934) lance dataset::schema_evolution::test::test_add_columns_udf_mixed_blob_inputs::case_2_selected_columns::nested_1_false
+        PASS [   0.117s] (435/934) lance dataset::schema_evolution::test::test_add_columns_sql_mixed_blob_inputs::case_1_top_level
+        PASS [   0.062s] (436/934) lance dataset::take::test::test_take_blob_v2_from_blob_v2_struct_on_v2_2
+        PASS [   0.072s] (437/934) lance dataset::staged::tests::append::test_staged_append_managed_blob_reclaims_uncommitted_payloads_on_confirmed_conflict
+        PASS [   0.063s] (438/934) lance dataset::take::test::test_take_legacy_blob_input_on_v2_2
+        PASS [   0.056s] (439/934) lance dataset::tests::data_file_part::blob_part_keeps_a_prepared_sidecar_reference_in_its_lease
+        PASS [   0.118s] (440/934) lance dataset::schema_evolution::test::test_add_columns_sql_mixed_blob_inputs::case_2_nested
+        PASS [   0.099s] (441/934) lance dataset::schema_evolution::test::test_add_columns_udf_reads_blob_v2_descriptors::case_2_all_columns
+        PASS [   0.108s] (442/934) lance dataset::schema_evolution::test::test_add_columns_udf_reads_blob_v2_descriptors::case_1_selected_columns
+        PASS [   0.098s] (443/934) lance dataset::sql::tests::test_sql_count_nullable_blob_v2::case_1_unfiltered
+        PASS [   0.096s] (444/934) lance dataset::sql::tests::test_sql_exports_blob_v2_descriptors
+        PASS [   0.161s] (445/934) lance dataset::scanner::pagination_fts::tests::test_fts_pagination_varwidth_blob_expr_closes_page_before_missing_file
+        PASS [   0.063s] (446/934) lance dataset::tests::data_file_part::blob_part_requires_an_id_lease_before_writing
+        PASS [   0.097s] (447/934) lance dataset::staged::tests::append::test_legacy_blob_promotion_rebuilds_append_schema_once
+        PASS [   0.309s] (448/934) lance dataset::mem_wal::write::writer::tests::blob::test_blob_v2_nested_btree_uses_v1_index_with_sstable_cache
+        PASS [   0.107s] (449/934) lance dataset::sql::tests::test_sql_blob_all_binary
+        PASS [   0.168s] (450/934) lance dataset::scanner::pagination_fts::tests::test_fts_pagination_score_alias_autoprojection_blob_budget_no_premature_read
+        PASS [   0.061s] (451/934) lance dataset::tests::data_file_part::data_file_part_rejects_non_empty_file_relative_inline_blob
+        PASS [   0.108s] (452/934) lance dataset::sql::tests::test_sql_count_nullable_blob_v2::case_4_non_matching_annotation
+        PASS [   0.503s] (453/934) lance dataset::cleanup::tests::managed_blobs::managed_cleanup_cascade_shares_scan_budget::case_1_execute
+        PASS [   0.110s] (454/934) lance dataset::sql::tests::test_sql_count_nullable_blob_v2::case_2_extension
+        PASS [   0.111s] (455/934) lance dataset::sql::tests::test_sql_count_nullable_blob_v2::case_3_annotation
+        PASS [   0.118s] (456/934) lance dataset::schema_evolution::test::test_non_nullable_blob_blanks_add_no_sidecar_bytes
+        PASS [   0.106s] (457/934) lance dataset::staged::tests::append::test_staged_append_failed_step_reclaims_target_base_and_blob_artifacts_for_step_only
+        PASS [   0.229s] (458/934) lance dataset::optimize::tests::blob::test_compact_blob_v2_packed_and_dedicated
+        PASS [   0.207s] (459/934) lance dataset::scanner::pagination_exec::tests::gate2_external_blob_unknown_size_and_nested_blob_max_page_bytes
+        PASS [   0.108s] (460/934) lance dataset::tests::data_file_part::abandoned_target_cleanup_includes_failed_writes_and_preserves_other_targets::case_3_blob_primary
+        PASS [   0.095s] (461/934) lance dataset::tests::data_file_part::complete_logical_blob_schema_and_external_range_survive_assembly
+        PASS [   0.204s] (462/934) lance dataset::scanner::pagination_fts::tests::memory::mixed_fts_page_keeps_winners_reserved_during_blob_hydration
+        PASS [   0.101s] (463/934) lance dataset::tests::data_file_part::blob_parts_write_sidecars_in_final_namespace_and_concat_descriptors
+        PASS [   0.118s] (464/934) lance dataset::tests::data_file_part::abandoned_target_cleanup_includes_failed_writes_and_preserves_other_targets::case_4_blob_registered
+        PASS [   0.078s] (465/934) lance dataset::tests::dataset_blob::blob_compaction_does_not_enable_managed_by_default_on_existing_table::version_1_LanceFileVersion__V2_2::setting_1_None
+        PASS [   0.074s] (466/934) lance dataset::tests::dataset_blob::blob_compaction_does_not_enable_managed_by_default_on_existing_table::version_2_LanceFileVersion__V2_3::setting_1_None
+        PASS [   0.105s] (467/934) lance dataset::tests::data_file_part::completed_blob_uploads_round_trip_through_nested_columns::case_2_ordinary_parts
+        PASS [   0.109s] (468/934) lance dataset::tests::data_file_part::completed_blob_uploads_round_trip_through_nested_columns::case_1_ordinary_fragment
+        PASS [   0.365s] (469/934) lance dataset::mem_wal::write::writer::tests::blob::test_blob_v2_managed_payloads_survive_per_attempt_flushes_and_replay::case_1_unmaterialized
+        PASS [   0.081s] (470/934) lance dataset::tests::dataset_blob::blob_compaction_does_not_enable_managed_by_default_on_existing_table::version_1_LanceFileVersion__V2_2::setting_2_Some___false___
+        PASS [   0.361s] (471/934) lance dataset::mem_wal::write::writer::tests::blob::test_blob_v2_managed_payloads_survive_per_attempt_flushes_and_replay::case_3_materialized
+        PASS [   0.110s] (472/934) lance dataset::tests::data_file_part::completed_blob_uploads_round_trip_through_nested_columns::case_3_managed_fragment
+        PASS [   0.073s] (473/934) lance dataset::tests::dataset_blob::managed_append_preserves_primary_base_root_semantics::is_dataset_root_1_false
+        PASS [   0.355s] (474/934) lance dataset::mem_wal::write::writer::tests::blob::test_mem_wal_managed_blob_end_to_end_zero_rewrite_compaction_and_gc
+        PASS [   0.117s] (475/934) lance dataset::tests::data_file_part::completed_blob_uploads_round_trip_through_nested_columns::case_4_managed_parts
+        PASS [   0.107s] (476/934) lance dataset::tests::data_file_part::fragment_copies_registered_blob_ranges_with_bounded_requests
+        PASS [   0.128s] (477/934) lance dataset::tests::data_file_part::completed_blob_uploads_round_trip_through_nested_columns::case_5_managed_parts_registered_base
+        PASS [   0.111s] (478/934) lance dataset::tests::data_file_part::restores_target_and_completed_parts_from_checkpoint::case_3_blob_primary::version_1_LanceFileVersion__V2_2
+        PASS [   0.087s] (479/934) lance dataset::tests::dataset_blob::managed_append_preserves_primary_base_root_semantics::is_dataset_root_2_true
+        PASS [   0.108s] (480/934) lance dataset::tests::data_file_part::restores_target_and_completed_parts_from_checkpoint::case_3_blob_primary::version_2_LanceFileVersion__V2_3
+        PASS [   0.105s] (481/934) lance dataset::tests::dataset_blob::fragment_create_builder_explicit_schema_append_follows_committed_managed_policy::version_1_LanceFileVersion__V2_2::multi_1_false
+        PASS [   0.263s] (482/934) lance dataset::scanner::pagination_exec::tests::gate2_r2_list_literal_fp_alias_now_backtick_order_and_blob_order
+        PASS [   0.122s] (483/934) lance dataset::tests::data_file_part::restores_target_and_completed_parts_from_checkpoint::case_4_blob_registered::version_1_LanceFileVersion__V2_2
+        PASS [   0.122s] (484/934) lance dataset::tests::data_file_part::restores_target_and_completed_parts_from_checkpoint::case_4_blob_registered::version_2_LanceFileVersion__V2_3
+        PASS [   0.106s] (485/934) lance dataset::tests::dataset_blob::fragment_create_builder_explicit_schema_append_follows_committed_managed_policy::version_2_LanceFileVersion__V2_3::multi_2_true
+        PASS [   0.107s] (486/934) lance dataset::tests::dataset_blob::fragment_create_builder_explicit_schema_append_follows_committed_managed_policy::version_2_LanceFileVersion__V2_3::multi_1_false
+        PASS [   0.176s] (487/934) lance dataset::statistics::tests::referenced_blob_object_bytes_follow_live_rows
+        PASS [   0.106s] (488/934) lance dataset::tests::dataset_blob::managed_cleanup_keeps_nested_blob_lists::version_2_LanceFileVersion__V2_3
+        PASS [   0.110s] (489/934) lance dataset::tests::dataset_blob::managed_cleanup_keeps_nested_blob_lists::version_1_LanceFileVersion__V2_2
+        PASS [   0.122s] (490/934) lance dataset::tests::dataset_blob::fragment_create_builder_explicit_schema_append_follows_committed_managed_policy::version_1_LanceFileVersion__V2_2::multi_2_true
+        PASS [   0.042s] (491/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_1_local::registered_1_false::nested_1_false::enabled_1_false
+        PASS [   0.042s] (492/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_1_local::registered_1_false::nested_2_true::enabled_1_false
+        PASS [   0.056s] (493/934) lance dataset::tests::dataset_blob::managed_flag_survives_removing_blob_columns::case_1_drop_column
+        PASS [   0.060s] (494/934) lance dataset::tests::dataset_blob::managed_flag_survives_removing_blob_columns::case_2_overwrite
+        PASS [   0.050s] (495/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_1_local::registered_1_false::nested_1_false::enabled_2_true
+        PASS [   0.036s] (496/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_2_registered::registered_1_false::nested_1_false::enabled_1_false
+        PASS [   0.039s] (497/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_1_local::registered_2_true::nested_2_true::enabled_1_false
+        PASS [   0.039s] (498/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_1_local::registered_2_true::nested_1_false::enabled_1_false
+        PASS [   0.036s] (499/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_2_registered::registered_1_false::nested_1_false::enabled_2_true
+        PASS [   0.033s] (500/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_2_registered::registered_1_false::nested_2_true::enabled_2_true
+        PASS [   0.037s] (501/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_2_registered::registered_1_false::nested_2_true::enabled_1_false
+        PASS [   0.159s] (502/934) lance dataset::tests::dataset_blob::blob_object_stats_respect_registered_store_parallelism
+        PASS [   0.048s] (503/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_1_local::registered_2_true::nested_2_true::enabled_2_true
+        PASS [   0.052s] (504/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_1_local::registered_2_true::nested_1_false::enabled_2_true
+        PASS [   0.052s] (505/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_1_local::registered_1_false::nested_2_true::enabled_2_true
+        PASS [   0.041s] (506/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_2_registered::registered_2_true::nested_1_false::enabled_1_false
+        PASS [   0.319s] (507/934) lance dataset::scanner::pagination_exec::tests::gate2_r3_case_fp_unknown_ext_offset_dual_blob_order_and_streaming_budget
+        PASS [   0.429s] (508/934) lance dataset::mem_wal::write::writer::tests::blob::test_sliced_puts_copy_only_their_rows
+        PASS [   0.239s] (509/934) lance dataset::staged::tests::delete_update::test_staged_update_managed_blob_reclaims_payloads_on_conflict
+        PASS [   0.039s] (510/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_2_registered::registered_2_true::nested_2_true::enabled_1_false
+        PASS [   0.184s] (511/934) lance dataset::tests::dataset_blob::blob_compaction_does_not_enable_managed_by_default_on_existing_table::version_2_LanceFileVersion__V2_3::setting_2_Some___false___
+        PASS [   0.037s] (512/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_3_maximum::registered_1_false::nested_1_false::enabled_1_false
+        PASS [   0.037s] (513/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_3_maximum::registered_1_false::nested_1_false::enabled_2_true
+        PASS [   0.050s] (514/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_2_registered::registered_2_true::nested_1_false::enabled_2_true
+        PASS [   0.047s] (515/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_2_registered::registered_2_true::nested_2_true::enabled_2_true
+        PASS [   0.041s] (516/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_3_maximum::registered_1_false::nested_2_true::enabled_1_false
+        PASS [   0.039s] (517/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_3_maximum::registered_2_true::nested_2_true::enabled_1_false
+        PASS [   0.041s] (518/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_3_maximum::registered_2_true::nested_1_false::enabled_1_false
+        PASS [   0.041s] (519/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_3_maximum::registered_1_false::nested_2_true::enabled_2_true
+        PASS [   0.048s] (520/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_3_maximum::registered_2_true::nested_2_true::enabled_2_true
+        PASS [   0.050s] (521/934) lance dataset::tests::dataset_blob::managed_prepared_write_validates_registered_base::case_3_maximum::registered_2_true::nested_1_false::enabled_2_true
+        PASS [   0.260s] (522/934) lance dataset::tests::dataset_blob::cross_dataset_adoption_rejects_unowned_and_untrusted_stores
+        PASS [   0.402s] (523/934) lance dataset::scanner::pagination_fts::tests::test_fts_pagination_prefilter_total_hits_projections_and_blobs
+        PASS [   0.191s] (524/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_2_overwrite::setting_1_None::size_3_32
+        PASS [   0.193s] (525/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_2_overwrite::setting_1_None::size_2_16
+        PASS [   0.555s] (526/934) lance dataset::mem_wal::write::writer::tests::blob::test_blob_v2_managed_payloads_survive_per_attempt_flushes_and_replay::case_2_data_file_only
+        PASS [   0.224s] (527/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_1_append::setting_1_None::size_1_6
+        PASS [   0.213s] (528/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_1_append::setting_1_None::size_3_32
+        PASS [   0.271s] (529/934) lance dataset::tests::dataset_blob::cross_dataset_adoption_target_base_and_unregistered_external_policy
+        PASS [   0.228s] (530/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_1_append::setting_1_None::size_2_16
+        PASS [   0.217s] (531/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_2_overwrite::setting_1_None::size_1_6
+        PASS [   0.259s] (532/934) lance dataset::tests::dataset_blob::managed_compaction_preserves_sidecars_after_source_gc::case_2_reuse_managed::version_2_LanceFileVersion__V2_3
+        PASS [   0.266s] (533/934) lance dataset::tests::dataset_blob::managed_clone_preserves_existing_retention_contract::deep_2_true::registered_2_true::opt_in_3_Some___true___
+        PASS [   0.264s] (534/934) lance dataset::tests::dataset_blob::managed_compaction_preserves_sidecars_after_source_gc::case_2_reuse_managed::version_1_LanceFileVersion__V2_2
+        PASS [   0.322s] (535/934) lance dataset::tests::data_file_part::ordinary_blob_parts_survive_retained_version_cleanup
+        PASS [   0.125s] (536/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_1_false::complete_2_true::at_2_BlobAt__Struct::indexed_1_false
+        PASS [   0.129s] (537/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_1_false::complete_2_true::at_1_BlobAt__Top::indexed_1_false
+        PASS [   0.140s] (538/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_1_false::complete_1_false::at_2_BlobAt__Struct::indexed_2_true
+        PASS [   0.137s] (539/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_1_false::complete_1_false::at_3_BlobAt__ListItem::indexed_1_false
+        PASS [   0.238s] (540/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_2_overwrite::setting_3_Some___true___::size_1_6
+        PASS [   0.141s] (541/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_1_false::complete_1_false::at_3_BlobAt__ListItem::indexed_2_true
+        PASS [   0.288s] (542/934) lance dataset::tests::dataset_blob::managed_clone_preserves_existing_retention_contract::deep_2_true::registered_1_false::opt_in_3_Some___true___
+        PASS [   0.137s] (543/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_1_false::complete_2_true::at_1_BlobAt__Top::indexed_2_true
+        PASS [   0.151s] (544/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_1_false::complete_1_false::at_2_BlobAt__Struct::indexed_1_false
+        PASS [   0.256s] (545/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_1_append::setting_2_Some___false___::size_3_32
+        PASS [   0.242s] (546/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_2_overwrite::setting_2_Some___false___::size_3_32
+        PASS [   0.243s] (547/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_2_overwrite::setting_2_Some___false___::size_2_16
+        PASS [   0.135s] (548/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_1_false::complete_2_true::at_2_BlobAt__Struct::indexed_2_true
+        PASS [   0.233s] (549/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_2_overwrite::setting_3_Some___true___::size_3_32
+        PASS [   0.133s] (550/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_1_false::complete_2_true::at_3_BlobAt__ListItem::indexed_2_true
+        PASS [   0.249s] (551/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_1_append::setting_3_Some___true___::size_3_32
+        PASS [   0.161s] (552/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_1_false::complete_1_false::at_1_BlobAt__Top::indexed_1_false
+        PASS [   0.263s] (553/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_1_append::setting_2_Some___false___::size_2_16
+        PASS [   0.156s] (554/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_1_false::complete_1_false::at_1_BlobAt__Top::indexed_2_true
+        PASS [   0.258s] (555/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_1_append::setting_3_Some___true___::size_1_6
+        PASS [   0.263s] (556/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_1_append::setting_2_Some___false___::size_1_6
+        PASS [   0.287s] (557/934) lance dataset::tests::dataset_blob::managed_compaction_preserves_sidecars_after_source_gc::case_1_adopt_stable::version_1_LanceFileVersion__V2_2
+        PASS [   0.252s] (558/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_1_append::setting_3_Some___true___::size_2_16
+        PASS [   0.224s] (559/934) lance dataset::tests::dataset_blob::managed_flag_survives_restore_of_unflagged_snapshot
+        PASS [   0.240s] (560/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_2_overwrite::setting_3_Some___true___::size_2_16
+        PASS [   0.288s] (561/934) lance dataset::tests::dataset_blob::managed_compaction_preserves_sidecars_after_source_gc::case_1_adopt_stable::version_2_LanceFileVersion__V2_3
+        PASS [   0.133s] (562/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_2_true::complete_1_false::at_1_BlobAt__Top::indexed_1_false
+        PASS [   0.252s] (563/934) lance dataset::tests::dataset_blob::managed_flag_activates_only_on_opted_in_blob_write::case_2_overwrite::setting_2_Some___false___::size_1_6
+        PASS [   0.142s] (564/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_1_false::complete_2_true::at_3_BlobAt__ListItem::indexed_1_false
+        PASS [   0.302s] (565/934) lance dataset::tests::dataset_blob::managed_clone_preserves_existing_retention_contract::deep_2_true::registered_1_false::opt_in_2_Some___false___
+        PASS [   0.301s] (566/934) lance dataset::tests::dataset_blob::managed_clone_preserves_existing_retention_contract::deep_2_true::registered_2_true::opt_in_1_None
+        PASS [   0.311s] (567/934) lance dataset::tests::dataset_blob::managed_clone_preserves_existing_retention_contract::deep_1_false::registered_1_false::opt_in_3_Some___true___
+        PASS [   0.301s] (568/934) lance dataset::tests::dataset_blob::managed_clone_preserves_existing_retention_contract::deep_2_true::registered_2_true::opt_in_2_Some___false___
+        PASS [   0.331s] (569/934) lance dataset::tests::dataset_blob::deep_clone_blanks_deleted_non_nullable_overlay_blobs::case_2_packed
+        PASS [   0.314s] (570/934) lance dataset::tests::dataset_blob::managed_clone_preserves_existing_retention_contract::deep_1_false::registered_1_false::opt_in_2_Some___false___
+        PASS [   0.313s] (571/934) lance dataset::tests::dataset_blob::managed_clone_preserves_existing_retention_contract::deep_2_true::registered_1_false::opt_in_1_None
+        PASS [   0.334s] (572/934) lance dataset::tests::dataset_blob::deep_clone_blanks_deleted_non_nullable_overlay_blobs::case_3_dedicated
+        PASS [   0.341s] (573/934) lance dataset::tests::dataset_blob::deep_clone_blanks_deleted_non_nullable_overlay_blobs::case_1_inline
+        PASS [   0.337s] (574/934) lance dataset::tests::dataset_blob::deep_clone_blanks_deleted_non_nullable_overlay_blobs::case_4_managed_cross_base
+        PASS [   0.325s] (575/934) lance dataset::tests::dataset_blob::managed_clone_preserves_existing_retention_contract::deep_1_false::registered_2_true::opt_in_1_None
+        PASS [   0.326s] (576/934) lance dataset::tests::dataset_blob::managed_clone_preserves_existing_retention_contract::deep_1_false::registered_2_true::opt_in_3_Some___true___
+        PASS [   0.157s] (577/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_2_true::complete_1_false::at_3_BlobAt__ListItem::indexed_1_false
+        PASS [   0.340s] (578/934) lance dataset::tests::dataset_blob::managed_clone_preserves_existing_retention_contract::deep_1_false::registered_1_false::opt_in_1_None
+        PASS [   0.331s] (579/934) lance dataset::tests::dataset_blob::managed_clone_preserves_existing_retention_contract::deep_1_false::registered_2_true::opt_in_2_Some___false___
+        PASS [   0.164s] (580/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_2_true::complete_1_false::at_2_BlobAt__Struct::indexed_1_false
+        PASS [   0.169s] (581/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_2_true::complete_1_false::at_1_BlobAt__Top::indexed_2_true
+        PASS [   0.049s] (582/934) lance dataset::tests::dataset_blob::test_blob_v2_empty_create_rejects_invalid_threshold_metadata::case_3_zero_dedicated
+        PASS [   0.173s] (583/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_2_true::complete_1_false::at_3_BlobAt__ListItem::indexed_2_true
+        PASS [   0.166s] (584/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_2_true::complete_2_true::at_1_BlobAt__Top::indexed_1_false
+        PASS [   0.052s] (585/934) lance dataset::tests::dataset_blob::test_blob_v2_empty_create_rejects_invalid_threshold_metadata::case_1_negative_inline
+        PASS [   0.053s] (586/934) lance dataset::tests::dataset_blob::test_blob_v2_empty_create_rejects_invalid_threshold_metadata::case_2_invalid_dedicated
+        PASS [   0.053s] (587/934) lance dataset::tests::dataset_blob::test_blob_v2_append_rejects_explicit_inline_threshold_mismatch
+        PASS [   0.049s] (588/934) lance dataset::tests::dataset_blob::test_blob_v2_requires_v2_2
+        PASS [   0.059s] (589/934) lance dataset::tests::dataset_blob::test_blob_v2_empty_create_rejects_invalid_threshold_metadata::case_4_zero_pack_file
+        PASS [   0.056s] (590/934) lance dataset::tests::dataset_blob::test_blob_v2_external_outside_base_denied_by_default
+        PASS [   0.052s] (591/934) lance dataset::tests::dataset_blob::test_blob_v2_write_rejects_invalid_inline_threshold_metadata
+        PASS [   0.049s] (592/934) lance dataset::tests::dataset_blob::test_complete_blob_v2_rejects_invalid_ranges::case_1_reference_missing_size
+        PASS [   0.064s] (593/934) lance dataset::tests::dataset_blob::test_blob_v2_append_rejects_threshold_mismatch_with_non_blob_input_extension
+        PASS [   0.064s] (594/934) lance dataset::tests::dataset_blob::test_blob_selection_apis_preserve_v2_nulls_and_empty_values
+        PASS [   0.060s] (595/934) lance dataset::tests::dataset_blob::test_blob_v2_external_under_dataset_root_denied_by_default
+        PASS [   0.114s] (596/934) lance dataset::tests::dataset_blob::new_blob_v2_table_enables_managed_blobs_by_default::version_1_LanceFileVersion__V2_2
+        PASS [   0.061s] (597/934) lance dataset::tests::dataset_blob::test_blob_v2_metadata_update_rejects_binary_in_map
+        PASS [   0.051s] (598/934) lance dataset::tests::dataset_blob::test_complete_blob_v2_rejects_invalid_ranges::case_3_reference_range_without_uri
+        PASS [   0.192s] (599/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_2_true::complete_1_false::at_2_BlobAt__Struct::indexed_2_true
+        PASS [   0.064s] (600/934) lance dataset::tests::dataset_blob::test_blob_v2_field_metadata_rejects_invalid_threshold::case_1_negative_inline
+        PASS [   0.064s] (601/934) lance dataset::tests::dataset_blob::test_blob_v2_field_metadata_rejects_invalid_threshold::case_3_zero_pack_file
+        PASS [   0.045s] (602/934) lance dataset::tests::dataset_blob::test_complete_blob_v2_rejects_zero_size_range::case_2_ingest
+        PASS [   0.066s] (603/934) lance dataset::tests::dataset_blob::test_blob_v2_field_metadata_rejects_invalid_threshold::case_2_invalid_dedicated
+        PASS [   0.055s] (604/934) lance dataset::tests::dataset_blob::test_complete_blob_v2_rejects_invalid_ranges::case_4_ingest_missing_size
+        PASS [   0.057s] (605/934) lance dataset::tests::dataset_blob::test_complete_blob_v2_rejects_invalid_ranges::case_2_reference_missing_position
+        PASS [   0.052s] (606/934) lance dataset::tests::dataset_blob::test_complete_blob_v2_rejects_invalid_ranges::case_6_ingest_range_without_uri
+        PASS [   0.071s] (607/934) lance dataset::tests::dataset_blob::test_blob_v2_external_ingest_inline_slice
+        PASS [   0.050s] (608/934) lance dataset::tests::dataset_blob::test_complete_blob_v2_rejects_zero_size_range::case_1_reference
+        PASS [   0.069s] (609/934) lance dataset::tests::dataset_blob::test_blob_v2_overwrite_rejects_invalid_threshold_metadata
+        PASS [   0.056s] (610/934) lance dataset::tests::dataset_blob::test_complete_blob_v2_rejects_invalid_ranges::case_5_ingest_missing_position
+        PASS [   0.190s] (611/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_2_true::complete_2_true::at_1_BlobAt__Top::indexed_2_true
+        PASS [   0.080s] (612/934) lance dataset::tests::dataset_blob::test_blob_in_map_or_fixed_size_list_is_rejected_from_v2_2
+        PASS [   0.079s] (613/934) lance dataset::tests::dataset_blob::test_blob_v2_external_ingest_respects_inline_threshold
+        PASS [   0.132s] (614/934) lance dataset::tests::dataset_blob::new_blob_v2_table_enables_managed_blobs_by_default::version_2_LanceFileVersion__V2_3
+        PASS [   0.089s] (615/934) lance dataset::tests::dataset_blob::test_blob_cache_key_distinguishes_views
+        PASS [   0.093s] (616/934) lance dataset::tests::dataset_blob::test_append_uses_blob_descriptor_array_builder_prepared_blob_column
+        PASS [   0.114s] (617/934) lance dataset::tests::dataset_blob::scan_blobs_as_logical_copies_managed_blobs
+        PASS [   0.110s] (618/934) lance dataset::tests::dataset_blob::test_append_legacy_blob_lists::case_2_promoted_by_release
+        PASS [   0.117s] (619/934) lance dataset::tests::dataset_blob::scan_blobs_as_logical_keeps_escaped_external_names
+        PASS [   0.096s] (620/934) lance dataset::tests::dataset_blob::test_blob_v2_external_mapped_to_registered_base::case_2_slice
+        PASS [   0.067s] (621/934) lance dataset::tests::dataset_blob::test_create_data_file_skips_blob_orphans_with_top_level_name_collision
+        PASS [   0.071s] (622/934) lance dataset::tests::dataset_blob::test_complete_blob_v2_schema_survives_create
+        PASS [   0.099s] (623/934) lance dataset::tests::dataset_blob::test_blob_v2_external_mapped_to_registered_base::case_1_whole_object
+        PASS [   0.053s] (624/934) lance dataset::tests::dataset_blob::test_fragment_append_rejects_unmarked_struct_as_legacy_blob
+        PASS [   0.047s] (625/934) lance dataset::tests::dataset_blob::test_nested_blob_v2_requires_v2_2
+        PASS [   0.128s] (626/934) lance dataset::tests::dataset_blob::test_append_legacy_blob_lists::case_1_native_table
+        PASS [   0.083s] (627/934) lance dataset::tests::dataset_blob::test_data_replacement_uses_blob_descriptor_array_builder_prepared_packed_blob_column
+        PASS [   0.085s] (628/934) lance dataset::tests::dataset_blob::test_data_replacement_uses_blob_descriptor_array_builder_prepared_nested_blob_column
+        PASS [   0.176s] (629/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_2_true::complete_2_true::at_3_BlobAt__ListItem::indexed_1_false
+        PASS [   0.171s] (630/934) lance dataset::tests::dataset_blob::prepare_blob_descriptors_for_target_adopts_sstable_without_payload_io::at_1_BlobAt__Top
+        PASS [   0.170s] (631/934) lance dataset::tests::dataset_blob::prepare_blob_descriptors_for_target_adopts_sstable_without_payload_io::at_2_BlobAt__Struct
+        PASS [   0.062s] (632/934) lance dataset::tests::dataset_blob::test_legacy_blob_append_without_metadata::case_1_v20
+        PASS [   0.096s] (633/934) lance dataset::tests::dataset_blob::test_complete_blob_v2_schema_survives_append
+        PASS [   0.182s] (634/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_2_true::complete_2_true::at_2_BlobAt__Struct::indexed_1_false
+        PASS [   0.058s] (635/934) lance dataset::tests::dataset_blob::test_raw_reader_reads_released_blob_v2_footer
+        PASS [   0.065s] (636/934) lance dataset::tests::dataset_blob::test_legacy_blob_append_without_metadata::case_2_v21
+        PASS [   0.063s] (637/934) lance dataset::tests::dataset_blob::test_raw_clone_uses_source_provider_defaults::case_1_shallow
+        PASS [   0.061s] (638/934) lance dataset::tests::dataset_blob::test_read_blob_file_ranges_rejects_invalid_requests
+        PASS [   0.066s] (639/934) lance dataset::tests::dataset_blob::test_read_blob_files_outlive_later_commits
+        PASS [   0.169s] (640/934) lance dataset::tests::dataset_blob::prepare_blob_descriptors_for_target_adopts_sstable_without_payload_io::at_3_BlobAt__ListItem
+        PASS [   0.069s] (641/934) lance dataset::tests::dataset_blob::test_read_blob_file_ranges_coalesce_requests_across_handles
+        PASS [   0.069s] (642/934) lance dataset::tests::dataset_blob::test_read_blob_files_issue_only_payload_requests::case_1_packed
+        PASS [   0.091s] (643/934) lance dataset::tests::dataset_blob::test_fragment_append_accepts_promoted_blob_lists::case_1_single
+        PASS [   0.152s] (644/934) lance dataset::tests::dataset_blob::test_append_legacy_blob_lists::case_3_legacy_first_upgrade
+        PASS [   0.095s] (645/934) lance dataset::tests::dataset_blob::test_deep_clone_to_remote_materializes_local_managed_blob_base::case_2_live_external
+        PASS [   0.147s] (646/934) lance dataset::tests::dataset_blob::test_append_legacy_blob_lists::case_4_native_first_upgrade
+        PASS [   0.074s] (647/934) lance dataset::tests::dataset_blob::test_read_blob_files_issue_only_payload_requests::case_2_dedicated
+        PASS [   0.107s] (648/934) lance dataset::tests::dataset_blob::test_deep_clone_managed_and_external_blobs_with_independent_base
+        PASS [   0.092s] (649/934) lance dataset::tests::dataset_blob::test_fragment_take_blob_v2_descriptors::version_1_LanceFileVersion__V2_2::nested_1_false
+        PASS [   0.166s] (650/934) lance dataset::tests::dataset_blob::take_blobs_reports_resolved_managed_base::case_1_primary
+        PASS [   0.090s] (651/934) lance dataset::tests::dataset_blob::test_fragment_take_blob_v2_descriptors::version_2_LanceFileVersion__V2_3::nested_2_true
+        PASS [   0.094s] (652/934) lance dataset::tests::dataset_blob::test_fragment_take_blob_v2_descriptors::version_2_LanceFileVersion__V2_3::nested_1_false
+        PASS [   0.086s] (653/934) lance dataset::tests::dataset_blob::test_raw_clone_uses_source_provider_defaults::case_2_deep
+        PASS [   0.095s] (654/934) lance dataset::tests::dataset_blob::test_fragment_take_blob_v2_descriptors::version_1_LanceFileVersion__V2_2::nested_2_true
+        PASS [   0.146s] (655/934) lance dataset::tests::dataset_blob::test_compaction_reads_inline_blob_payloads_in_batches::case_1_managed
+        PASS [   0.171s] (656/934) lance dataset::tests::dataset_blob::take_blobs_reports_resolved_managed_base::case_2_registered
+        PASS [   0.086s] (657/934) lance dataset::tests::dataset_blob::test_read_blob_ranges_by_ids_rejects_deleted_stable_row_id
+        PASS [   0.213s] (658/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_2_true::complete_2_true::at_3_BlobAt__ListItem::indexed_2_true
+        PASS [   0.118s] (659/934) lance dataset::tests::dataset_blob::test_deep_clone_preserves_registered_external_blob_bases
+        PASS [   0.216s] (660/934) lance dataset::tests::dataset_blob::merge_insert_adopts_prepared_managed_references::partial_2_true::complete_2_true::at_2_BlobAt__Struct::indexed_2_true
+        PASS [   0.149s] (661/934) lance dataset::tests::dataset_blob::test_compaction_reads_inline_blob_payloads_in_batches::case_2_unmanaged
+        PASS [   0.117s] (662/934) lance dataset::tests::dataset_blob::test_deep_clone_to_remote_materializes_local_managed_blob_base::case_1_deleted_external
+        PASS [   0.090s] (663/934) lance dataset::tests::dataset_blob::test_read_blobs_by_ids_rejects_deleted_stable_row_id
+        PASS [   0.117s] (664/934) lance dataset::tests::dataset_blob::test_fragment_append_accepts_promoted_blob_lists::case_2_multiple
+        PASS [   0.057s] (665/934) lance dataset::tests::dataset_blob::test_write_and_take_blobs_with_blob_descriptor_array_builder
+        PASS [   0.058s] (666/934) lance dataset::tests::dataset_blob::test_write_blob_batches_with_mixed_nullability::case_1_all_valid_first
+        PASS [   0.073s] (667/934) lance dataset::tests::dataset_blob::test_take_blob_v2_from_non_default_base_dedicated
+        PASS [   0.056s] (668/934) lance dataset::tests::dataset_blob::test_write_prepared_blob_column_normalizes_schema
+        PASS [   0.050s] (669/934) lance dataset::tests::dataset_io::test_reconfigure_keeps_selected_session_blob_policy::case_1_index_cache
+        PASS [   0.070s] (670/934) lance dataset::tests::dataset_blob::test_write_and_scan_struct_nested_list_blob_v2::version_2_LanceFileVersion__V2_3
+        PASS [   0.097s] (671/934) lance dataset::tests::dataset_blob::test_released_legacy_blob_reads_from_shallow_clone::case_3_multiple_fragments
+        PASS [   0.069s] (672/934) lance dataset::tests::dataset_blob::test_write_blob_batches_with_mixed_nullability::case_2_nullable_first
+        PASS [   0.099s] (673/934) lance dataset::tests::dataset_blob::test_released_legacy_blob_reads_from_shallow_clone::case_1_v20
+        PASS [   0.101s] (674/934) lance dataset::tests::dataset_blob::test_released_legacy_blob_reads_from_shallow_clone::case_2_v21
+        PASS [   0.055s] (675/934) lance dataset::tests::dataset_io::test_reconfigure_keeps_selected_session_blob_policy::case_2_metadata_cache
+        PASS [   0.055s] (676/934) lance dataset::tests::dataset_io::test_reconfigure_keeps_selected_session_blob_policy::case_3_replacement_session
+        PASS [   0.087s] (677/934) lance dataset::tests::dataset_blob::test_take_blob_v2_from_non_default_base_inline_reuses_store
+        PASS [   0.195s] (678/934) lance dataset::tests::dataset_blob::test_blob_v2_revision_pinned_hf_bases_isolate_reads
+        PASS [   0.086s] (679/934) lance dataset::tests::dataset_blob::test_write_and_scan_struct_nested_list_blob_v2::version_1_LanceFileVersion__V2_2
+        PASS [   0.086s] (680/934) lance dataset::tests::dataset_blob::test_v2_0_legacy_blob_descriptor_projection_and_reads
+        PASS [   0.096s] (681/934) lance dataset::tests::dataset_blob::test_take_blobs_by_ids_rejects_deleted_stable_row_id
+        PASS [   0.150s] (682/934) lance dataset::tests::dataset_blob::test_read_legacy_and_v2_blob_layouts_from_one_file
+        PASS [   0.191s] (683/934) lance dataset::tests::dataset_blob::test_external_blob_unknown_sizes_are_resolved_once_and_concurrently::case_2_scan
+        PASS [   0.102s] (684/934) lance dataset::tests::dataset_io::test_deep_clone_rejects_path_collisions_before_copying::case_2_blob_sidecar
+        PASS [   0.196s] (685/934) lance dataset::tests::dataset_blob::test_external_blob_unknown_sizes_are_resolved_once_and_concurrently::case_1_take
+        PASS [   0.191s] (686/934) lance dataset::tests::dataset_blob::test_mixed_blob_versions::case_4_v21_struct
+        PASS [   0.074s] (687/934) lance dataset::tests::dataset_scanner_rows::test_all_binary_order_by_unprojected_blob
+        PASS [   0.195s] (688/934) lance dataset::tests::dataset_blob::test_mixed_blob_versions::case_2_v20_struct
+        PASS [   0.060s] (689/934) lance dataset::tests::dataset_transactions::composite::test_a_schema_metadata_opt_in_sets_the_managed_blob_flags
+        PASS [   0.120s] (690/934) lance dataset::tests::dataset_blob::write_columns_follows_destination_managed_policy_across_cleanup::version_2_LanceFileVersion__V2_3::copy_source_metadata_2_true
+        PASS [   0.171s] (691/934) lance dataset::tests::dataset_blob::test_released_blob_descriptor_nulls::case_2_null
+        PASS [   0.133s] (692/934) lance dataset::tests::dataset_blob::write_columns_follows_destination_managed_policy_across_cleanup::version_1_LanceFileVersion__V2_2::copy_source_metadata_2_true
+        PASS [   0.136s] (693/934) lance dataset::tests::dataset_blob::write_columns_follows_destination_managed_policy_across_cleanup::version_1_LanceFileVersion__V2_2::copy_source_metadata_1_false
+        PASS [   0.127s] (694/934) lance dataset::tests::dataset_io::test_deep_clone_copies_blob_v2_sidecars::managed_blobs_1_false
+        PASS [   0.174s] (695/934) lance dataset::tests::dataset_blob::test_released_legacy_blob_fragment_reads_after_promotion
+        PASS [   0.114s] (696/934) lance dataset::tests::dataset_scanner_knn::test_all_binary_vector_search_with_blob_filter::case_1_flat_postfilter
+        PASS [   0.125s] (697/934) lance dataset::tests::dataset_io::test_deep_clone_copies_blob_v2_sidecars::managed_blobs_2_true
+        PASS [   0.208s] (698/934) lance dataset::tests::dataset_blob::test_mixed_blob_versions::case_1_v20_bytes
+        PASS [   0.208s] (699/934) lance dataset::tests::dataset_blob::test_mixed_blob_versions::case_3_v21_bytes
+        PASS [   0.091s] (700/934) lance dataset::tests::dataset_scanner_rows::test_take_filter_blob_description::case_1_inline::project_blob_2_true
+        PASS [   0.083s] (701/934) lance dataset::tests::dataset_scanner_rows::test_take_filter_blob_description::case_3_with_version::project_blob_1_false
+        PASS [   0.125s] (702/934) lance dataset::tests::dataset_scanner_knn::test_all_binary_vector_search_with_blob_filter::case_2_flat_prefilter
+        PASS [   0.335s] (703/934) lance dataset::tests::dataset_blob::merge_insert_prepared_sidecar_descriptor_and_logical_edge_cases
+        PASS [   0.088s] (704/934) lance dataset::tests::dataset_scanner_rows::test_take_filter_blob_description::case_2_null::project_blob_2_true
+        PASS [   0.147s] (705/934) lance dataset::tests::dataset_blob::write_columns_follows_destination_managed_policy_across_cleanup::version_2_LanceFileVersion__V2_3::copy_source_metadata_1_false
+        PASS [   0.201s] (706/934) lance dataset::tests::dataset_blob::test_released_blob_descriptor_nulls::case_1_inline
+        PASS [   0.080s] (707/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_1_false::relocate_owned_child_2_true::is_file_alias_2_true::has_child_1_false
+        PASS [   0.108s] (708/934) lance dataset::tests::dataset_scanner_rows::test_take_filter_blob_description::case_1_inline::project_blob_1_false
+        PASS [   0.094s] (709/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_1_false::relocate_owned_child_1_false::is_file_alias_2_true::has_child_1_false
+        PASS [   0.114s] (710/934) lance dataset::tests::dataset_scanner_read::test_list_structure_element_types::case_18_blob::large_list_2_true::version_2_LanceFileVersion__V2_3
+        PASS [   0.127s] (711/934) lance dataset::tests::dataset_scanner_read::test_list_structure_element_types::case_18_blob::large_list_2_true::version_1_LanceFileVersion__V2_2
+        PASS [   0.131s] (712/934) lance dataset::tests::dataset_scanner_read::test_list_structure_element_types::case_18_blob::large_list_1_false::version_1_LanceFileVersion__V2_2
+        PASS [   0.103s] (713/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_1_false::relocate_owned_child_1_false::is_file_alias_1_false::has_child_1_false
+        PASS [   0.112s] (714/934) lance dataset::tests::dataset_scanner_rows::test_take_filter_blob_description::case_2_null::project_blob_1_false
+        PASS [   0.105s] (715/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_1_false::relocate_owned_child_1_false::is_file_alias_2_true::has_child_2_true
+        PASS [   0.169s] (716/934) lance dataset::tests::dataset_extension_types::test_extension_struct_with_blob_source_round_trips
+        PASS [   0.109s] (717/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_1_false::relocate_owned_child_1_false::is_file_alias_1_false::has_child_2_true
+        PASS [   0.107s] (718/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_1_false::relocate_owned_child_2_true::is_file_alias_1_false::has_child_1_false
+        PASS [   0.329s] (719/934) lance dataset::tests::dataset_blob::scan_blobs_as_logical_writes_another_dataset
+        PASS [   0.109s] (720/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_1_false::relocate_owned_child_2_true::is_file_alias_1_false::has_child_2_true
+        PASS [   0.122s] (721/934) lance dataset::tests::dataset_scanner_rows::test_take_filter_blob_description::case_3_with_version::project_blob_2_true
+        PASS [   0.105s] (722/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_1_false::relocate_owned_child_2_true::is_file_alias_2_true::has_child_2_true
+        PASS [   0.167s] (723/934) lance dataset::tests::dataset_scanner_read::test_list_structure_element_types::case_18_blob::large_list_1_false::version_2_LanceFileVersion__V2_3
+        PASS [   0.180s] (724/934) lance dataset::tests::dataset_scanner_knn::test_all_binary_vector_search_with_blob_filter::case_4_ivf_pq_prefilter
+        PASS [   0.104s] (725/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_2_true::relocate_owned_child_1_false::is_file_alias_1_false::has_child_1_false
+        PASS [   0.184s] (726/934) lance dataset::tests::dataset_scanner_knn::test_all_binary_vector_search_with_blob_filter::case_3_ivf_pq_postfilter
+        PASS [   0.095s] (727/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_2_true::relocate_owned_child_1_false::is_file_alias_2_true::has_child_1_false
+        PASS [   0.099s] (728/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_2_true::relocate_owned_child_1_false::is_file_alias_1_false::has_child_2_true
+        PASS [   0.054s] (729/934) lance dataset::tests::fragment_update_columns_from_stream::test_rejects_non_logical_blob_input::case_1_prepared
+        PASS [   0.056s] (730/934) lance dataset::tests::fragment_update_columns_from_stream::test_rejects_non_logical_blob_input::case_2_descriptor
+        PASS [   0.095s] (731/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_2_true::relocate_owned_child_2_true::is_file_alias_1_false::has_child_1_false
+        PASS [   0.054s] (732/934) lance dataset::tests::fragment_write_columns::test_stages_blob_column
+        PASS [   0.061s] (733/934) lance dataset::tests::fragment_update_columns_from_stream::test_rejects_non_logical_blob_input::case_3_tagged_binary
+        PASS [   0.199s] (734/934) lance dataset::tests::dataset_scanner_read::late_read_dictionary_split_materializes_blobs_under_a_readahead_limit::limited_2_true
+        PASS [   0.063s] (735/934) lance dataset::tests::fragment_update_columns_from_stream::test_rejects_non_logical_blob_input::case_4_wrong_child_type
+        PASS [   0.063s] (736/934) lance dataset::tests::fragment_write_columns::test_discards_blob_sidecars_on_failure
+        PASS [   0.107s] (737/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_2_true::relocate_owned_child_2_true::is_file_alias_2_true::has_child_1_false
+        PASS [   0.059s] (738/934) lance dataset::write::insert::test::allow_overwrite_to_v2_2_without_blob_upgrade
+        PASS [   0.113s] (739/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_2_true::relocate_owned_child_2_true::is_file_alias_2_true::has_child_2_true
+        PASS [   0.057s] (740/934) lance dataset::write::insert::test::create_v2_2_dataset_accepts_legacy_blob_input
+        PASS [   0.120s] (741/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_2_true::relocate_owned_child_2_true::is_file_alias_1_false::has_child_2_true
+        PASS [   0.110s] (742/934) lance dataset::tests::fragment_update_columns_from_stream::test_keeps_external_blob_range::nested_1_false::reversed_2_true::deleted_1_0
+        PASS [   0.111s] (743/934) lance dataset::tests::fragment_update_columns_from_stream::test_keeps_external_blob_range::nested_1_false::reversed_1_false::deleted_1_0
+        PASS [   0.111s] (744/934) lance dataset::tests::fragment_update_columns_from_stream::test_keeps_external_blob_range::nested_1_false::reversed_2_true::deleted_2_1
+        PASS [   0.104s] (745/934) lance dataset::tests::fragment_update_columns_from_stream::test_keeps_external_blob_range::nested_2_true::reversed_1_false::deleted_3_2
+        PASS [   0.099s] (746/934) lance dataset::tests::fragment_update_columns_from_stream::test_keeps_external_blob_range::nested_2_true::reversed_2_true::deleted_3_2
+        PASS [   0.119s] (747/934) lance dataset::tests::fragment_update_columns_from_stream::test_keeps_external_blob_range::nested_1_false::reversed_1_false::deleted_3_2
+        PASS [   0.108s] (748/934) lance dataset::tests::fragment_update_columns_from_stream::test_keeps_external_blob_range::nested_2_true::reversed_1_false::deleted_2_1
+        PASS [   0.069s] (749/934) lance dataset::write::insert::test::create_v2_2_dataset_accepts_nested_legacy_blob_input::case_1_create
+        PASS [   0.107s] (750/934) lance dataset::tests::fragment_update_columns_from_stream::test_keeps_external_blob_range::nested_2_true::reversed_2_true::deleted_2_1
+        PASS [   0.101s] (751/934) lance dataset::tests::fragment_update_columns_from_stream::test_overwrites_blob_v2_column
+        PASS [   0.115s] (752/934) lance dataset::tests::fragment_update_columns_from_stream::test_keeps_external_blob_range::nested_2_true::reversed_1_false::deleted_1_0
+        PASS [   0.117s] (753/934) lance dataset::tests::fragment_update_columns_from_stream::test_keeps_external_blob_range::nested_1_false::reversed_2_true::deleted_3_2
+        PASS [   0.055s] (754/934) lance dataset::write::merge_insert::exec::condition::tests::taken_types_match_the_target_scan::case_1_legacy_blob
+        PASS [   0.145s] (755/934) lance dataset::tests::dataset_versioning::test_delete_branch_preserves_nested_blob_target::use_object_store_2_true::relocate_owned_child_1_false::is_file_alias_2_true::has_child_2_true
+        PASS [   0.114s] (756/934) lance dataset::tests::fragment_update_columns_from_stream::test_keeps_external_blob_range::nested_2_true::reversed_2_true::deleted_1_0
+        PASS [   0.237s] (757/934) lance dataset::tests::dataset_scanner_read::late_read_dictionary_split_materializes_blobs_under_a_readahead_limit::limited_1_false
+        PASS [   0.136s] (758/934) lance dataset::tests::fragment_update_columns_from_stream::test_keeps_external_blob_range::nested_1_false::reversed_1_false::deleted_2_1
+        PASS [   0.069s] (759/934) lance dataset::write::merge_insert::exec::condition::tests::taken_types_match_the_target_scan::case_2_blob_v2
+        PASS [   0.101s] (760/934) lance dataset::update_join::tests::test_skip_null_validates_only_updated_blob_references::is_external_1_false
+        PASS [   0.103s] (761/934) lance dataset::update_join::tests::test_update_preserves_blob_v2_fallback_values::case_1_hash
+        PASS [   0.082s] (762/934) lance dataset::write::insert::test::failed_commit_reclaims_blob_payloads
+        PASS [   0.161s] (763/934) lance dataset::tests::dataset_zone_map_seeds::test_zone_map_on_blob_column
+        PASS [   0.100s] (764/934) lance dataset::write::insert::test::create_v2_2_dataset_accepts_nested_legacy_blob_input::case_2_append_v20
+        PASS [   0.122s] (765/934) lance dataset::update_join::tests::test_skip_null_validates_blob_references_per_column::is_external_1_false
+        PASS [   0.094s] (766/934) lance dataset::write::insert::test::create_v2_2_dataset_accepts_nested_legacy_blob_input::case_3_append_v21
+        PASS [   0.167s] (767/934) lance dataset::tests::dataset_zone_map_seeds::test_zone_map_seed_harvest_with_blob_columns::case_1_blob_first
+        PASS [   0.120s] (768/934) lance dataset::update_join::tests::test_update_preserves_blob_v2_fallback_values::case_2_external
+        PASS [   0.127s] (769/934) lance dataset::update_join::tests::test_skip_null_validates_blob_references_per_column::is_external_2_true
+        PASS [   0.125s] (770/934) lance dataset::update_join::tests::test_skip_null_validates_only_updated_blob_references::is_external_2_true
+        PASS [   0.169s] (771/934) lance dataset::tests::dataset_zone_map_seeds::test_zone_map_seed_harvest_with_blob_columns::case_3_blob_first_renamed
+        PASS [   0.184s] (772/934) lance dataset::tests::dataset_zone_map_seeds::test_zone_map_seed_harvest_with_blob_columns::case_2_blob_last
+        PASS [   0.339s] (773/934) lance dataset::tests::dataset_blob::test_take_blobs_by_indices_with_stable_row_ids
+        PASS [   0.313s] (774/934) lance dataset::tests::dataset_read_budget::test_read_budget_take_blob_payloads_wait
+        PASS [   0.125s] (775/934) lance dataset::write::merge_insert::job::tests::plans::test_execute_cleans_up_managed_blob_payloads_on_mid_write_failure
+        PASS [   0.126s] (776/934) lance dataset::write::merge_insert::tests::adaptive::test_auto_stays_on_patch_for_unpriceable_columns::case_1_blob
+        PASS [   0.116s] (777/934) lance dataset::write::merge_insert::tests::deferred_conditions::gate_legacy_blob_condition
+        PASS [   0.120s] (778/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_legacy_blob_lists::case_1_full
+        PASS [   0.033s] (779/934) lance dataset::write::seeds::tests::test_config_seed_skips_blob_columns
+        PASS [   0.163s] (780/934) lance dataset::write::merge_insert::job::tests::plans::test_analyze_plan_removes_written_blob_payloads::case_3_packed_indexed
+        PASS [   0.126s] (781/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_blob_v1_source_provides_blob::case_1_full::version_2_LanceFileVersion__V2_2::delete_unmatched_2_true
+        PASS [   0.126s] (782/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_blob_v1_source_provides_blob::case_2_full_indexed::version_1_LanceFileVersion__V2_1::delete_unmatched_1_false
+        PASS [   0.147s] (783/934) lance dataset::write::merge_insert::tests::deferred_conditions::legacy_blob_condition_filled_control
+        PASS [   0.098s] (784/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_params_stores_external_blob_outside_bases::case_1_v2_full::allow_1_false
+        PASS [   0.132s] (785/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_blob_v1_source_provides_blob::case_1_full::version_1_LanceFileVersion__V2_1::delete_unmatched_1_false
+        PASS [   0.116s] (786/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_blob_v1_source_provides_blob::case_3_partial::version_1_LanceFileVersion__V2_1::delete_unmatched_2_true
+        PASS [   0.135s] (787/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_blob_v1_source_provides_blob::case_1_full::version_1_LanceFileVersion__V2_1::delete_unmatched_2_true
+        PASS [   0.146s] (788/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_legacy_blob_lists::case_2_full_indexed
+        PASS [   0.139s] (789/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_preserves_range_in_promoted_blob_list::indexed_1_false
+        PASS [   0.123s] (790/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_blob_v1_source_provides_blob::case_3_partial::version_1_LanceFileVersion__V2_1::delete_unmatched_1_false
+        PASS [   0.041s] (791/934) lance dataset::write::update::tests::test_map_blob_values_checks_only_live_bounds
+        PASS [   0.154s] (792/934) lance dataset::write::merge_insert::tests::subcols::test_merge_insert_rewrite_columns_rejects_nested_blob
+        PASS [   0.047s] (793/934) lance dataset::write::tests::test_external_blob_mode_validation
+        PASS [   0.124s] (794/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_blob_v1_source_provides_blob::case_3_partial::version_2_LanceFileVersion__V2_2::delete_unmatched_1_false
+        PASS [   0.168s] (795/934) lance dataset::write::merge_insert::tests::deferred_conditions::blob_v2_descriptor_condition
+        PASS [   0.142s] (796/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_blob_v1_source_provides_blob::case_1_full::version_2_LanceFileVersion__V2_2::delete_unmatched_1_false
+        PASS [   0.190s] (797/934) lance dataset::write::merge_insert::job::tests::plans::test_analyze_plan_removes_written_blob_payloads::case_2_packed_report
+        PASS [   0.144s] (798/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_preserves_range_in_promoted_blob_list::indexed_2_true
+        PASS [   0.142s] (799/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_blob_v1_source_provides_blob::case_2_full_indexed::version_1_LanceFileVersion__V2_1::delete_unmatched_2_true
+        PASS [   0.124s] (800/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_blob_v1_source_provides_blob::case_3_partial::version_2_LanceFileVersion__V2_2::delete_unmatched_2_true
+        PASS [   0.155s] (801/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_partial_blob_v2_source::indexed_1_false
+        PASS [   0.155s] (802/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_partial_blob_v2_source::indexed_2_true
+        PASS [   0.199s] (803/934) lance dataset::write::merge_insert::job::tests::plans::test_analyze_plan_removes_written_blob_payloads::case_1_packed_text
+        PASS [   0.148s] (804/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_blob_v1_source_provides_blob::case_2_full_indexed::version_2_LanceFileVersion__V2_2::delete_unmatched_2_true
+        PASS [   0.169s] (805/934) lance dataset::write::merge_insert::tests::types::test_indexed_partial_merge_insert_reclaims_managed_blob_payloads_on_conflict
+        PASS [   0.120s] (806/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_params_stores_external_blob_outside_bases::case_2_v2_partial_update::allow_1_false
+        PASS [   0.152s] (807/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_blob_v1_source_provides_blob::case_2_full_indexed::version_2_LanceFileVersion__V2_2::delete_unmatched_1_false
+        PASS [   0.167s] (808/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_legacy_blob_lists::case_3_partial_indexed
+        PASS [   0.120s] (809/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_params_stores_external_blob_outside_bases::case_3_indexed_full::allow_1_false
+        PASS [   0.205s] (810/934) lance dataset::write::merge_insert::job::tests::plans::test_analyze_plan_removes_written_blob_payloads::case_4_packed_partial_indexed_report
+        PASS [   0.138s] (811/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_complete_blob_v2_preserves_schema
+        PASS [   0.129s] (812/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_params_stores_external_blob_outside_bases::case_2_v2_partial_update::allow_2_true
+        PASS [   0.143s] (813/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_params_stores_external_blob_outside_bases::case_1_v2_full::allow_2_true
+        PASS [   0.138s] (814/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_params_stores_external_blob_outside_bases::case_3_indexed_full::allow_2_true
+        PASS [   0.144s] (815/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_params_stores_external_blob_outside_bases::case_4_indexed_partial_insert::allow_1_false
+        PASS [   0.147s] (816/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_params_stores_external_blob_outside_bases::case_4_indexed_partial_insert::allow_2_true
+        PASS [   0.196s] (817/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_preserves_carried_external_blob
+        PASS [   0.125s] (818/934) lance dataset::write::merge_insert::tests::types::test_partial_merge_insert_with_reordered_blob_struct_children
+        PASS [   0.169s] (819/934) lance dataset::write::merge_insert::tests::types::test_merge_insert_with_blob_v2_source_provides_blob
+        PASS [   0.236s] (820/934) lance dataset::write::merge_insert::job::tests::plans::test_analyze_plan_removes_written_blob_payloads::case_8_dedicated_partial_indexed_report
+        PASS [   0.146s] (821/934) lance dataset::write::merge_insert::tests::types::test_partial_merge_insert_preserves_promoted_blob_list_file_schema
+        PASS [   0.246s] (822/934) lance dataset::write::merge_insert::job::tests::plans::test_analyze_plan_removes_written_blob_payloads::case_7_dedicated_indexed
+        PASS [   0.269s] (823/934) lance dataset::write::merge_insert::job::tests::plans::test_analyze_plan_removes_written_blob_payloads::case_6_dedicated_report
+        PASS [   0.127s] (824/934) lance dataset::write::update::tests::test_update_assigns_blob_v2::case_1_inline::enable_stable_row_ids_2_true
+        PASS [   0.122s] (825/934) lance dataset::write::update::tests::test_update_assigns_blob_v2::case_2_packed::enable_stable_row_ids_1_false
+        PASS [   0.278s] (826/934) lance dataset::write::merge_insert::job::tests::plans::test_analyze_plan_removes_written_blob_payloads::case_5_dedicated_text
+        PASS [   0.101s] (827/934) lance dataset::write::update::tests::test_update_assigns_blobs_in_lists::case_2_large_list
+        PASS [   0.103s] (828/934) lance dataset::write::update::tests::test_update_assigns_blobs_in_lists::case_1_list
+        PASS [   0.054s] (829/934) lance dataset::write::update::tests::test_update_refuses_evaluated_external_blob_v2::case_2_mixed_struct_branches
+        PASS [   0.104s] (830/934) lance dataset::write::update::tests::test_update_assigns_external_blob_v2::case_1_uri
+        PASS [   0.139s] (831/934) lance dataset::write::update::tests::test_update_assigns_blob_v2::case_1_inline::enable_stable_row_ids_1_false
+        PASS [   0.093s] (832/934) lance dataset::write::update::tests::test_update_does_not_read_assigned_blobs::case_1_top_level
+        PASS [   0.099s] (833/934) lance dataset::write::update::tests::test_update_assigns_struct_with_blob_v2::case_2_empty
+        PASS [   0.103s] (834/934) lance dataset::write::update::tests::test_update_assigns_struct_with_blob_v2::case_1_bytes
+        PASS [   0.104s] (835/934) lance dataset::write::update::tests::test_update_assigns_nested_external_blob_v2::case_4_in_large_list
+        PASS [   0.121s] (836/934) lance dataset::write::update::tests::test_update_assigns_blob_v2::case_3_dedicated::enable_stable_row_ids_2_true
+        PASS [   0.103s] (837/934) lance dataset::write::update::tests::test_update_assigns_struct_with_blob_v2::case_3_null_blob
+        PASS [   0.112s] (838/934) lance dataset::write::update::tests::test_update_assigns_nested_external_blob_v2::case_2_in_list
+        PASS [   0.113s] (839/934) lance dataset::write::update::tests::test_update_assigns_external_blob_v2::case_5_null_struct
+        PASS [   0.102s] (840/934) lance dataset::write::update::tests::test_update_assigns_struct_with_blob_v2::case_4_null_struct
+        PASS [   0.101s] (841/934) lance dataset::write::update::tests::test_update_does_not_read_assigned_blobs::case_2_in_struct
+        PASS [   0.125s] (842/934) lance dataset::write::update::tests::test_update_assigns_blob_v2::case_5_null::enable_stable_row_ids_2_true
+        PASS [   0.116s] (843/934) lance dataset::write::update::tests::test_update_assigns_nested_external_blob_v2::case_3_in_list_of_struct
+        PASS [   0.131s] (844/934) lance dataset::write::update::tests::test_update_assigns_blob_v2::case_4_empty::enable_stable_row_ids_1_false
+        PASS [   0.132s] (845/934) lance dataset::write::update::tests::test_update_assigns_blob_v2::case_3_dedicated::enable_stable_row_ids_1_false
+        PASS [   0.119s] (846/934) lance dataset::write::update::tests::test_update_assigns_nested_external_blob_v2::case_1_in_struct
+        PASS [   0.127s] (847/934) lance dataset::write::update::tests::test_update_assigns_blob_v2::case_6_column::enable_stable_row_ids_1_false
+        PASS [   0.136s] (848/934) lance dataset::write::update::tests::test_update_assigns_blob_v2::case_2_packed::enable_stable_row_ids_2_true
+        PASS [   0.130s] (849/934) lance dataset::write::update::tests::test_update_assigns_blob_v2::case_5_null::enable_stable_row_ids_1_false
+        PASS [   0.083s] (850/934) lance dataset::write::update::tests::test_update_refuses_evaluated_external_blob_v2::case_1_coerced_float_bound
+        PASS [   0.123s] (851/934) lance dataset::write::update::tests::test_update_assigns_external_blob_v2::case_4_range_reordered
+        PASS [   0.106s] (852/934) lance dataset::write::update::tests::test_update_does_not_read_assigned_blobs::case_5_in_large_list
+        PASS [   0.130s] (853/934) lance dataset::write::update::tests::test_update_assigns_blob_v2::case_6_column::enable_stable_row_ids_2_true
+        PASS [   0.111s] (854/934) lance dataset::write::update::tests::test_update_does_not_read_assigned_blobs::case_3_in_list
+        PASS [   0.110s] (855/934) lance dataset::write::update::tests::test_update_does_not_read_assigned_blobs::case_4_in_list_of_struct
+        PASS [   0.131s] (856/934) lance dataset::write::update::tests::test_update_assigns_external_blob_v2::case_3_range
+        PASS [   0.143s] (857/934) lance dataset::write::update::tests::test_update_assigns_blob_v2::case_4_empty::enable_stable_row_ids_2_true
+        PASS [   0.109s] (858/934) lance dataset::write::update::tests::test_update_preserves_blob_v2::case_2_empty
+        PASS [   0.113s] (859/934) lance dataset::write::update::tests::test_update_preserves_blob_v2::case_3_null
+        PASS [   0.120s] (860/934) lance dataset::write::update::tests::test_update_preserves_blob_v2::case_1_non_empty
+        PASS [   0.087s] (861/934) lance dataset::write::update::tests::test_update_refuses_invalid_external_blob_v2::case_2_later_row_outside_bases
+        PASS [   0.143s] (862/934) lance dataset::write::update::tests::test_update_assigns_external_blob_v2::case_2_uri_view
+        PASS [   0.083s] (863/934) lance dataset::write::update::tests::test_update_refuses_invalid_external_blob_v2::case_4_null_uri
+        PASS [   0.054s] (864/934) lance dataset::write::update::tests::test_update_rejects_non_reference_blob_v2_struct::case_1_data
+        PASS [   0.095s] (865/934) lance dataset::write::update::tests::test_update_refuses_invalid_external_blob_v2::case_3_unknown_scheme
+        PASS [   0.099s] (866/934) lance dataset::write::update::tests::test_update_refuses_evaluated_external_blob_v2::case_3_nested_outside_bases
+        PASS [   0.100s] (867/934) lance dataset::write::update::tests::test_update_refuses_invalid_external_blob_v2::case_1_outside_bases
+        PASS [   0.092s] (868/934) lance dataset::write::update::tests::test_update_refuses_invalid_external_blob_v2::case_5_size_without_position
+        PASS [   0.089s] (869/934) lance dataset::write::update::tests::test_update_refuses_invalid_external_blob_v2::case_6_zero_size
+        PASS [   0.064s] (870/934) lance dataset::write::update::tests::test_update_rejects_non_reference_blob_v2_struct::case_5_integer_uri
+        PASS [   0.041s] (871/934) lance io::exec::utils::tests::projected_width_counts_nested_vector_beside_an_unknown_blob
+        PASS [   0.067s] (872/934) lance dataset::write::update::tests::test_update_rejects_non_reference_blob_v2_struct::case_4_position_without_size
+        PASS [   0.539s] (873/934) lance dataset::tests::dataset_scanner_plans::test_blob_all_binary_late_materialization
+        PASS [   0.068s] (874/934) lance dataset::write::update::tests::test_update_rejects_non_reference_blob_v2_struct::case_2_null_data
+        PASS [   0.069s] (875/934) lance dataset::write::update::tests::test_update_rejects_non_reference_blob_v2_struct::case_3_kind
+        PASS [   0.051s] (876/934) lance io::exec::filtered_read::tests::test_filter_read_columns::case_20_legacy_blob
+        PASS [   0.066s] (877/934) lance dataset::write::update::tests::test_update_rejects_non_reference_blob_v2_struct::case_7_string_bound
+        PASS [   0.046s] (878/934) lance io::exec::utils::tests::a_carried_blob_payload_is_recognised_whatever_marked_it::case_3_v1_descriptor
+        PASS [   0.046s] (879/934) lance io::exec::utils::tests::a_carried_blob_payload_is_recognised_whatever_marked_it::case_1_v2_payload
+        PASS [   0.047s] (880/934) lance io::exec::utils::tests::a_blob_nested_in_a_list_is_still_carried
+        PASS [   0.047s] (881/934) lance io::exec::utils::tests::a_carried_blob_payload_is_recognised_whatever_marked_it::case_2_v1_payload
+        PASS [   0.062s] (882/934) lance dataset::write::update::tests::test_update_rejects_non_reference_blob_v2_struct::case_9_in_list
+        PASS [   0.062s] (883/934) lance dataset::write::update::tests::test_update_rejects_non_reference_blob_v2_struct::case_8_in_struct
+        PASS [   0.048s] (884/934) lance io::exec::utils::tests::an_alias_in_a_blobless_dataset_is_still_measurable
+        PASS [   0.049s] (885/934) lance io::exec::utils::tests::a_carried_blob_payload_is_recognised_whatever_marked_it::case_4_plain_binary
+        PASS [   0.083s] (886/934) lance dataset::write::update::tests::test_update_refuses_invalid_external_blob_v2::case_7_negative_position
+        PASS [   0.072s] (887/934) lance dataset::write::update::tests::test_update_rejects_non_reference_blob_v2_struct::case_6_float_bound
+        PASS [   0.141s] (888/934) lance dataset::write::update::tests::test_update_preserves_unassigned_external_blob_outside_bases
+        PASS [   0.056s] (889/934) lance io::exec::filtered_read::tests::test_filter_read_columns::case_21_blob_v2
+        PASS [   0.063s] (890/934) lance io::exec::take::tests::test_take_statistics_suppress_a_carried_blob_payload::case_2_take_projects_binary
+        PASS [   0.065s] (891/934) lance io::exec::take::tests::test_take_statistics_suppress_a_carried_blob_payload::case_1_take_projects_descriptions
+        PASS [   0.087s] (892/934) lance dataset::write::update::tests::update_assigning_every_column_with_blob::with_id_1_false::enable_stable_row_ids_1_false
+        PASS [   0.085s] (893/934) lance dataset::write::update::tests::update_assigning_every_column_with_blob::with_id_2_true::enable_stable_row_ids_2_true
+        PASS [   0.080s] (894/934) lance io::exec::filtered_read::tests::row_stream::blob_take_reserves_one_complete_duplicate_expanded_output
+        PASS [   0.089s] (895/934) lance dataset::write::update::tests::update_assigning_every_column_with_blob::with_id_1_false::enable_stable_row_ids_2_true
+        PASS [   0.091s] (896/934) lance dataset::write::update::tests::update_assigning_every_column_with_blob::with_id_2_true::enable_stable_row_ids_1_false
+        PASS [   0.093s] (897/934) lance dataset::write::update::tests::test_update_with_blob
+        PASS [   0.063s] (898/934) lance::integration_tests deep_clone_managed_blobs::deep_clone_empty_managed_ranges::case_5_missing_empty_first
+        PASS [   0.061s] (899/934) lance::integration_tests deep_clone_managed_blobs::deep_clone_empty_managed_ranges::case_6_missing_empty_last
+        PASS [   0.081s] (900/934) lance::integration_tests deep_clone_managed_blobs::deep_clone_copies_managed_blobs_concurrently
+        PASS [   0.086s] (901/934) lance::integration_tests deep_clone_managed_blobs::deep_clone_empty_managed_ranges::case_2_missing_registered
+        PASS [   0.082s] (902/934) lance::integration_tests deep_clone_managed_blobs::deep_clone_empty_managed_ranges::case_4_empty_last
+        PASS [   0.082s] (903/934) lance::integration_tests deep_clone_managed_blobs::deep_clone_empty_managed_ranges::case_3_empty_first
+        PASS [   0.092s] (904/934) lance::integration_tests deep_clone_managed_blobs::deep_clone_empty_managed_ranges::case_1_missing_primary
+        PASS [   0.099s] (905/934) lance::integration_tests topk_late_materialization::sql_topk_takes_a_blob_column::case_1_expression_sort_key::blob_handling_2_Some_BlobHandling__AllBinary_::is_wrapped_2_true
+        PASS [   0.104s] (906/934) lance::integration_tests topk_late_materialization::sql_topk_takes_a_blob_column::case_1_expression_sort_key::blob_handling_1_None::is_wrapped_2_true
+        PASS [   0.108s] (907/934) lance::integration_tests topk_late_materialization::sql_topk_takes_a_blob_column::case_1_expression_sort_key::blob_handling_1_None::is_wrapped_1_false
+        PASS [   0.108s] (908/934) lance::integration_tests topk_late_materialization::sql_topk_takes_a_blob_column::case_1_expression_sort_key::blob_handling_2_Some_BlobHandling__AllBinary_::is_wrapped_1_false
+        PASS [   0.335s] (909/934) lance dataset::write::update::staging::staging_tests::test_update_staging_blob_v2_srid_zero_untouched_carriers
+        PASS [   0.139s] (910/934) lance::integration_tests topk_late_materialization::sql_topk_takes_a_blob_column::case_2_filtered_subquery::blob_handling_1_None::is_wrapped_1_false
+        PASS [   0.138s] (911/934) lance::integration_tests topk_late_materialization::sql_topk_takes_a_blob_column::case_2_filtered_subquery::blob_handling_2_Some_BlobHandling__AllBinary_::is_wrapped_1_false
+        PASS [   0.143s] (912/934) lance::integration_tests topk_late_materialization::sql_topk_takes_a_blob_column::case_2_filtered_subquery::blob_handling_2_Some_BlobHandling__AllBinary_::is_wrapped_2_true
+        PASS [   0.160s] (913/934) lance::integration_tests topk_late_materialization::sql_topk_takes_a_blob_column::case_2_filtered_subquery::blob_handling_1_None::is_wrapped_2_true
+        PASS [   0.726s] (914/934) lance dataset::tests::dataset_scanner_read::test_batch_size_bytes_blob_v2_vector_search
+        PASS [   0.245s] (915/934) lance dataset::write::update::tests::update_reclaims_managed_blob_payloads_on_confirmed_conflict
+        PASS [   0.741s] (916/934) lance dataset::tests::dataset_scanner_read::test_batch_size_bytes_blob_v2_late_materialization
+        PASS [   0.845s] (917/934) lance dataset::tests::dataset_read_budget::test_read_budget_blob_v2_payloads::case_3_units_fit
+        PASS [   0.918s] (918/934) lance dataset::tests::dataset_scanner_plans::test_nested_blob_all_binary_late_materialization
+        PASS [   1.005s] (919/934) lance dataset::tests::dataset_read_budget::test_read_budget_blob_v2_payloads::case_2_units_wait
+        PASS [   0.623s] (920/934) lance::hybrid_udtf hybrid_blob_descriptor_schema_and_filter::version_2_LanceFileVersion__V2_3::stable_1_false
+        PASS [   0.628s] (921/934) lance::hybrid_udtf hybrid_blob_descriptor_schema_and_filter::version_1_LanceFileVersion__V2_2::stable_2_true
+        PASS [   0.654s] (922/934) lance::hybrid_udtf hybrid_blob_descriptor_schema_and_filter::version_1_LanceFileVersion__V2_2::stable_1_false
+        PASS [   0.700s] (923/934) lance::integration_tests deep_clone_managed_blobs::deep_clone_bounds_managed_blobs_on_remote_base
+        PASS [   0.714s] (924/934) lance::hybrid_udtf hybrid_blob_descriptor_schema_and_filter::version_2_LanceFileVersion__V2_3::stable_2_true
+        PASS [   1.294s] (925/934) lance dataset::tests::dataset_read_budget::test_read_budget_blob_v2_payloads::case_1_every_unit_overdraws
+        PASS [   1.384s] (926/934) lance dataset::tests::dataset_blob::test_read_blob_ranges_preserves_request_order_across_fragments
+        PASS [   1.357s] (927/934) lance dataset::tests::dataset_blob::test_take_blob_id_not_exist
+        PASS [   1.371s] (928/934) lance dataset::tests::dataset_blob::test_take_blobs
+        PASS [   1.410s] (929/934) lance dataset::tests::dataset_blob::test_read_blobs_by_indices_execute
+        PASS [   1.420s] (930/934) lance dataset::tests::dataset_blob::test_read_blob_ranges_rejects_overflow_and_out_of_bounds
+        PASS [   1.428s] (931/934) lance dataset::tests::dataset_blob::test_take_blobs_by_indices
+        PASS [   1.469s] (932/934) lance dataset::tests::dataset_blob::test_read_blobs_requires_selection
+        PASS [   1.448s] (933/934) lance dataset::tests::dataset_blob::test_take_blob_not_blob_col
+        PASS [   1.871s] (934/934) lance dataset::tests::dataset_blob::test_scan_blobs
+────────────
+     Summary [   3.122s] 934 tests run: 934 passed, 18924 skipped
